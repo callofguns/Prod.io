@@ -3,6 +3,27 @@
 Each release is a git tag on `main`. Versions follow `v<major>-beta.<n>` during
 the beta, then semantic versioning (`v1.0.0`, `v1.1.0`, ...) from the first full release.
 
+## v1-beta.10
+
+A music industry that moves without you (Milestone 3, update 1), and an interface drawn in pixels.
+
+- The industry: about 120 artists and producers with their own careers, personalities and labels.
+  They release songs, climb and fall, sign deals and feud whether you play or not.
+- Streamly: the weekly Top 50, new releases and every artist by monthly listeners.
+- Chirp: what the industry is posting, with a feed for the people you follow.
+- Artist pages: songs, label, career stage and posts.
+- BeatHub: rival producers compete with you, and the artists who buy beats and appear as type-beat
+  tags are the ones on the charts.
+- The whole interface is drawn in the same pixels as the city, with new lettering that no longer
+  mixes up C with O or 5 with 8.
+- The title screen shows Bayport at night.
+- Phone: painted app icons, one back button, and your own face on InstaSnap and Profile.
+- Shorter text, one main button per phone screen, and clearer selected options.
+- Fixed: the tutorial crashed when a beat step was skipped or the beat maker was closed.
+- Fixed: Mo's card could cover the pads it was pointing at.
+- Fixed: on phones, the box for naming a beat could open off screen.
+- Saves from v1-beta.9 carry over.
+
 ## v1-beta.9
 
 An interactive tutorial with your mentor, Mo Lavelle.
