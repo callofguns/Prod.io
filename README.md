@@ -8,7 +8,7 @@ makes beats, sells them on BeatHub, pays rent and levels up (with a guided tutor
 loops, and grows an InstaSnap and ViewTube audience. Plays on desktop and iPhone (landscape). Next: the
 living industry (Milestone 3).
 
-Live build: https://prod-io-game.netlify.app (updated after every merge to `main`).
+Live build: https://prod-io-game.vercel.app (updated on every push to `main`).
 
 ## Run it
 

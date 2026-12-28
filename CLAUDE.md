@@ -11,11 +11,16 @@
   When tagging, also bump `version` in `package.json` (`1.0.0-beta.2` displays as
   `v1-beta.2`) and add a section to `CHANGELOG.md`.
 
-## Hosting (Netlify)
-- Site: `prod-io-game` (site id `a9f86737-9542-49f5-a403-551a89329bbd`), https://prod-io-game.netlify.app
-- **Redeploy after every update merged into `main`**, from a clean checkout of `main`,
-  using the Netlify MCP `deploy-site` operation (it returns a fresh upload command each time).
-- Build settings live in `netlify.toml`. Visitor access is the owner's call; don't change it unasked.
+## Hosting (Vercel)
+- Project `prod-io-game` on the owner's Hobby team, linked to this GitHub repo: https://prod-io-game.vercel.app
+- **Every push to `main` deploys by itself**; there is no manual step. After merging, check that the
+  production deployment is ready and that the live site shows the change (Vercel MCP).
+- Other branches don't deploy (`git.deploymentEnabled` in `vercel.json`). The free plan allows 100
+  deployments a day.
+- Build settings and cache headers live in `vercel.json`. Visitor access is the owner's call; don't
+  change it unasked.
+- The old site, https://prod-io-game.netlify.app, no longer gets updates. Saves are stored per web
+  address, so leave it up: players need it to export theirs. Never delete it unasked.
 
 ## Checks before merging
 `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`, and play the change
