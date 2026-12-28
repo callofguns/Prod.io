@@ -1,0 +1,146 @@
+import type { Simulation, System } from '../Simulation';
+import { fail, ok } from '../core/commands';
+import { nextFloat } from '../core/rng';
+import { toCalendar } from '../core/time';
+import { INDUSTRY, labelById } from '../../content/industry';
+import type { GenreId } from '../../content/music';
+import {
+  chartShares, isArtist, personById, say, songById, stepDay, type Chirp, type Person, type Song,
+} from '../industry';
+import { popularityOf } from '../trends';
+
+export interface ProducerRank {
+  rank: number;
+  /** Null for the player. */
+  person: Person | null;
+  sales: number;
+}
+
+/** The music industry: artists, rival producers, releases, the Top 50 and Chirp. Moves on every day without you. */
+export class IndustrySystem implements System {
+  readonly id = 'industry';
+
+  constructor(private sim: Simulation) {
+    sim.handle('followPerson', ({ personId, follow }) => {
+      if (!this.person(personId)) return fail('Unknown artist.');
+      const others = this.state.following.filter((id) => id !== personId);
+      this.state.following = follow ? [...others, personId] : others;
+      sim.events.emit('industryChanged', {});
+      return ok;
+    });
+    sim.events.on('dayStarted', ({ time }) => {
+      stepDay(this.state, time.day, popularityOf(sim.state.trends));
+      if (time.weekdayIndex === 1) this.sim.trends.pull(chartShares(this.state), INDUSTRY.chartTrendPull);
+      sim.events.emit('industryChanged', {});
+    });
+  }
+
+  private get state() {
+    return this.sim.state.industry;
+  }
+
+  // ---------- Queries ----------
+
+  person(id: number): Person | undefined {
+    return personById(this.state, id);
+  }
+
+  byName(name: string): Person | undefined {
+    return this.state.people.find((p) => p.name === name);
+  }
+
+  song(id: number): Song | undefined {
+    return songById(this.state, id);
+  }
+
+  follows(id: number): boolean {
+    return this.state.following.includes(id);
+  }
+
+  listeners(p: Person): number {
+    return INDUSTRY.listeners(p.fame);
+  }
+
+  /** "Star · Crownline", "Rising · Independent". */
+  labelName(p: Person): string {
+    return labelById(p.label)?.name ?? 'Independent';
+  }
+
+  artists(genre?: GenreId): Person[] {
+    return this.state.people.filter((p) => p.active && isArtist(p) && (!genre || p.genre === genre)).sort((a, b) => b.fame - a.fame);
+  }
+
+  /** Someone's songs, newest first, as lead, feature or producer. */
+  songsOf(id: number): Song[] {
+    return this.state.songs.filter((x) => x.artistId === id || x.featId === id || x.producerId === id).sort((a, b) => b.day - a.day || b.id - a.id);
+  }
+
+  rankOf(songId: number): number | null {
+    const i = this.state.chart.findIndex((e) => e.songId === songId);
+    return i < 0 ? null : i + 1;
+  }
+
+  /** Songs from the last week, biggest names first. */
+  newReleases(): Song[] {
+    const today = toCalendar(this.sim.state.clock.totalMinutes).day;
+    return this.state.songs.filter((x) => today - x.day < 7).sort((a, b) => b.peak - a.peak);
+  }
+
+  /** Posts up to now, newest first. */
+  feed(followingOnly = false): Chirp[] {
+    const now = this.sim.state.clock.totalMinutes;
+    return this.state.chirps.filter((c) => c.minute <= now && (!followingOnly || this.follows(c.by))).reverse();
+  }
+
+  postsBy(id: number): Chirp[] {
+    return this.feed().filter((c) => c.by === id);
+  }
+
+  feudOf(id: number): Person | undefined {
+    const today = toCalendar(this.sim.state.clock.totalMinutes).day;
+    const beef = this.state.beefs.find((b) => b.untilDay >= today && (b.a === id || b.b === id));
+    return beef && this.person(beef.a === id ? beef.b : beef.a);
+  }
+
+  /** BeatHub's top producers for the last week, with you in it. */
+  producerRanks(): ProducerRank[] {
+    const rows: Omit<ProducerRank, 'rank'>[] = this.state.people
+      .filter((p) => p.active && p.role === 'producer')
+      .map((person) => ({ person, sales: person.weekSales }));
+    rows.push({ person: null, sales: this.sim.beathub.totals(7).sales });
+    return rows.sort((a, b) => b.sales - a.sales || (a.person?.id ?? 1e9) - (b.person?.id ?? 1e9)).map((r, i) => ({ rank: i + 1, ...r }));
+  }
+
+  /** How crowded a genre is with rival producers: under 1 means tougher to sell in. */
+  crowding(genre: GenreId): number {
+    const { min, max, slope } = INDUSTRY.crowding;
+    const rivals = this.state.people.filter((p) => p.active && p.role === 'producer');
+    const total = rivals.reduce((t, p) => t + p.weekSales, 0);
+    if (total === 0) return 1;
+    const share = rivals.reduce((t, p) => t + (p.genre === genre ? p.weekSales : 0), 0) / total;
+    return Math.max(min, Math.min(max, 1 + slope * (1 - 4 * share)));
+  }
+
+  // ---------- Buyers on your store ----------
+
+  /** An artist who would lease (or, for exclusives, fully buy) a beat in this genre from you. */
+  buyer(genre: GenreId, exclusive: boolean): Person {
+    const [lo, hi] = exclusive ? [22, 68] : [0, 52];
+    const all = this.artists();
+    const pool = all.filter((p) => p.genre === genre && p.fame >= lo && p.fame <= hi);
+    const list = pool.length > 0 ? pool : all.filter((p) => p.genre === genre).slice(-10);
+    return list[Math.floor(nextFloat(this.state.rng) * list.length)] ?? all[all.length - 1]!;
+  }
+
+  /** Now and then a buyer tells their followers about you. */
+  boughtFrom(person: Person): void {
+    if (nextFloat(this.state.rng) > 0.2) return;
+    say(this.state, person, 'boughtBeat', this.sim.state.clock.totalMinutes, { you: this.sim.state.player.alias });
+    this.state.chirps.sort((a, b) => a.minute - b.minute || a.id - b.id);
+  }
+
+  /** Artists who have bought from you, by number of beats. */
+  purchases(id: number): number {
+    return this.sim.state.beathub.sales.filter((s) => s.buyerId === id).length;
+  }
+}

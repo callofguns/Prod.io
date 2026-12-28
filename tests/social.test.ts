@@ -5,7 +5,7 @@ import { createRng, pick } from '../src/sim/core/rng';
 import { dollars } from '../src/sim/core/money';
 import { MINUTES_PER_DAY } from '../src/sim/core/time';
 import { defaultSettings, GENRES, type GenreId } from '../src/content/music';
-import { INSTASNAP, TYPE_ARTISTS, VIEWTUBE } from '../src/content/social';
+import { INSTASNAP, VIEWTUBE } from '../src/content/social';
 import { playerPattern } from './helpers/playerPattern';
 
 const newSim = (seed = 11) => new Simulation(createNewGameState(seed, DEFAULT_SETUP));
@@ -73,7 +73,7 @@ describe('ViewTube', () => {
     const sim = newSim();
     const beat = makeBeat(sim);
     const tag = sim.social.suggestedTag(beat);
-    expect(TYPE_ARTISTS.find((a) => a.name === tag)!.genre).toBe('trap');
+    expect(sim.industry.byName(tag)!.genre).toBe('trap');
     expect(sim.dispatch('uploadVideo', { beatId: beat.id, tag }).ok).toBe(true);
     expect(sim.dispatch('uploadVideo', { beatId: beat.id, tag }).ok).toBe(false);
     const v = sim.state.social.tube.videos[0]!;
@@ -90,7 +90,7 @@ describe('ViewTube', () => {
 
   it('an off-genre tag gets much less search traffic', () => {
     const sim = newSim();
-    const trapTag = TYPE_ARTISTS.find((a) => a.genre === 'trap')!.name;
+    const trapTag = sim.industry.artists('trap')[0]!.name;
     expect(sim.social.tagHeat(trapTag, 'rnb')).toBeLessThan(sim.social.tagHeat(trapTag, 'trap'));
   });
 

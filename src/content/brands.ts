@@ -9,6 +9,7 @@ export const BRANDS = {
   microblog: 'Chirp',
   video: 'ViewTube',
   streaming: 'Streamly',
+  newsOutlet: 'Bayport Beat',
   pearMusic: 'Pear Music',
   cloudSound: 'CloudSound',
   beatStore: 'BeatHub',

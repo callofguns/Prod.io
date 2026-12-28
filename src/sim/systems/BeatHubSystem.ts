@@ -7,8 +7,8 @@ import type { Beat, DayStat, Listing, Offer, Sale } from '../core/state';
 import { BRANDS } from '../../content/brands';
 import { GENRES } from '../../content/music';
 import {
-  DEMAND, EXCLUSIVES, HISTORY_DAYS, LEASES, LEASE_TIERS, PLANS, PROMOTIONS, RAPPER_NAMES, RAPPER_PREFIXES,
-  SALES_LIMIT, SINGER_FIRST, SINGER_LAST, SKILL_XP, type LeaseTier,
+  DEMAND, EXCLUSIVES, HISTORY_DAYS, LEASES, LEASE_TIERS, PLANS, PROMOTIONS,
+  SALES_LIMIT, SKILL_XP, type LeaseTier,
 } from '../../content/beathub';
 import { beatSimilarity, starterSimilarity } from '../quality/analyzePattern';
 import { LOOP_RATING } from '../../content/loops';
@@ -291,7 +291,7 @@ export class BeatHubSystem implements System {
 
   private trendFactor(beat: Beat): number {
     const { genre, bpm } = beat.settings;
-    return this.sim.trends.popularity(genre) * this.sim.trends.bpmFit(genre, bpm);
+    return this.sim.trends.popularity(genre) * this.sim.trends.bpmFit(genre, bpm) * this.sim.industry.crowding(genre);
   }
 
   /** Per-tier demand at this listing's prices. */
@@ -351,16 +351,6 @@ export class BeatHubSystem implements System {
     if (time.weekdayIndex === 1 && time.hour === 9 && time.day > 1) this.weeklySummary();
   }
 
-  private buyerFor(beat: Beat): string {
-    const rng = this.sim.state.rng;
-    if (beat.settings.genre === 'trap' || beat.settings.genre === 'drill') {
-      const prefix = pick(rng, RAPPER_PREFIXES);
-      const name = pick(rng, RAPPER_NAMES);
-      return prefix ? `${prefix} ${name}` : name;
-    }
-    return `${pick(rng, SINGER_FIRST)} ${pick(rng, SINGER_LAST)}`;
-  }
-
   private sellLease(listing: Listing, beat: Beat, time: CalendarTime, via?: Source): void {
     const rng = this.sim.state.rng;
     const tiers = this.tierFactors(listing, beat.quality.score);
@@ -368,17 +358,18 @@ export class BeatHubSystem implements System {
     let roll = nextFloat(rng) * sum;
     const tier = LEASE_TIERS.find((t) => (roll -= tiers[t]) < 0) ?? 'mp3';
     const gross = this.price(listing, tier);
-    const buyer = this.buyerFor(beat);
+    const buyer = this.sim.industry.buyer(beat.settings.genre, false);
     this.recordSale(listing, beat, tier, buyer, gross, time.day, via);
     this.store.leaseSales += 1;
+    this.sim.industry.boughtFrom(buyer);
   }
 
-  private recordSale(listing: Listing, beat: Beat, tier: LeaseTier | 'exclusive', buyer: string, gross: Cents, day: number, via?: Source): void {
+  private recordSale(listing: Listing, beat: Beat, tier: LeaseTier | 'exclusive', buyer: { id?: number; name: string }, gross: Cents, day: number, via?: Source): void {
     const fee = Math.round(gross * this.plan().fee);
     const net = gross - fee;
     const name = tier === 'exclusive' ? 'Exclusive rights' : LEASES[tier].name;
     this.sim.economy.record(net, `${BRANDS.beatStore}: ${name} · ${beat.title}${fee ? ` (after ${formatMoney(fee)} fee)` : ''}`, 'income');
-    const sale: Sale = { id: this.store.nextSaleId++, minute: this.sim.state.clock.totalMinutes, beatId: beat.id, tier, buyer, gross, fee, ...(via ? { via } : {}) };
+    const sale: Sale = { id: this.store.nextSaleId++, minute: this.sim.state.clock.totalMinutes, beatId: beat.id, tier, buyer: buyer.name, ...(buyer.id !== undefined ? { buyerId: buyer.id } : {}), gross, fee, ...(via ? { via } : {}) };
     this.store.sales.push(sale);
     if (this.store.sales.length > SALES_LIMIT) this.store.sales.shift();
     listing.sales += 1;
@@ -418,8 +409,9 @@ export class BeatHubSystem implements System {
     const amount = Math.max(round25(EXCLUSIVES.baseOffer * 0.75), round25(
       EXCLUSIVES.baseOffer * Math.pow(qf, 1.2) * Math.sqrt(this.trendFactor(beat)) * (0.8 + 0.4 * nextFloat(rng)),
     ));
+    const buyer = this.sim.industry.buyer(beat.settings.genre, true);
     const offer: Offer = {
-      id: this.store.nextOfferId++, beatId: beat.id, buyer: this.buyerFor(beat), amount,
+      id: this.store.nextOfferId++, beatId: beat.id, buyer: buyer.name, buyerId: buyer.id, amount,
       createdAt: now, expiresAt: now + EXCLUSIVES.expiresMinutes, status: 'open', counter: null, replyAt: null,
     };
     this.store.offers.push(offer);
@@ -472,7 +464,7 @@ export class BeatHubSystem implements System {
       this.store.listings.push(listing);
     }
     o.status = 'accepted';
-    this.recordSale(listing, beat, 'exclusive', o.buyer, amount, toCalendar(this.sim.state.clock.totalMinutes).day);
+    this.recordSale(listing, beat, 'exclusive', { id: o.buyerId, name: o.buyer }, amount, toCalendar(this.sim.state.clock.totalMinutes).day);
     listing.status = 'soldExclusive';
     listing.soldTo = o.buyer;
     listing.promotedUntil = null;

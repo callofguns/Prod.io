@@ -12,8 +12,10 @@ import { InstaSnapApp } from './InstaSnapApp';
 import { ViewTubeApp } from './ViewTubeApp';
 import { LoopVaultApp } from './LoopVaultApp';
 import { MapsApp } from './MapsApp';
+import { StreamlyApp } from './industry/StreamlyApp';
+import { ChirpApp } from './industry/ChirpApp';
 
-export type AppId = 'home' | 'bank' | 'messages' | 'dashbite' | 'profile' | 'beathub' | 'instasnap' | 'viewtube' | 'loopvault' | 'maps';
+export type AppId = 'home' | 'bank' | 'messages' | 'dashbite' | 'profile' | 'beathub' | 'instasnap' | 'viewtube' | 'loopvault' | 'maps' | 'streamly' | 'chirp';
 
 const APPS: { id: Exclude<AppId, 'home'>; name: string; glyph: ComponentChildren }[] = [
   {
@@ -30,6 +32,16 @@ const APPS: { id: Exclude<AppId, 'home'>; name: string; glyph: ComponentChildren
     id: 'viewtube',
     name: BRANDS.video,
     glyph: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5zM10 8.5v7l6-3.5z" /></svg>,
+  },
+  {
+    id: 'streamly',
+    name: BRANDS.streaming,
+    glyph: <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2c4.2 4.8 7 8.6 7 12.2a7 7 0 0 1-14 0C5 10.6 7.8 6.8 12 2zm-1.8 8.8v6.6l5.200-3.300z" /></svg>,
+  },
+  {
+    id: 'chirp',
+    name: BRANDS.microblog,
+    glyph: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5a4.5 4.5 0 0 1 7.5 2L23 8.2 20.6 10v2A8 8 0 0 1 12.5 20H6l3-3.2C5.5 16 3.3 13 3 9l4 2.5L12.5 12V8.5A4.5 4.5 0 0 1 13 5zm3.7 1.7a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" /></svg>,
   },
   {
     id: 'loopvault',
@@ -117,6 +129,8 @@ export function Phone({ sim, app, onOpenApp, onClose, onError }: Props) {
           {app === 'messages' && <MessagesApp sim={sim} />}
           {app === 'instasnap' && <InstaSnapApp sim={sim} onError={onError} />}
           {app === 'viewtube' && <ViewTubeApp sim={sim} onError={onError} />}
+          {app === 'streamly' && <StreamlyApp sim={sim} />}
+          {app === 'chirp' && <ChirpApp sim={sim} />}
           {app === 'loopvault' && <LoopVaultApp sim={sim} onError={onError} />}
           {app === 'maps' && <MapsApp sim={sim} onError={onError} onClose={onClose} />}
         </div>

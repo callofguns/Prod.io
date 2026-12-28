@@ -1,6 +1,7 @@
 import { STATE_VERSION, emptyBeatHub, emptyGear, emptyLoops, emptySocial, type GameState } from '../sim/core/state';
 import { createRng } from '../sim/core/rng';
-import { initialTrends } from '../sim/trends';
+import { initialTrends, popularityOf, type TrendState } from '../sim/trends';
+import { createIndustry } from '../sim/industry';
 import { DEFAULT_LOOK_CHOICE } from '../content/looks';
 import { backgroundById, startingSkills } from '../content/backgrounds';
 import { CREDIT, NEEDS, STARTING_FRIDGE } from '../content/living';
@@ -91,6 +92,13 @@ const migrations: Record<number, (save: Record<string, unknown>) => Record<strin
   },
   // v8 -> v9: the tutorial. Existing players aren't offered it (it's in the pause menu).
   8: (save) => ({ ...save, tutorial: { status: 'off', step: 0, baseline: {} } }),
+  // v9 -> v10: the living industry, generated as of the save's current day.
+  9: (save) => {
+    const rng = save.rng as { seed: number };
+    const clock = save.clock as { totalMinutes: number };
+    const trends = save.trends as TrendState;
+    return { ...save, industry: createIndustry((rng.seed ^ 0x1d57) >>> 0, clock.totalMinutes, popularityOf(trends)) };
+  },
 };
 
 export class SaveVersionError extends Error {}

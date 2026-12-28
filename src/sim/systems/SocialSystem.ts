@@ -5,8 +5,8 @@ import { nextFloat, pick } from '../core/rng';
 import { MINUTES_PER_DAY, MINUTES_PER_HOUR, toCalendar } from '../core/time';
 import type { Beat, SocialPost, Video } from '../core/state';
 import { BRANDS } from '../../content/brands';
-import { GENRES } from '../../content/music';
-import { COMMENTS, INSTASNAP, TYPE_ARTISTS, VIEWTUBE, artistBuzz, audienceFactor, socialQuality } from '../../content/social';
+import { GENRES, type GenreId } from '../../content/music';
+import { COMMENTS, INSTASNAP, TYPE_BEAT, VIEWTUBE, audienceFactor, socialQuality } from '../../content/social';
 
 export type Source = 'instasnap' | 'viewtube';
 
@@ -60,16 +60,19 @@ export class SocialSystem implements System {
 
   /** How much search traffic a type-beat tag gets this week (1 = average). */
   tagHeat(tag: string, beatGenre?: string): number {
-    const i = TYPE_ARTISTS.findIndex((a) => a.name === tag);
-    if (i < 0) return 0.5;
-    const artist = TYPE_ARTISTS[i]!;
-    const week = Math.floor(this.sim.state.clock.totalMinutes / (7 * MINUTES_PER_DAY));
-    const heat = artist.fame * artistBuzz(i, week) * this.sim.trends.popularity(artist.genre);
+    const { industry } = this.sim;
+    const artist = industry.byName(tag);
+    if (!artist) return 0.5;
+    const monthAgo = artist.history.at(-5) ?? artist.history[0] ?? artist.fame;
+    const topTen = industry.songsOf(artist.id).some((s) => (industry.rankOf(s.id) ?? 99) <= 10);
+    const heat = TYPE_BEAT.heat(artist.fame, artist.fame - monthAgo, topTen) * this.sim.trends.popularity(artist.genre);
     return beatGenre && beatGenre !== artist.genre ? heat * VIEWTUBE.offGenreTag : heat;
   }
 
-  tags(): { name: string; genre: string; heat: number }[] {
-    return TYPE_ARTISTS.map((a) => ({ name: a.name, genre: a.genre, heat: this.tagHeat(a.name) }));
+  /** The biggest artists in each genre right now: the names people search for. */
+  tags(): { name: string; genre: GenreId; heat: number }[] {
+    return (Object.keys(GENRES) as GenreId[]).flatMap((g) => this.sim.industry.artists(g).slice(0, TYPE_BEAT.perGenre))
+      .map((a) => ({ name: a.name, genre: a.genre, heat: this.tagHeat(a.name) }));
   }
 
   // ---------- InstaSnap ----------
@@ -151,7 +154,7 @@ export class SocialSystem implements System {
   private upload(beatId: number, tag: string): CommandResult {
     const blocked = this.uploadBlocker(beatId);
     if (blocked) return fail(blocked);
-    if (!TYPE_ARTISTS.some((a) => a.name === tag)) return fail('Pick an artist tag.');
+    if (!this.sim.industry.byName(tag)) return fail('Pick an artist tag.');
     const beat = this.beat(beatId)!;
     const now = this.sim.state.clock.totalMinutes;
     const q = socialQuality(beat.quality.score);
@@ -273,8 +276,8 @@ export class SocialSystem implements System {
 
   /** The genre whose tags fit a beat best, for suggestions. */
   suggestedTag(beat: Beat): string {
-    const fits = TYPE_ARTISTS.filter((a) => a.genre === beat.settings.genre);
-    return [...fits].sort((a, b) => this.tagHeat(b.name) - this.tagHeat(a.name))[0]?.name ?? TYPE_ARTISTS[0]!.name;
+    const fits = this.tags().filter((t) => t.genre === beat.settings.genre);
+    return [...fits].sort((a, b) => b.heat - a.heat)[0]!.name;
   }
 
   genreName(genre: string): string {

@@ -67,6 +67,13 @@ Pillars:
 | InstaSnap | **[LOCKED]** Beat snippet posts and paid boosts; followers and link taps send buyers to BeatHub. |
 | ViewTube | **[LOCKED]** Type-beat uploads with an artist tag; views, subscribers and BeatHub link clicks. Ads only after 1,000 subscribers and 4,000 watch hours, paid monthly over $100. |
 | Tutorial | **[LOCKED]** Mentor Mo Lavelle guides one step at a time; targets glow (an arrow in the world) and steps tick off when you do them. Offered on a new game, skippable, replayable from the pause menu. Covers basics, a guided first trap beat, the report, BeatHub, going outside and social media. |
+| Industry size | **[LOCKED]** About 120 people: 15 hand-written artists and producers, the rest generated. |
+| DMs | **[LOCKED]** Chat threads where you pick from 2-4 written replies; what works depends on the artist's personality. |
+| Studio sessions | **[LOCKED]** Small artists come to your apartment; bigger ones want Midtown Sound, rented by the hour. You handle 3-4 moments by choice; choices, skills and personality decide how good the song is. |
+| Royalties | **[LOCKED]** Depend on the deal: leases pay a credit and a small writer's share, exclusives and collabs a bigger, negotiable one. |
+| Your own releases | **[LOCKED]** After a collab you can release the song through a distributor (small yearly fee), pick the date and split royalties. Credited as producer, never as performer. |
+| Conflict | **[LOCKED]** Real consequences: ghosting, missing credits, grudges and public beef on Chirp, which can hurt your name or bring attention. |
+| Milestone 3 shipping | **[LOCKED]** Three updates: 1) the industry, 2) songs on your beats, 3) relationships, sessions and releases. |
 | World generation | **[LOCKED]** Mixed: a fixed cast of landmark NPCs/businesses plus seeded random NPCs and companies. |
 
 ## 3. Player
@@ -249,6 +256,18 @@ you can pay for.
 ### 7.4 Competitors
 Rival producers sell beats on BeatHub; rival studios and labels compete for artists, studio
 bookings and chart space. They grow, merge or go bankrupt.
+
+**As built (Milestone 3, update 1):** 15 fixed characters who never retire plus 86 generated artists and
+19 producers. Fame is 0-100 on a log scale of monthly listeners (100 up to 100 million). Each week it moves
+toward what talent supports at that point of a career (about 60 weeks to bloom, a prime of 2.5-8 years) and
+toward how recent songs are doing. Careers go unknown, rising, buzzing, signed, star, fading; five labels sign
+and drop artists; people past their prime may quit and a newcomer takes their place. Songs come out on Fridays,
+peak after about ten days, fade over weeks, and 3% go viral later. Streamly's Top 50 comes out every Monday and
+pulls genre trends a little. Personality decides how often someone releases and what they post on Chirp.
+On BeatHub, rival producers sell too: you're ranked against them weekly, and a genre crowded with rivals sells up
+to 10% less (or up to 10% more when it's quiet). Your buyers are real artists who are still coming up, and some
+mention you on Chirp. Type-beat tags are now the three biggest artists of each genre. Checked over four simulated
+years: 3-18 stars at a time, number ones lasting about two weeks, dozens of new faces.
 
 ### 7.5 Simulation detail levels
 To keep thousands of NPCs cheap, the simulation runs at two levels:

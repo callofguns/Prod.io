@@ -5,8 +5,8 @@ an entertainment empire in a living city.
 
 Status: **v1-beta.9**. Milestones 0-2 done: a bedroom producer who
 makes beats, sells them on BeatHub, pays rent and levels up (with a guided tutorial), walks Eastside and Midtown, buys gear and
-loops, and grows an InstaSnap and ViewTube audience. Plays on desktop and iPhone (landscape). Next: the
-living industry (Milestone 3).
+loops, and grows an InstaSnap and ViewTube audience. Plays on desktop and iPhone (landscape). In progress: the
+living industry (Milestone 3), with artists, charts and Chirp already in.
 
 Live build: https://prod-io-game.vercel.app (updated on every push to `main`).
 
