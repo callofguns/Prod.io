@@ -33,7 +33,7 @@ Pillars:
 | Life sim | **[LOCKED]** Light needs: energy, hunger, happiness, rent and living costs. |
 | City | **[LOCKED]** One fictional US-inspired city (Atlanta / LA / NYC mix). |
 | Art | **[LOCKED]** Code-drawn placeholders first, real pixel art swapped in later. |
-| UI style | **[LOCKED]** Retro pixel world + modern UI, designed with the `frontend-design` skill: a "studio hardware" look (see `docs/ARCHITECTURE.md`, UI design system). |
+| UI style | **[LOCKED]** Retro pixel world with a UI drawn in the same pixels: a "studio hardware" look (see `docs/ARCHITECTURE.md`, UI design system). |
 | Launch genres | **[LOCKED]** Hip-hop / Trap / Drill and R&B / Pop. |
 | Economy | **[LOCKED]** Real-world based numbers. |
 | Owner's role | **[LOCKED]** Playtesting and direction; Claude writes the code. |

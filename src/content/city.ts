@@ -96,12 +96,12 @@ export const GROCERY_ITEMS: ShopItem[] = [
   { id: 'groceries-small', name: 'Grocery basics', detail: '6 portions, into your fridge', price: dollars(21.4), adds: { groceries: 6 } },
   { id: 'groceries-week', name: 'Weekly groceries', detail: '14 portions, into your fridge', price: dollars(46.9), adds: { groceries: 14 } },
   { id: 'energy-drinks', name: 'Energy drinks', detail: '4 cans, into your fridge', price: dollars(7.6), adds: { energyDrinks: 4 } },
-  { id: 'sandwich', name: 'Deli sandwich', detail: 'Eat it now · +35 food', price: dollars(6.5), consume: { food: 35, mood: 1, minutes: 10 } },
+  { id: 'sandwich', name: 'Deli sandwich', detail: 'Eat it now, +35 food', price: dollars(6.5), consume: { food: 35, mood: 1, minutes: 10 } },
 ];
 
 export const CAFE_ITEMS: ShopItem[] = [
-  { id: 'coffee', name: 'Oat flat white', detail: 'Drink it here · +18 energy', price: dollars(4.75), consume: { energy: 18, mood: 2, minutes: 15 } },
-  { id: 'cold-brew', name: 'Cold brew', detail: 'Drink it here · +24 energy', price: dollars(5.25), consume: { energy: 24, mood: 1, minutes: 15 } },
-  { id: 'breakfast', name: 'Egg & cheese bagel', detail: 'Eat it here · +40 food', price: dollars(8.5), consume: { food: 40, mood: 3, minutes: 20 } },
-  { id: 'hangout', name: 'Hang out with a pastry', detail: 'An hour off · +45 food, mood up', price: dollars(6.25), consume: { food: 45, mood: 8, minutes: 60 } },
+  { id: 'coffee', name: 'Oat flat white', detail: 'Drink it here, +18 energy', price: dollars(4.75), consume: { energy: 18, mood: 2, minutes: 15 } },
+  { id: 'cold-brew', name: 'Cold brew', detail: 'Drink it here, +24 energy', price: dollars(5.25), consume: { energy: 24, mood: 1, minutes: 15 } },
+  { id: 'breakfast', name: 'Egg & cheese bagel', detail: 'Eat it here, +40 food', price: dollars(8.5), consume: { food: 40, mood: 3, minutes: 20 } },
+  { id: 'hangout', name: 'Hang out with a pastry', detail: 'An hour off, +45 food, mood up', price: dollars(6.25), consume: { food: 45, mood: 8, minutes: 60 } },
 ];

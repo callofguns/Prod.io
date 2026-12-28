@@ -5,6 +5,8 @@ import { INSTASNAP } from '../../content/social';
 import { formatMoney } from '../../sim/core/money';
 import { MINUTES_PER_DAY, MINUTES_PER_HOUR } from '../../sim/core/time';
 import { useSimEvents } from '../hooks/useSim';
+import { Facts } from '../components/Facts';
+import { PlayerFace } from './industry/bits';
 
 export const compact = (n: number) =>
   n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1).replace('.0', '')}M` : n >= 10_000 ? `${(n / 1000).toFixed(1).replace('.0', '')}K` : n.toLocaleString('en-US');
@@ -26,20 +28,20 @@ function PostCard({ sim, post, run }: { sim: Simulation; post: SocialPost; run: 
   const paidReach = post.paid.reach + post.boostDone.reach;
   return (
     <li class="snap-post">
-      <div class="snap-cover" aria-hidden="true"><span>{beat?.quality.grade ?? '?'}</span></div>
+      {beat && <span class={`grade grade-${beat.quality.grade} mini`} aria-label={`Grade ${beat.quality.grade}`}>{beat.quality.grade}</span>}
       <div class="snap-body">
-        <p class="row-title">"{beat?.title ?? 'Beat'}" snippet</p>
-        <p class="row-sub">{ago(post.at, now)} · {compact(post.reach + paidReach)} reached · {compact(post.likes)} likes</p>
-        <p class="row-sub">+{post.follows + post.boostDone.follows} followers · {post.clicks + post.boostDone.clicks} link taps</p>
+        <p class="row-title">{beat?.title ?? 'Beat'} <span class="row-time">{ago(post.at, now)}</span></p>
+        <Facts class="row-sub" items={[`${compact(post.reach + paidReach)} reached`, `${compact(post.likes)} likes`]} />
+        <Facts class="row-sub" items={[`+${post.follows + post.boostDone.follows} followers`, `${post.clicks + post.boostDone.clicks} link taps`]} />
         {post.paid.spent > 0 && (
-          <p class="row-sub">{boostActive ? 'Boost running' : 'Boosted'} · {formatMoney(post.paid.spent)} spent · {compact(paidReach)} paid reach</p>
+          <Facts class="row-sub" items={[boostActive ? 'Boost running' : 'Boosted', `${formatMoney(post.paid.spent).replace('.00', '')} spent`]} />
         )}
         {!boostActive && !boosting && <button class="link-button" onClick={() => setBoosting(true)}>Boost post</button>}
         {boosting && (
           <div class="loan-amounts">
             {INSTASNAP.boosts.map((b, i) => (
               <button key={i} class="order" onClick={() => { if (run(sim.dispatch('boostPost', { postId: post.id, tier: i }))) setBoosting(false); }}>
-                {formatMoney(b.price).replace('.00', '')} · {b.days} d
+                {formatMoney(b.price).replace('.00', '')} for {b.days} days
               </button>
             ))}
             <button class="link-button" onClick={() => setBoosting(false)}>Cancel</button>
@@ -66,10 +68,10 @@ export function InstaSnapApp({ sim, onError }: { sim: Simulation; onError: (msg:
   return (
     <div class="app">
       <section class="snap-profile">
-        <div class="snap-avatar" aria-hidden="true">{alias.slice(0, 1).toUpperCase()}</div>
+        <PlayerFace look={sim.state.player.look} size={56} />
         <div>
-          <p class="row-title">@{alias.toLowerCase().replace(/[^a-z0-9_.]/g, '')}</p>
-          <p class="row-sub"><strong>{compact(insta.followers)}</strong> followers · <strong>{insta.posts.length}</strong> posts</p>
+          <p class="snap-handle">@{alias.toLowerCase().replace(/[^a-z0-9_.]/g, '')}</p>
+          <Facts class="row-sub" items={[<><strong>{compact(insta.followers)}</strong> followers</>, <><strong>{insta.posts.length}</strong> post{insta.posts.length === 1 ? '' : 's'}</>]} />
         </div>
       </section>
 
@@ -86,7 +88,7 @@ export function InstaSnapApp({ sim, onError }: { sim: Simulation; onError: (msg:
                 <span class={`grade grade-${b.quality.grade} mini`}>{b.quality.grade}</span>
                 <span class="row-main">
                   <span class="row-title">{b.title}</span>
-                  <span class="row-sub">score {b.quality.score}{insta.posts.some((p) => p.beatId === b.id) ? ' · posted before' : ''}</span>
+                  <Facts class="row-sub" items={[`Score ${b.quality.score}`, insta.posts.some((p) => p.beatId === b.id) && 'Posted before']} />
                 </span>
                 <button data-tut="snap-post" class="order" onClick={() => { if (run(sim.dispatch('postSnippet', { beatId: b.id }))) setPicking(false); }}>Post</button>
               </li>

@@ -23,7 +23,6 @@ function Option<T extends string | number | boolean>({ label, hint, options, val
         {options.map((o) => (
           <button key={String(o.value)} class="key wide" role="radio"
             aria-checked={o.value === value} aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
-            <span class="led" />
             {o.name}
           </button>
         ))}
@@ -68,7 +67,7 @@ function SaveDataSection({ data }: { data: SaveData }) {
 
   return (
     <>
-      <p class="silk menu-group">Save data</p>
+      <h3 class="menu-group">Save data</h3>
       <p class="menu-note">
         Back up your game, or move it between Safari and the home-screen app (an iPhone keeps their saves separate).
       </p>
@@ -112,41 +111,40 @@ export function SettingsPanel({ onClose, saveData }: { onClose: () => void; save
 
   return (
     <section class="menu chassis screws interactive" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-      <p class="silk">Prod.io · {APP_VERSION}</p>
       <h2 id="settings-title" class="menu-title">Settings</h2>
 
-      <p class="silk menu-group">Display</p>
-      <Option label="World zoom" hint="Auto picks the largest size that fits your window."
-        options={[{ value: 'auto', name: 'Auto' }, { value: 2, name: '2×' }, { value: 3, name: '3×' }, { value: 4, name: '4×' }]}
+      <h3 class="menu-group">Display</h3>
+      <Option label="World zoom"
+        options={[{ value: 'auto', name: 'Auto' }, { value: 2, name: '2x' }, { value: 3, name: '3x' }, { value: 4, name: '4x' }]}
         value={s.zoom} onChange={(zoom) => set({ zoom })} />
-      <Option label="Control hints" hint="Tips on how to walk and use things."
+      <Option label="Control hints"
         options={[{ value: true, name: 'Show' }, { value: false, name: 'Hide' }]}
         value={s.showHints} onChange={(showHints) => set({ showHints })} />
       <Option label="Reduce motion"
         options={[{ value: 'system', name: 'Match system' }, { value: 'reduce', name: 'On' }, { value: 'full', name: 'Off' }]}
         value={s.motion} onChange={(motion) => set({ motion })} />
 
-      <p class="silk menu-group">Sound</p>
-      <Option label="Volume" hint="The beat maker and everything else you hear."
+      <h3 class="menu-group">Sound</h3>
+      <Option label="Volume"
         options={[{ value: 0, name: 'Off' }, { value: 0.25, name: '25%' }, { value: 0.5, name: '50%' }, { value: 0.8, name: '80%' }, { value: 1, name: '100%' }]}
         value={s.volume} onChange={(volume) => set({ volume })} />
 
-      <p class="silk menu-group">Controls</p>
-      <Option label="On-screen joystick" hint="For touch screens. Tapping where to walk always works too."
+      <h3 class="menu-group">Controls</h3>
+      <Option label="On-screen joystick" hint="For touch screens. Tapping still works."
         options={[{ value: false, name: 'Off' }, { value: true, name: 'On' }]}
         value={s.joystick} onChange={(joystick) => set({ joystick })} />
-      <Option label="Developer tools" hint="Shows a DBG button for the debug panel (no keyboard needed)."
+      <Option label="Developer tools" hint="Adds a DBG button to the screen."
         options={[{ value: false, name: 'Off' }, { value: true, name: 'On' }]}
         value={s.devTools} onChange={(devTools) => set({ devTools })} />
 
-      <p class="silk menu-group">Gameplay</p>
-      <Option label="Pause when you leave the tab" hint="Opens the pause menu if you switch windows."
+      <h3 class="menu-group">Gameplay</h3>
+      <Option label="Pause when you leave the tab"
         options={[{ value: true, name: 'On' }, { value: false, name: 'Off' }]}
         value={s.pauseOnBlur} onChange={(pauseOnBlur) => set({ pauseOnBlur })} />
 
       {saveData && <SaveDataSection data={saveData} />}
 
-      <p class="menu-note">Settings are saved in this browser.</p>
+      <p class="menu-note">Saved in this browser. {APP_VERSION}</p>
 
       <div class="menu-actions">
         <button class="key wide light" onClick={() => settings.reset()}>Reset to defaults</button>

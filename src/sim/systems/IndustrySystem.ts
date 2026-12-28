@@ -61,7 +61,7 @@ export class IndustrySystem implements System {
     return INDUSTRY.listeners(p.fame);
   }
 
-  /** "Star · Crownline", "Rising · Independent". */
+  /** "Crownline", or "Independent" without a label. */
   labelName(p: Person): string {
     return labelById(p.label)?.name ?? 'Independent';
   }

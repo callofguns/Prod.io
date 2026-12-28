@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { Facts } from '../../components/Facts';
 import { formatMoney, type Cents } from '../../../sim/core/money';
 import { toCalendar, MINUTES_PER_DAY, START_MINUTE } from '../../../sim/core/time';
 
@@ -14,17 +15,15 @@ const H = 110;
 const TOP = 18; // room for the max label
 const BASE = H - 18; // room for the x labels
 const BAR = 12; // <= 24px, never fills the slot
-const R = 4;
 
 const dateOf = (day: number) => {
   const t = toCalendar(START_MINUTE - (START_MINUTE % MINUTES_PER_DAY) + (day - 1) * MINUTES_PER_DAY);
   return `${t.weekday} ${t.month} ${t.date}`;
 };
 
-/** Column path: 4px rounded data-end, square at the baseline. */
-function columnPath(x: number, y: number, w: number, h: number): string {
-  const r = Math.min(R, h, w / 2);
-  return `M${x},${BASE} V${y + r} Q${x},${y} ${x + r},${y} H${x + w - r} Q${x + w},${y} ${x + w},${y + r} V${BASE} Z`;
+/** Column path: square bars that start at the baseline. */
+function columnPath(x: number, y: number, w: number): string {
+  return `M${x},${BASE} V${Math.round(y)} H${x + w} V${BASE} Z`;
 }
 
 /**
@@ -71,7 +70,7 @@ export function RevenueChart({ points, todayDay }: { points: DayPoint[]; todayDa
               const x = i * slot + (slot - BAR) / 2;
               return (
                 <g key={p.day}>
-                  {h > 0 && <path d={columnPath(x, BASE - h, BAR, h)} class={`chart-bar ${hover === i ? 'hot' : ''}`} />}
+                  {h > 0 && <path d={columnPath(x, BASE - h, BAR)} class={`chart-bar ${hover === i ? 'hot' : ''}`} />}
                   <rect
                     x={i * slot} y={0} width={slot} height={BASE} class="chart-hit" tabIndex={0}
                     aria-label={`${p.day === todayDay ? 'Today' : dateOf(p.day)}: ${formatMoney(p.revenue)}, ${p.sales} sales`}
@@ -82,7 +81,7 @@ export function RevenueChart({ points, todayDay }: { points: DayPoint[]; todayDa
               );
             })}
             {max > 0 && (
-              <text x={maxIndex * slot + slot / 2} y={BASE - scale(max) - 5} class="chart-label" text-anchor="middle">
+              <text x={Math.min(W - 26, Math.max(26, maxIndex * slot + slot / 2))} y={BASE - scale(max) - 5} class="chart-label" text-anchor="middle">
                 {formatMoney(max).replace('.00', '')}
               </text>
             )}
@@ -92,7 +91,7 @@ export function RevenueChart({ points, todayDay }: { points: DayPoint[]; todayDa
           {hovered && hover !== null && (
             <div class="chart-tip" style={{ left: `${((hover + 0.5) / points.length) * 100}%` }} role="status">
               <strong>{formatMoney(hovered.revenue)}</strong>
-              <span>{hovered.day === todayDay ? 'Today' : dateOf(hovered.day)} · {hovered.sales} sale{hovered.sales === 1 ? '' : 's'}</span>
+              <Facts items={[hovered.day === todayDay ? 'Today' : dateOf(hovered.day), `${hovered.sales} sale${hovered.sales === 1 ? '' : 's'}`]} />
             </div>
           )}
           {max === 0 && <p class="chart-empty">No sales yet. List a few beats and give it a few days.</p>}

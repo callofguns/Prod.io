@@ -24,10 +24,10 @@ export interface LeaseDef {
 const steps = (...v: number[]) => v.map(dollars);
 
 export const LEASES: Record<LeaseTier, LeaseDef> = {
-  mp3: { id: 'mp3', name: 'MP3 lease', terms: 'Untagged MP3 · up to 50,000 streams · non-exclusive', reference: dollars(29.99), steps: steps(14.99, 19.99, 24.99, 29.99, 34.99, 39.99, 49.99, 59.99), share: 0.55 },
-  wav: { id: 'wav', name: 'WAV lease', terms: 'WAV + MP3 · up to 250,000 streams · non-exclusive', reference: dollars(49.99), steps: steps(29.99, 34.99, 39.99, 49.99, 59.99, 69.99, 79.99, 99.99), share: 0.28 },
-  trackout: { id: 'trackout', name: 'Trackout lease', terms: 'Stems (track-outs) · up to 500,000 streams · non-exclusive', reference: dollars(99.99), steps: steps(59.99, 79.99, 99.99, 119.99, 149.99, 199.99, 249.99), share: 0.12 },
-  unlimited: { id: 'unlimited', name: 'Unlimited lease', terms: 'Stems · unlimited streams · still non-exclusive', reference: dollars(199.99), steps: steps(129.99, 149.99, 199.99, 249.99, 299.99, 399.99, 499.99), share: 0.05 },
+  mp3: { id: 'mp3', name: 'MP3 lease', terms: 'Untagged MP3, up to 50,000 streams', reference: dollars(29.99), steps: steps(14.99, 19.99, 24.99, 29.99, 34.99, 39.99, 49.99, 59.99), share: 0.55 },
+  wav: { id: 'wav', name: 'WAV lease', terms: 'WAV and MP3, up to 250,000 streams', reference: dollars(49.99), steps: steps(29.99, 34.99, 39.99, 49.99, 59.99, 69.99, 79.99, 99.99), share: 0.28 },
+  trackout: { id: 'trackout', name: 'Trackout lease', terms: 'Stems, up to 500,000 streams', reference: dollars(99.99), steps: steps(59.99, 79.99, 99.99, 119.99, 149.99, 199.99, 249.99), share: 0.12 },
+  unlimited: { id: 'unlimited', name: 'Unlimited lease', terms: 'Stems, unlimited streams', reference: dollars(199.99), steps: steps(129.99, 149.99, 199.99, 249.99, 299.99, 399.99, 499.99), share: 0.05 },
 };
 
 export const DEFAULT_PRICES: Record<LeaseTier, Cents> = {

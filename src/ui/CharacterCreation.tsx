@@ -9,6 +9,7 @@ import { formatMoney } from '../sim/core/money';
 import type { NewGameSetup } from '../sim/core/state';
 import { CHAR_FRAMES, CHAR_H, CHAR_W, CHAR_DIRS, paintCharacterSheet } from '../game/art/characterArt';
 import { Lcd } from './components/Lcd';
+import { Icon } from './components/Icon';
 
 const NAME_MAX = 24;
 const ALIAS_MAX = 20;
@@ -65,9 +66,8 @@ function Preview({ look }: { look: LookChoice }) {
         />
       </div>
       <div class="cc-turn">
-        <button class="key" aria-label="Turn left" onClick={() => setTurn((t) => (t + 3) % 4)}>◀</button>
-        <span class="silk">Turn</span>
-        <button class="key" aria-label="Turn right" onClick={() => setTurn((t) => (t + 1) % 4)}>▶</button>
+        <button class="key" aria-label="Turn left" onClick={() => setTurn((t) => (t + 3) % 4)}><Icon name="left" /></button>
+        <button class="key" aria-label="Turn right" onClick={() => setTurn((t) => (t + 1) % 4)}><Icon name="play" /></button>
       </div>
     </div>
   );
@@ -106,7 +106,6 @@ function Choices<T extends string>({ label, options, value, onChange }: {
       <div class="choices" role="radiogroup" aria-labelledby={`ch-${label}`}>
         {options.map((o) => (
           <button key={o.id} class="key wide" role="radio" aria-checked={o.id === value} aria-pressed={o.id === value} onClick={() => onChange(o.id)}>
-            <span class="led" />
             {o.name}
           </button>
         ))}
@@ -122,7 +121,6 @@ function BackgroundCard({ bg, selected, onSelect }: { bg: Background; selected: 
   const debt = bg.debts.reduce((sum, d) => sum + d.balance, 0);
   return (
     <button class="bg-card" role="radio" aria-checked={selected} onClick={onSelect}>
-      <span class="bg-led" aria-hidden="true" />
       <span class="bg-name">{bg.name}</span>
       <span class="bg-summary">{bg.summary}</span>
       <span class="bg-money">
@@ -134,7 +132,7 @@ function BackgroundCard({ bg, selected, onSelect }: { bg: Background; selected: 
           <span key={s.id} class="bg-skill"><span>{s.short}</span><span>{s.value}</span></span>
         ))}
       </span>
-      <span class="bg-notes">{bg.notes.join(' · ')}</span>
+      <span class="bg-notes">{bg.notes.map((n) => <span key={n}>{n}</span>)}</span>
     </button>
   );
 }
@@ -171,7 +169,6 @@ export function CharacterCreation({ onCreate, onBack }: Props) {
     <div class="screen">
       <main class="cc chassis screws interactive">
         <header class="cc-head">
-          <p class="silk">New producer</p>
           <Lcd text={trimmedAlias ? trimmedAlias.toUpperCase() : 'YOUR ALIAS'} class="cc-marquee" label="Producer alias" />
         </header>
 
@@ -188,23 +185,23 @@ export function CharacterCreation({ onCreate, onBack }: Props) {
               <label class="cc-field">
                 <span class="silk">Producer alias</span>
                 <input class="lcd-input" value={alias} maxLength={ALIAS_MAX}
-                  placeholder="e.g. Lil Loop" onInput={(e) => setAlias(e.currentTarget.value)} />
+                  placeholder="Lil Loop" onInput={(e) => setAlias(e.currentTarget.value)} />
               </label>
             </div>
             <Swatches label="Skin" options={SKIN_TONES} value={look.skin} onChange={set('skin')} />
             <Choices label="Hair" options={HAIR_STYLES} value={look.hairStyle} onChange={set('hairStyle')} />
-            <Swatches label="Hair colour" options={HAIR_COLORS} value={look.hairColor} onChange={set('hairColor')} />
+            <Swatches label="Hair color" options={HAIR_COLORS} value={look.hairColor} onChange={set('hairColor')} />
             <div class="cc-row">
               <Choices label="Top" options={TOP_STYLES} value={look.top} onChange={set('top')} />
               <button class="key wide light cc-random" onClick={() => setLook(randomLook())}>Randomize look</button>
             </div>
-            <Swatches label="Top colour" options={CLOTHING_COLORS} value={look.topColor} onChange={set('topColor')} />
-            <Swatches label="Pants colour" options={CLOTHING_COLORS} value={look.pantsColor} onChange={set('pantsColor')} />
+            <Swatches label="Top color" options={CLOTHING_COLORS} value={look.topColor} onChange={set('topColor')} />
+            <Swatches label="Pants color" options={CLOTHING_COLORS} value={look.pantsColor} onChange={set('pantsColor')} />
           </div>
         </div>
 
         <section class="cc-backgrounds">
-          <p class="silk" id="bg-label">Background · sets your starting skills, cash and debt</p>
+          <h2 class="cc-heading" id="bg-label">Your background</h2>
           <div class="bg-grid" role="radiogroup" aria-labelledby="bg-label">
             {BACKGROUNDS.map((bg) => (
               <BackgroundCard key={bg.id} bg={bg} selected={bg.id === background} onSelect={() => setBackground(bg.id)} />
@@ -214,7 +211,7 @@ export function CharacterCreation({ onCreate, onBack }: Props) {
 
         <footer class="cc-foot">
           <button class="key wide light" onClick={onBack}>Back</button>
-          {!ready && <p class="cc-hint">Enter a name and a producer alias to start.</p>}
+          {!ready && <p class="cc-hint">Add a name and an alias to start.</p>}
           <button
             class="key wide"
             disabled={!ready}

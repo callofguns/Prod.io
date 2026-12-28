@@ -376,6 +376,56 @@ function paintCar(color: string, shade: string) {
   };
 }
 
+/**
+ * Both streets side by side at night, for the title screen: stars, everything
+ * darkened, lamps lit in stepped pools of light, and a few windows still on.
+ */
+export function paintNightStreet(): HTMLCanvasElement {
+  const W = STREET_W * 2;
+  return paintCanvas(W, STREET_H, (p) => {
+    const { ctx } = p;
+    const add = (w: number, h: number, paint: (p: Painter) => void, x: number, y: number) => ctx.drawImage(paintCanvas(w, h, paint), x, y);
+    add(STREET_W, STREET_H, paintEastside, 0, 0);
+    add(STREET_W, STREET_H, paintMidtown, STREET_W, 0);
+    const base = CURB_Y - 2;
+    for (const x of [172, 470, 770, 1080]) add(28, 44, paintTree, x, base - 44);
+    add(42, 44, paintBusStop, 1010, base - 44);
+    add(10, 16, paintTrash, 300, base - 16);
+    add(8, 12, paintHydrant, 404, base - 12);
+    const lamps = [60, 236, 380, 560, 736, 900, 1070, 1230];
+    for (const x of lamps) add(10, 56, paintLamp, x, base - 54);
+    ctx.globalCompositeOperation = 'multiply';
+    p.r(0, 0, W, STREET_H, '#3d4379');
+    ctx.globalCompositeOperation = 'source-over';
+    // Night sky with stars, wherever the daytime sky colour shows through.
+    const img = ctx.getImageData(0, 0, W, FACADE_BOTTOM);
+    const sky = [img.data[0], img.data[1], img.data[2]];
+    for (let i = 0; i < img.data.length; i += 4) {
+      if (img.data[i] !== sky[0] || img.data[i + 1] !== sky[1] || img.data[i + 2] !== sky[2]) continue;
+      const n = (Math.imul((i >> 2) + 7, 2654435761) >>> 0) % 260;
+      const c = n === 0 ? [232, 222, 190] : n === 1 ? [120, 122, 160] : [19, 18, 32];
+      [img.data[i], img.data[i + 1], img.data[i + 2]] = c as [number, number, number];
+    }
+    ctx.putImageData(img, 0, 0);
+    ctx.globalCompositeOperation = 'lighter';
+    for (const x of lamps) {
+      p.r(x + 1, base - 50, 8, 2, '#ffd98a');
+      // Two nested cones, one pixel wider every other row, and a pool on the pavement.
+      for (let y = 0; y < 46; y += 2) {
+        const half = 5 + (y >> 2);
+        p.r(x + 5 - half, base - 48 + y, half * 2, 2, '#1c1409');
+        p.r(x + 5 - (half >> 1), base - 48 + y, (half >> 1) * 2, 2, '#1c1409');
+      }
+      p.r(x - 19, base - 3, 48, 4, '#2b1f0e');
+      p.r(x - 11, base - 2, 32, 2, '#2b1f0e');
+    }
+    for (const [x, y, w, h] of [[45, 19, 10, 12], [93, 43, 10, 12], [141, 19, 10, 12], [295, 63, 36, 22], [359, 63, 36, 22], [729, 53, 48, 32], [807, 53, 48, 32], [871, 63, 28, 22], [927, 63, 28, 22]]) p.r(x!, y!, w!, h!, '#4a3514');
+    ctx.globalCompositeOperation = 'source-over';
+  });
+}
+export const NIGHT_SKY = '#131220';
+export const paintTaxi = () => paintCanvas(40, 20, paintCar('#c89a28', '#96701a'));
+
 export const CAR_KEYS = ['car-red', 'car-blue', 'car-cream', 'car-green', 'car-taxi'] as const;
 
 export function registerCityArt(scene: Phaser.Scene): void {

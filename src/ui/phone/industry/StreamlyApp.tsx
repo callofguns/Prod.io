@@ -6,6 +6,7 @@ import { BRANDS } from '../../../content/brands';
 import { GENRES, type GenreId } from '../../../content/music';
 import { MINUTES_PER_DAY, toCalendar } from '../../../sim/core/time';
 import { useSimEvents } from '../../hooks/useSim';
+import { Icon } from '../../components/Icon';
 import { Cover, Face } from './bits';
 import { PersonPage } from './PersonPage';
 
@@ -19,9 +20,9 @@ const dayLabel = (day: number) => {
 
 function Move({ last, rank }: { last: number | null; rank: number }) {
   if (last === null) return <span class="ind-move new">New</span>;
-  if (last === rank) return <span class="ind-move" aria-label="No change">–</span>;
+  if (last === rank) return <span class="ind-move"><Icon name="flat" scale={1} /></span>;
   const up = last > rank;
-  return <span class={`ind-move ${up ? 'up' : 'down'}`} aria-label={`${up ? 'Up' : 'Down'} ${Math.abs(last - rank)}`}>{up ? '▲' : '▼'}{Math.abs(last - rank)}</span>;
+  return <span class={`ind-move ${up ? 'up' : 'down'}`} aria-label={`${up ? 'Up' : 'Down'} ${Math.abs(last - rank)}`}><Icon name={up ? 'up' : 'down'} scale={1} />{Math.abs(last - rank)}</span>;
 }
 
 /** Streamly: the weekly Top 50, new releases and artists. */
@@ -56,7 +57,7 @@ export function StreamlyApp({ sim }: { sim: Simulation }) {
 
       {tab === 'chart' && (
         <section>
-          <p class="ind-caption">Most streamed songs, week of {dayLabel(chartDay - 7)}. New chart every Monday.</p>
+          <p class="ind-caption">Week of {dayLabel(chartDay - 7)}. New chart every Monday.</p>
           <ol class="ind-list">
             {chart.map((e, i) => {
               const song = industry.song(e.songId);
@@ -78,7 +79,7 @@ export function StreamlyApp({ sim }: { sim: Simulation }) {
 
       {tab === 'new' && (
         <section>
-          <p class="ind-caption">Out in the last seven days. Most songs drop on Fridays.</p>
+          <p class="ind-caption">New songs drop on Fridays.</p>
           <ul class="ind-list">
             {industry.newReleases().filter((x) => wants(x.genre)).map((song) => (
               <li key={song.id}>
@@ -87,7 +88,7 @@ export function StreamlyApp({ sim }: { sim: Simulation }) {
                   <span class="ind-main">
                     <span class="ind-title">{song.title}</span>
                     <span class="ind-sub">{credit(song)}</span>
-                    <span class="ind-sub">prod. {industry.person(song.producerId)?.name ?? 'Unknown'}</span>
+                    <span class="ind-sub">Produced by {industry.person(song.producerId)?.name ?? 'Unknown'}</span>
                   </span>
                   <span class="ind-end">{dayLabel(song.day)}</span>
                 </button>
@@ -99,7 +100,7 @@ export function StreamlyApp({ sim }: { sim: Simulation }) {
 
       {tab === 'artists' && (
         <section>
-          <p class="ind-caption">Everyone making music right now, by monthly listeners.</p>
+          <p class="ind-caption">By monthly listeners.</p>
           <ol class="ind-list">
             {industry.artists(filter === 'all' ? undefined : filter).map((p) => (
               <li key={p.id}>

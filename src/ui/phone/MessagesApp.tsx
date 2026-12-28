@@ -2,6 +2,19 @@ import { useState } from 'preact/hooks';
 import type { Simulation } from '../../sim/Simulation';
 import { useSimEvents } from '../hooks/useSim';
 import { when } from './format';
+import { usePhoneBack } from './back';
+import type { Message } from '../../sim/core/state';
+
+function MessagePage({ message, now, onBack }: { message: Message; now: number; onBack: () => void }) {
+  usePhoneBack('all messages', onBack);
+  return (
+    <article class="message">
+      <h3 class="message-subject">{message.subject}</h3>
+      <p class="row-sub">{message.from}, {when(message.minute, now)}</p>
+      <p class="message-body">{message.body}</p>
+    </article>
+  );
+}
 
 export function MessagesApp({ sim }: { sim: Simulation }) {
   useSimEvents(sim, ['messageReceived', 'inboxChanged', 'hour']);
@@ -10,19 +23,7 @@ export function MessagesApp({ sim }: { sim: Simulation }) {
   const now = sim.state.clock.totalMinutes;
   const open = messages.find((m) => m.id === openId);
 
-  if (open) {
-    return (
-      <div class="app">
-        <button class="app-back" onClick={() => setOpenId(null)}>‹ All messages</button>
-        <article class="message">
-          <p class="message-from">{open.from}</p>
-          <h3 class="message-subject">{open.subject}</h3>
-          <p class="row-sub">{when(open.minute, now)}</p>
-          <p class="message-body">{open.body}</p>
-        </article>
-      </div>
-    );
-  }
+  if (open) return <MessagePage message={open} now={now} onBack={() => setOpenId(null)} />;
 
   if (messages.length === 0) return <div class="app"><p class="app-empty">No messages yet.</p></div>;
 
@@ -43,7 +44,7 @@ export function MessagesApp({ sim }: { sim: Simulation }) {
                 <span class="row-title">{m.from}</span>
                 <span class="row-sub">{m.subject}</span>
               </span>
-              <span class="row-time">{when(m.minute, now).replace(/ · .*/, '')}</span>
+              <span class="row-time">{when(m.minute, now).replace(/, .*/, '')}</span>
             </button>
           </li>
         ))}

@@ -3,6 +3,9 @@ import type { Session } from '../app/Session';
 import { MENTOR } from '../content/tutorial';
 import { isCompact } from '../app/device';
 import { useBridge, useSimEvents } from './hooks/useSim';
+import { Facts } from './components/Facts';
+import { Icon } from './components/Icon';
+import { Face } from './phone/industry/bits';
 
 interface Ring {
   key: string;
@@ -44,9 +47,14 @@ function useRings(selectors: string[]): Ring[] {
 
 type Corner = 'bottom-left' | 'bottom-right' | 'top-left' | 'top-right';
 const CORNERS: Corner[] = ['bottom-left', 'bottom-right', 'top-left', 'top-right'];
-const hit = (a: DOMRect, r: Ring) => a.left < r.x + r.w + 8 && a.right > r.x - 8 && a.top < r.y + r.h + 8 && a.bottom > r.y - 8;
+/** How much of a target (plus its ring) the card would hide, from 0 to 1. */
+const hides = (a: DOMRect, r: Ring) => {
+  const w = Math.min(a.right, r.x + r.w + 8) - Math.max(a.left, r.x - 8);
+  const h = Math.min(a.bottom, r.y + r.h + 8) - Math.max(a.top, r.y - 8);
+  return w > 0 && h > 0 ? (w * h) / ((r.w + 16) * (r.h + 16)) : 0;
+};
 
-/** Glowing rings around the targets. */
+/** Pixel frames around the targets. */
 function Highlights({ rings }: { rings: Ring[] }) {
   return (
     <>
@@ -72,7 +80,7 @@ export function TutorialGuide({ session }: { session: Session }) {
   const highlights = step && ctx && !small ? step.highlight?.(ctx) ?? [] : [];
   const rings = useRings(highlights);
 
-  // Sit in the first corner (starting from the player's preference) that covers nothing highlighted.
+  // Sit in the corner that hides the least of what's highlighted; ties go to the player's preference.
   useEffect(() => {
     const card = cardRef.current;
     if (!card) return;
@@ -80,22 +88,24 @@ export function TutorialGuide({ session }: { session: Session }) {
     const W = window.innerWidth;
     const H = window.innerHeight;
     const order = [...CORNERS.slice(prefer), ...CORNERS.slice(0, prefer)];
-    const fits = (c: Corner) => {
+    const hidden = (c: Corner) => {
       const m = isCompact() ? 8 : 16;
       const x = c.endsWith('left') ? m : W - m - width;
       const y = c.startsWith('bottom') ? H - (isCompact() ? 8 : 52) - height : isCompact() ? 8 : 72;
       const box = new DOMRect(x, y, width, height);
-      return !rings.some((r) => hit(box, r));
+      return rings.reduce((sum, r) => sum + hides(box, r), 0);
     };
-    const best = order.find(fits) ?? order[0]!;
+    const scores = order.map(hidden);
+    const best = order[scores.indexOf(Math.min(...scores))]!;
     if (best !== corner) setCorner(best);
   });
 
+  const mo = sim.industry.byName(MENTOR.name);
   if (tutorial.status === 'offered') {
     return (
       <aside class="tut-card bottom-left interactive" aria-label={`${MENTOR.name}, your mentor`}>
         <header class="tut-head">
-          <span class="tut-avatar" aria-hidden="true">{MENTOR.initials}</span>
+          {mo && <Face person={mo} size={40} />}
           <span class="tut-who"><strong>{MENTOR.name}</strong><span>{MENTOR.role}</span></span>
         </header>
         <p class="tut-text">
@@ -118,15 +128,15 @@ export function TutorialGuide({ session }: { session: Session }) {
       <Highlights rings={rings} />
       <aside ref={cardRef} class={`tut-card ${corner} ${small ? 'small' : ''} interactive`} aria-label={`Tutorial: ${MENTOR.name}`} aria-live="polite">
         <header class="tut-head">
-          <span class="tut-avatar" aria-hidden="true">{MENTOR.initials}</span>
+          {mo && <Face person={mo} size={40} />}
           <span class="tut-who">
             <strong>{MENTOR.name}</strong>
-            <span>{step.section} · {tutorial.index + 1} of {tutorial.total}</span>
+            <Facts items={[step.section, `${tutorial.index + 1} of ${tutorial.total}`]} />
           </span>
           <button class="tut-icon" aria-label="Move to another corner" title="Move"
-            onClick={() => setPrefer((CORNERS.indexOf(corner) + 1) % CORNERS.length)}>⇄</button>
+            onClick={() => setPrefer((CORNERS.indexOf(corner) + 1) % CORNERS.length)}><Icon name="move" /></button>
           <button class="tut-icon" aria-label={small ? 'Expand' : 'Minimise'} title={small ? 'Expand' : 'Minimise'}
-            onClick={() => setSmall(!small)}>{small ? '▴' : '▾'}</button>
+            onClick={() => setSmall(!small)}><Icon name={small ? 'expand' : 'collapse'} /></button>
         </header>
         {!small && (
           <>

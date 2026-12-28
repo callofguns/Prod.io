@@ -1,8 +1,7 @@
 /** Mo Lavelle, the veteran Eastside producer who runs the tutorial. Fictional. */
 export const MENTOR = {
   name: 'Mo Lavelle',
-  initials: 'ML',
-  role: 'Producer · Eastside',
+  role: 'Producer from Eastside',
 } as const;
 
 export const MENTOR_WRAP_UP = {

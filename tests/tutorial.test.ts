@@ -108,6 +108,16 @@ describe('tutorial', () => {
     expect(bridge.tutorialTarget).toBeNull();
   });
 
+  it('survives closing the beat maker or skipping steps without it', () => {
+    const { tutorial } = setup();
+    tutorial.begin();
+    for (const step of TUTORIAL_STEPS) {
+      const ctx = tutorial.context();
+      expect(ctx.ui.daw).toBeNull();
+      expect(() => { step.highlight?.(ctx); step.world?.(ctx); step.done?.(ctx); }, step.id).not.toThrow();
+    }
+  });
+
   it('does not count beats made before the step started', () => {
     const { sim, bridge, tutorial } = setup();
     sim.dispatch('saveDraft', { settings: defaultSettings('trap'), pattern: playerPattern('trap', createRng(1)) });

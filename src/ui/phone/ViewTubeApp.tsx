@@ -6,6 +6,9 @@ import { GENRES } from '../../content/music';
 import { formatMoney } from '../../sim/core/money';
 import { useSimEvents } from '../hooks/useSim';
 import { ago, compact } from './InstaSnapApp';
+import { Facts } from '../components/Facts';
+import { Icon } from '../components/Icon';
+import { usePhoneBack } from './back';
 
 const heatLabel = (h: number) => (h >= 1.3 ? 'Hot' : h >= 0.9 ? 'Steady' : 'Quiet');
 
@@ -13,7 +16,7 @@ function Progress({ label, value, goal }: { label: string; value: number; goal: 
   const pct = Math.min(100, (value / goal) * 100);
   return (
     <div class="tube-progress">
-      <span class="row-sub">{label}: <strong>{compact(Math.floor(value))}</strong> / {compact(goal)}</span>
+      <span class="tube-goal"><span>{label}</span><span><strong>{compact(Math.floor(value))}</strong> of {compact(goal)}</span></span>
       <span class="skill-track" role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={goal} aria-valuenow={Math.floor(value)}>
         <span style={{ width: `${pct}%` }} />
       </span>
@@ -22,23 +25,24 @@ function Progress({ label, value, goal }: { label: string; value: number; goal: 
 }
 
 function Upload({ sim, beat, onDone, onError }: { sim: Simulation; beat: Beat; onDone: () => void; onError: (m: string) => void }) {
+  usePhoneBack('your channel', onDone);
   const suggested = sim.social.suggestedTag(beat);
   const [tag, setTag] = useState(suggested);
   const tags = sim.social.tags().sort((a, b) => Number(b.genre === beat.settings.genre) - Number(a.genre === beat.settings.genre) || b.heat - a.heat);
   return (
     <section>
       <h3 class="app-heading">Upload "{beat.title}"</h3>
-      <p class="app-empty">Pick the artist your beat sounds like. People search for "[artist] type beat". Tags from {GENRES[beat.settings.genre].name} fit this beat.</p>
+      <p class="app-empty">Pick the artist it sounds like. People search for "[artist] type beat".</p>
       <ul class="rows">
         {tags.map((t) => {
           const fits = t.genre === beat.settings.genre;
           return (
             <li key={t.name}>
               <button class="row row-button tube-tag" aria-pressed={tag === t.name} onClick={() => setTag(t.name)}>
-                <span class="tube-radio" aria-hidden="true">{tag === t.name ? '●' : '○'}</span>
+                <span class="tube-radio"><Icon name={tag === t.name ? 'on' : 'off'} /></span>
                 <span class="row-main">
                   <span class="row-title">{t.name}</span>
-                  <span class="row-sub">{GENRES[t.genre as keyof typeof GENRES].name} · {fits ? heatLabel(t.heat) : 'wrong genre, few views'}</span>
+                  <Facts class="row-sub" items={[GENRES[t.genre as keyof typeof GENRES].name, fits ? heatLabel(t.heat) : 'Wrong genre, few views']} />
                 </span>
               </button>
             </li>
@@ -51,7 +55,7 @@ function Upload({ sim, beat, onDone, onError }: { sim: Simulation; beat: Beat; o
           const r = sim.dispatch('uploadVideo', { beatId: beat.id, tag });
           if (!r.ok) onError(r.error);
           else onDone();
-        }}>Upload · {VIEWTUBE.uploadMinutes} min</button>
+        }}>Upload ({VIEWTUBE.uploadMinutes} min)</button>
         <button class="link-button" onClick={onDone}>Cancel</button>
       </div>
     </section>
@@ -82,7 +86,7 @@ export function ViewTubeApp({ sim, onError }: { sim: Simulation; onError: (msg: 
       </section>
 
       <section>
-        <h3 class="app-heading">Monetization</h3>
+        <h3 class="app-heading">Ad money</h3>
         {tube.partner === 'approved' ? (
           <p class="app-empty">
             Partner Program: ads are on. This month so far: <strong>{formatMoney(Math.floor(tube.unpaid))}</strong> (paid on the 1st once it
@@ -94,7 +98,7 @@ export function ViewTubeApp({ sim, onError }: { sim: Simulation; onError: (msg: 
           <>
             <Progress label="Subscribers" value={tube.subscribers} goal={partner.subscribers} />
             <Progress label="Watch hours" value={sim.social.watchHours()} goal={partner.watchHours} />
-            <p class="app-empty">Reach both to apply for ads. Until then your channel earns through the BeatHub link in each video.</p>
+            <p class="app-empty">Reach both to turn on ads. Until then, videos bring buyers to your store.</p>
           </>
         )}
       </section>
@@ -112,7 +116,7 @@ export function ViewTubeApp({ sim, onError }: { sim: Simulation; onError: (msg: 
                 <span class={`grade grade-${b.quality.grade} mini`}>{b.quality.grade}</span>
                 <span class="row-main">
                   <span class="row-title">{b.title}</span>
-                  <span class="row-sub">{GENRES[b.settings.genre].name} · score {b.quality.score}</span>
+                  <Facts class="row-sub" items={[GENRES[b.settings.genre].name, `Score ${b.quality.score}`]} />
                 </span>
                 <button data-tut="tube-choose" class="order" onClick={() => setBeatId(b.id)}>Choose</button>
               </li>
@@ -127,10 +131,10 @@ export function ViewTubeApp({ sim, onError }: { sim: Simulation; onError: (msg: 
           <ul class="rows">
             {[...tube.videos].reverse().slice(0, 25).map((v) => (
               <li key={v.id} class="row tube-video">
-                <span class="tube-thumb" aria-hidden="true">▶</span>
+                <span class="tube-thumb"><Icon name="play" /></span>
                 <span class="row-main">
                   <span class="row-title">{v.title} {v.viral && <span class="badge">Trending</span>}</span>
-                  <span class="row-sub">{compact(v.views)} views · {compact(v.likes)} likes · +{v.subs} subs · {v.clicks} store visits · {ago(v.at, now)}</span>
+                  <Facts class="row-sub" items={[`${compact(v.views)} view${v.views === 1 ? '' : 's'}`, `+${v.subs} subs`, `${v.clicks} store visit${v.clicks === 1 ? '' : 's'}`, ago(v.at, now)]} />
                   {v.views > 30 && <span class="row-sub tube-comment">"{v.comment}"</span>}
                 </span>
               </li>

@@ -30,7 +30,7 @@ function TransportBar({ session, innerRef }: { session: Session; innerRef: { cur
   const { totalMinutes, speed, paused } = sim.state.clock;
   const t = toCalendar(totalMinutes);
   const clock = `${t.weekday.toUpperCase()} ${formatClock(t)}`;
-  const date = `DAY ${t.day} · ${t.month.toUpperCase()} ${pad2(t.date)} ${t.year}`;
+  const date = `DAY ${t.day}, ${t.month.toUpperCase()} ${pad2(t.date)} ${t.year}`;
 
   return (
     <div class="transport chassis screws interactive" ref={innerRef}>
@@ -115,7 +115,7 @@ function Toasts({ session }: { session: Session }) {
   );
 }
 
-function Hints({ innerRef, joystick }: { innerRef: { current: HTMLDivElement | null }; joystick: boolean }) {
+function Hints({ innerRef, joystick, devTools }: { innerRef: { current: HTMLDivElement | null }; joystick: boolean; devTools: boolean }) {
   if (isTouch()) {
     return (
       <div class="hints touch" ref={innerRef} aria-hidden="true">
@@ -132,7 +132,7 @@ function Hints({ innerRef, joystick }: { innerRef: { current: HTMLDivElement | n
       <span><span class="cap">1</span><span class="cap">2</span><span class="cap">3</span> Speed</span>
       <span><span class="cap">P</span> Phone</span>
       <span><span class="cap">Esc</span> Menu</span>
-      <span><span class="cap">`</span> Debug</span>
+      {devTools && <span><span class="cap">`</span> Debug</span>}
     </div>
   );
 }
@@ -314,7 +314,7 @@ export function Hud({ session, onQuitToTitle }: { session: Session; onQuitToTitl
       <button data-tut="phone-button" class="key phone-button interactive" aria-label={`Phone (P)${unread ? `, ${unread} unread` : ''}`}
         title="Phone (P)" onClick={() => setPhone(phoneApp ? null : 'home')}>
         <PhoneGlyph />
-        {unread > 0 && <span class="phone-badge">{unread}</span>}
+        {unread > 0 && !phoneApp && <span class="phone-badge">{unread}</span>}
       </button>
       {phoneApp && menu === 'none' && (
         <Phone sim={session.sim} app={phoneApp} onOpenApp={setPhone} onClose={() => setPhone(null)}
@@ -325,7 +325,7 @@ export function Hud({ session, onQuitToTitle }: { session: Session; onQuitToTitl
       {menu === 'none' && <Prompt session={session} />}
       {menu === 'none' && <ActionMenu session={session} />}
       <SleepOverlay session={session} />
-      {showHints && <Hints innerRef={hintsRef} joystick={prefs.joystick} />}
+      {showHints && <Hints innerRef={hintsRef} joystick={prefs.joystick} devTools={prefs.devTools} />}
       {prefs.joystick && menu === 'none' && !phoneApp && <Joystick bridge={session.bridge} />}
       {debugOpen && menu === 'none' && <DebugPanel session={session} onQuitToTitle={onQuitToTitle} onClose={() => setDebugOpen(false)} />}
       {menu === 'daw' && (

@@ -9,6 +9,9 @@ import { useSimEvents } from '../../hooks/useSim';
 import { BRANDS } from '../../../content/brands';
 import { RevenueChart } from './RevenueChart';
 import { PriceStepper } from './PriceStepper';
+import { Facts } from '../../components/Facts';
+import { Icon } from '../../components/Icon';
+import { usePhoneBack } from '../back';
 
 type Tab = 'store' | 'offers' | 'trends' | 'account';
 type Run = (r: { ok: true } | { ok: false; error: string }) => boolean;
@@ -52,17 +55,16 @@ function StoreTab({ sim, onOpen, run }: { sim: Simulation; onOpen: (beatId: numb
     <div class="app">
       <section>
         <div class="tiles" role="group" aria-label="Last 7 days">
-          <Tile label="Plays" value={compact(week.plays)} />
+          <Tile label="Earned this week" value={formatMoney(week.revenue).replace('.00', '')} />
           <Tile label="Sales" value={compact(week.sales)} />
-          <Tile label="Earned" value={formatMoney(week.revenue).replace('.00', '')} />
+          <Tile label="Plays" value={compact(week.plays)} />
         </div>
-        <p class="app-empty tiles-note">Last 7 days · {plan.name} plan{plan.fee ? ` · BeatHub keeps ${Math.round(plan.fee * 100)}%` : ' · you keep 100%'}</p>
       </section>
 
       <RevenueChart points={hub.recentDays(14)} todayDay={toCalendar(now).day} />
 
       <section>
-        <h3 class="app-heading">Listed · {active.length}{Number.isFinite(plan.maxListings) ? ` of ${plan.maxListings}` : ''}</h3>
+        <h3 class="app-heading">Listed <span class="count">{active.length}{Number.isFinite(plan.maxListings) ? ` of ${plan.maxListings}` : ''}</span></h3>
         {active.length === 0 ? <p class="app-empty">Nothing listed yet. Pick a finished beat below.</p> : (
           <ul class="rows">
             {active.map((l) => {
@@ -73,10 +75,11 @@ function StoreTab({ sim, onOpen, run }: { sim: Simulation; onOpen: (beatId: numb
                     <Grade beat={beat} />
                     <span class="row-main">
                       <span class="row-title">{beat.title}</span>
-                      <span class="row-sub">{compact(l.plays)} plays · {l.sales} sales · {formatMoney(l.revenue)}</span>
+                      <Facts class="row-sub" items={[`${compact(l.plays)} plays`, `${l.sales} sale${l.sales === 1 ? '' : 's'}`]} />
                     </span>
                     {(l.promotedUntil ?? 0) > now && <span class="badge">Promoted</span>}
-                    <span class="row-time">›</span>
+                    <span class="row-amount">{formatMoney(l.revenue).replace('.00', '')}</span>
+                    <Icon name="right" />
                   </button>
                 </li>
               );
@@ -96,9 +99,9 @@ function StoreTab({ sim, onOpen, run }: { sim: Simulation; onOpen: (beatId: numb
                   <Grade beat={b} />
                   <span class="row-main">
                     <span class="row-title">{b.title}</span>
-                    <span class="row-sub">{GENRES[b.settings.genre].name} · {b.settings.bpm} BPM · score {b.quality.score}</span>
+                    <Facts class="row-sub" items={[GENRES[b.settings.genre].name, `${b.settings.bpm} BPM`, `Score ${b.quality.score}`]} />
                   </span>
-                  <button data-tut="hub-list" class="order" disabled={!!blocked} title={blocked ?? undefined}
+                  <button data-tut="hub-list" class="order quiet" disabled={!!blocked} title={blocked ?? undefined}
                     onClick={() => run(sim.dispatch('listBeat', { beatId: b.id }))}>List</button>
                 </li>
               );
@@ -116,10 +119,10 @@ function StoreTab({ sim, onOpen, run }: { sim: Simulation; onOpen: (beatId: numb
               <li key={sale.id} class="row">
                 <span class="row-main">
                   <span class="row-title">{hub.beat(sale.beatId)?.title ?? 'Beat'}</span>
-                  <span class="row-sub">
-                    {sale.tier === 'exclusive' ? 'Exclusive' : LEASES[sale.tier].name} · {sale.buyer}
-                    {sale.via === 'viewtube' ? ` · via ${BRANDS.video}` : sale.via === 'instasnap' ? ` · via ${BRANDS.social}` : ''}
-                  </span>
+                  <Facts class="row-sub" items={[
+                    sale.buyer, sale.tier === 'exclusive' ? 'Exclusive' : LEASES[sale.tier].name,
+                    sale.via && `via ${sale.via === 'viewtube' ? BRANDS.video : BRANDS.social}`,
+                  ]} />
                 </span>
                 <span class="row-amount in">{formatMoney(sale.gross - sale.fee)}</span>
               </li>
@@ -155,25 +158,27 @@ function ListingDetail({ sim, beatId, onBack, run }: { sim: Simulation; beatId: 
   const now = sim.state.clock.totalMinutes;
   const promoted = (l.promotedUntil ?? 0) > now;
   const listedDays = Math.floor((now - l.listedAt) / MINUTES_PER_DAY);
+  usePhoneBack('your store', onBack);
 
   return (
     <div class="app">
-      <button class="app-back" onClick={onBack}>‹ Store</button>
       <section>
         <div class="detail-head">
           <Grade beat={beat} />
           <div>
             <p class="detail-title">{beat.title}</p>
-            <p class="app-empty">{GENRES[beat.settings.genre].name} · {beat.settings.bpm} BPM · {keyLabel(beat.settings)}</p>
+            <Facts class="row-sub" items={[GENRES[beat.settings.genre].name, `${beat.settings.bpm} BPM`, keyLabel(beat.settings)]} />
           </div>
         </div>
         <div class="tiles">
-          <Tile label="Plays" value={compact(l.plays)} />
-          <Tile label="Sales" value={String(l.sales)} />
           <Tile label="Earned" value={formatMoney(l.revenue).replace('.00', '')} />
+          <Tile label="Sales" value={String(l.sales)} />
+          <Tile label="Plays" value={compact(l.plays)} />
         </div>
         <p class="app-empty tiles-note">
-          {l.status === 'listed' ? `Listed ${listedDays === 0 ? 'today' : `${listedDays} day${listedDays === 1 ? '' : 's'} ago`} · buyer interest ${hub.interest(beatId).toLowerCase()}` : 'Not listed'}
+          {l.status === 'listed'
+            ? <Facts items={[`Listed ${listedDays === 0 ? 'today' : `${listedDays} day${listedDays === 1 ? '' : 's'} ago`}`, `${hub.interest(beatId)} buyer interest`]} />
+            : 'Not listed'}
         </p>
       </section>
 
@@ -208,7 +213,7 @@ function ListingDetail({ sim, beatId, onBack, run }: { sim: Simulation; beatId: 
           <div class="loan-amounts">
             {PROMOTIONS.map((p) => (
               <button key={p.days} class="order" onClick={() => run(sim.dispatch('promoteBeat', { beatId, days: p.days }))}>
-                {p.days} days · {formatMoney(p.price).replace('.00', '')}
+                {p.days} days for {formatMoney(p.price).replace('.00', '')}
               </button>
             ))}
           </div>
@@ -235,13 +240,12 @@ function OfferCard({ sim, offer, run }: { sim: Simulation; offer: Offer; run: Ru
 
   return (
     <li class="offer">
-      <p class="message-from">{offer.buyer}</p>
-      <p class="offer-amount">{formatMoney(offer.amount)}</p>
+      <p class="offer-who">{offer.buyer} wants "{beat?.title}"</p>
+      <p class="offer-amount">{formatMoney(offer.amount).replace('.00', '')}</p>
       <p class="app-empty">
-        Exclusive rights to "{beat?.title}" · {offer.status === 'countered'
-          ? `you asked for ${formatMoney(offer.counter!)}; waiting for a reply`
-          : `expires in ${until(offer.expiresAt, now)}`}
-        {fee > 0 && offer.status === 'open' && ` · you'd receive ${formatMoney(offer.amount - fee)} after the Free plan fee`}
+        {offer.status === 'countered'
+          ? `You asked for ${formatMoney(offer.counter!)}. Waiting for a reply.`
+          : <Facts items={[fee > 0 && `You keep ${formatMoney(offer.amount - fee)}`, `Expires in ${until(offer.expiresAt, now)}`]} />}
       </p>
       {offer.status === 'open' && !countering && (
         <div class="offer-actions">
@@ -258,7 +262,7 @@ function OfferCard({ sim, offer, run }: { sim: Simulation; offer: Offer; run: Ru
             {EXCLUSIVES.counterSteps.map((raise) => {
               const amount = hub.counterAmount(offer, raise);
               return (
-                <button key={raise} class="order" onClick={() => { run(sim.dispatch('counterOffer', { offerId: offer.id, raise })); setCountering(false); }}>
+                <button key={raise} class="order quiet" onClick={() => { run(sim.dispatch('counterOffer', { offerId: offer.id, raise })); setCountering(false); }}>
                   {formatMoney(amount).replace('.00', '')}
                   <span class="odds">{Math.round(hub.counterOdds(offer, amount) * 100)}% likely</span>
                 </button>
@@ -280,8 +284,8 @@ function OffersTab({ sim, run }: { sim: Simulation; run: Run }) {
   const label: Record<string, string> = { accepted: 'Sold', declined: 'Declined', expired: 'Expired', passed: 'They passed', closed: 'Closed' };
   return (
     <div class="app">
-      <p class="app-empty">Artists who love one of your better beats (score {EXCLUSIVES.minScore}+) may offer to buy it outright. The beat leaves your store; earlier leases stay valid.</p>
-      {open.length === 0 ? <p class="app-empty">No open offers right now.</p> : (
+      <p class="app-empty">Artists who love one of your better beats (score {EXCLUSIVES.minScore} and up) may offer to buy it outright. The beat then leaves your store.</p>
+      {open.length === 0 ? null : (
         <ul class="offers">{open.map((o) => <OfferCard key={o.id} sim={sim} offer={o} run={run} />)}</ul>
       )}
       {past.length > 0 && (
@@ -292,7 +296,7 @@ function OffersTab({ sim, run }: { sim: Simulation; run: Run }) {
               <li key={o.id} class="row">
                 <span class="row-main">
                   <span class="row-title">{o.buyer}</span>
-                  <span class="row-sub">"{sim.beathub.beat(o.beatId)?.title}" · {formatMoney(o.counter && o.status === 'accepted' ? o.counter : o.amount)}</span>
+                  <Facts class="row-sub" items={[sim.beathub.beat(o.beatId)?.title, formatMoney(o.counter && o.status === 'accepted' ? o.counter : o.amount)]} />
                 </span>
                 <span class="row-time">{label[o.status]}</span>
               </li>
@@ -312,23 +316,21 @@ function TrendsTab({ sim }: { sim: Simulation }) {
   const ranks = sim.industry.producerRanks();
   const you = ranks.find((r) => r.person === null)!;
   const shown = you.rank <= 6 ? ranks.slice(0, 6) : [...ranks.slice(0, 5), you];
-  const crowd = (g: GenreId) => { const c = sim.industry.crowding(g); return c <= 0.96 ? 'crowded with rivals' : c >= 1.04 ? 'few rivals' : 'some rivals'; };
-  const arrow = { up: '▲', down: '▼', flat: '▬' } as const;
+  const crowd = (g: GenreId) => { const c = sim.industry.crowding(g); return c <= 0.96 ? 'Crowded' : c >= 1.04 ? 'Few rivals' : 'Some rivals'; };
   return (
     <div class="app">
-      <p class="app-empty">What buyers on BeatHub are into this week, most popular first. Updated every Monday.</p>
+      <p class="app-empty">What sells this week. Beats near the popular tempo get more plays and sales.</p>
       <ol class="trend-list">
         {view.map((t) => (
           <li key={t.genre} class="trend">
             <span class="trend-name">{GENRES[t.genre].name}</span>
-            <span class={`trend-label ${t.label.toLowerCase()}`}><span aria-hidden="true">{arrow[t.direction]}</span> {t.label}</span>
-            <span class="trend-bpm">Popular tempo: around {t.hotBpm} BPM · {crowd(t.genre)}</span>
+            <span class={`trend-label ${t.label.toLowerCase()}`}><Icon name={t.direction} /> {t.label}</span>
+            <Facts class="trend-bpm" items={[`Around ${t.hotBpm} BPM`, crowd(t.genre)]} />
           </li>
         ))}
       </ol>
-      <p class="app-empty">Beats in a popular genre, near its popular tempo, get more plays and sales. Fewer rivals helps a little too.</p>
       <section>
-        <h3 class="app-heading">Top producers · last week</h3>
+        <h3 class="app-heading">Top producers last week</h3>
         <ol class="rows">
           {shown.map((r) => (
             <li key={r.person?.id ?? 'you'} class={`row producer-rank ${r.person ? '' : 'you'}`}>
@@ -338,7 +340,6 @@ function TrendsTab({ sim }: { sim: Simulation }) {
             </li>
           ))}
         </ol>
-        <p class="app-empty">Your row counts the last seven days, out of {ranks.length} producers.</p>
       </section>
     </div>
   );
@@ -353,13 +354,12 @@ function AccountTab({ sim, run }: { sim: Simulation; run: Run }) {
   return (
     <div class="app">
       <section class="plan-card">
-        <p class="app-label">Your plan</p>
-        <p class="detail-title">{PLANS[store.plan].name}</p>
+        <p class="detail-title">{PLANS[store.plan].name} plan</p>
         {store.plan === 'free' ? (
           <>
             <p class="app-empty">BeatHub keeps 30% of each sale. List up to {PLANS.free.maxListings} beats.</p>
-            <p class="app-empty"><strong>Pro, {formatMoney(PLANS.pro.price)} a month:</strong> keep 100% of sales and list as many beats as you like.</p>
-            <button class="order" onClick={() => run(sim.dispatch('upgradePlan', {}))}>Go Pro · {formatMoney(PLANS.pro.price)}</button>
+            <p class="app-empty">On Pro you keep it all and list as many as you like.</p>
+            <button class="order" onClick={() => run(sim.dispatch('upgradePlan', {}))}>Go Pro for {formatMoney(PLANS.pro.price)} a month</button>
           </>
         ) : (
           <>

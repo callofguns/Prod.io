@@ -4,13 +4,15 @@ import type { Beat } from '../../sim/core/state';
 import { settings as prefs } from '../../app/settings';
 import { BeatEngine } from '../../audio/BeatEngine';
 import { GENRES, emptyPattern, defaultSettings, keyLabel } from '../../content/music';
-import { formatClock, toCalendar } from '../../sim/core/time';
+import { toCalendar } from '../../sim/core/time';
+import { Facts } from '../components/Facts';
+import { Icon } from '../components/Icon';
 
 function storeStatus(session: Session, beatId: number): string {
   const l = session.sim.beathub.listing(beatId);
   if (!l) return '';
-  if (l.status === 'soldExclusive') return ` · sold exclusively to ${l.soldTo}`;
-  if (l.status === 'listed') return ` · on BeatHub (${l.sales} sale${l.sales === 1 ? '' : 's'})`;
+  if (l.status === 'soldExclusive') return `Sold to ${l.soldTo}`;
+  if (l.status === 'listed') return `${l.sales} sale${l.sales === 1 ? '' : 's'} on BeatHub`;
   return '';
 }
 
@@ -53,20 +55,19 @@ export function Library({ session, onUse, onReport }: {
         return (
           <li key={b.id} class="library-row">
             <button class="key" aria-pressed={playingId === b.id} aria-label={playingId === b.id ? `Stop ${b.title}` : `Play ${b.title}`} onClick={() => toggle(b)}>
-              <span class="led" />{playingId === b.id ? '■' : '▶'}
+              <Icon name={playingId === b.id ? 'stop' : 'play'} />
             </button>
             <span class={`grade grade-${b.quality.grade} small`} aria-label={`Grade ${b.quality.grade}`}>
               <strong>{b.quality.grade}</strong><span>{b.quality.score}</span>
             </span>
             <span class="library-main">
               <span class="library-title">{b.title}</span>
-              <span class="library-meta">
-                {GENRES[b.settings.genre].name} · {b.settings.bpm} BPM · {keyLabel(b.settings)} · made {t.weekday} {t.month} {t.date}, {formatClock(t)}
-                {storeStatus(session, b.id)}
-              </span>
+              <Facts class="library-meta" items={[
+                GENRES[b.settings.genre].name, `${b.settings.bpm} BPM`, keyLabel(b.settings), `${t.month} ${t.date}`, storeStatus(session, b.id),
+              ]} />
             </span>
             <button class="key wide light" onClick={() => { engine.stop(); setPlayingId(null); onReport(b); }}>Report</button>
-            <button class="key wide light" onClick={() => { engine.stop(); setPlayingId(null); onUse(b); }}>Use as starting point</button>
+            <button class="key wide light" onClick={() => { engine.stop(); setPlayingId(null); onUse(b); }}>Remix</button>
           </li>
         );
       })}

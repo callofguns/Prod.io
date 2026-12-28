@@ -80,13 +80,13 @@ export class ActionSystem implements System {
         };
       case 'fridge':
         return {
-          takeout: { label: 'Eat takeout', detail: `${fridge.takeout} in the fridge · 20 min`, ...meal('takeout') },
-          snack: { label: 'Grab a snack', detail: `Uses 1 of ${fridge.groceries} grocery portions · 10 min`, ...meal('snack') },
-          energyDrink: { label: 'Drink an energy drink', detail: `${fridge.energyDrinks} left · +25 energy`, ...meal('energyDrink') },
+          takeout: { label: 'Eat takeout', detail: `${fridge.takeout} in the fridge, 20 min`, ...meal('takeout') },
+          snack: { label: 'Grab a snack', detail: `Uses 1 of ${fridge.groceries} grocery portions, 10 min`, ...meal('snack') },
+          energyDrink: { label: 'Drink an energy drink', detail: `${fridge.energyDrinks} left, +25 energy`, ...meal('energyDrink') },
         };
       case 'stove':
         return {
-          cook: { label: 'Cook a meal', detail: `Uses 1 of ${fridge.groceries} grocery portions · 30 min`, ...meal('cook') },
+          cook: { label: 'Cook a meal', detail: `Uses 1 of ${fridge.groceries} grocery portions, 30 min`, ...meal('cook') },
         };
       case 'computer':
         return {
@@ -134,7 +134,7 @@ export class ActionSystem implements System {
         return {
           bus: {
             label: `Take the bus to ${DISTRICTS[to].name}`,
-            detail: 'error' in q ? undefined : `${formatMoney(q.price)} · next bus in ${sim.city.nextBus()} min · about ${q.minutes} min total`,
+            detail: 'error' in q ? undefined : `${formatMoney(q.price)}, next bus in ${sim.city.nextBus()} min, about ${q.minutes} min total`,
             check: () => ('error' in q ? q.error : null),
             run: () => sim.dispatch('travel', { to, mode: 'bus' }),
           },
@@ -146,7 +146,7 @@ export class ActionSystem implements System {
         return {
           walk: {
             label: `Walk to ${DISTRICTS[to].name}`,
-            detail: `${TRANSIT.walk.minutes} min · free · a little tiring`,
+            detail: `${TRANSIT.walk.minutes} min, free, a little tiring`,
             check: () => free() ?? (sim.state.needs.energy < 10 ? 'Too tired to walk that far.' : null),
             run: () => sim.dispatch('travel', { to, mode: 'walk' }),
           },
@@ -156,7 +156,7 @@ export class ActionSystem implements System {
       case 'cafeCounter': {
         const shop = objectId === 'groceryCounter' ? 'grocery' : 'cafe';
         return Object.fromEntries(sim.city.items(shop).map((item) => [item.id, {
-          label: `${item.name} · ${formatMoney(item.price)}`,
+          label: `${item.name}, ${formatMoney(item.price)}`,
           detail: item.detail,
           check: () => free() ?? (sim.state.player.cash < item.price ? 'Not enough money.' : null),
           run: () => sim.dispatch('buyShopItem', { shop, itemId: item.id }),
