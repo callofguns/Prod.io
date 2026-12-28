@@ -11,6 +11,30 @@
   When tagging, also bump `version` in `package.json` (`1.0.0-beta.2` displays as
   `v1-beta.2`) and add a section to `CHANGELOG.md`.
 
+## Release notes (format set by the project owner)
+With every release, give the owner notes to paste into the GitHub release, in exactly this shape:
+
+```
+## Prod.io v1-beta.N: Short catchy name
+
+One or two plain sentences: the main thing that changed, for players.
+
+### What's new
+- **Feature name.** What it does for the player, in one or two short sentences.
+
+### On the website
+- **Change name.** What changed about the site itself (address, hosting, installing).
+
+### Updating
+How players get this version, and anything they need to do, such as moving a save.
+
+More about Prod.io: https://prod-io-game.vercel.app
+```
+
+- Write for players: friendly, short, no code or file names. Put a bold name first in each bullet.
+- Leave out "On the website" when nothing about the site changed. Always keep "Updating".
+- Only list what is really in that release.
+
 ## Hosting (Vercel)
 - Project `prod-io-game` on the owner's Hobby team, linked to this GitHub repo: https://prod-io-game.vercel.app
 - **Every push to `main` deploys by itself**; there is no manual step. After merging, check that the
