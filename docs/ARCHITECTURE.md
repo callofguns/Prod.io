@@ -98,6 +98,18 @@ means editing data, not code. Parody brand names live in one file.
 - New systems: `CitySystem`, `GearSystem`, `LoopSystem`, `SocialSystem` (InstaSnap + ViewTube).
   Social link clicks reach the store through `BeatHubSystem.externalVisits`.
 
+## The industry (Milestone 3)
+
+- `src/sim/industry.ts` holds the whole model as plain functions over `GameState.industry`: people, songs, the
+  chart, Chirp posts and beefs. `stepDay` runs once per game day; Mondays also run the chart and careers.
+- It has its own seeded random stream, so the industry never changes the player's luck (and vice versa).
+- New games and upgraded saves warm up 12 weeks of releases first, so there's a real chart on day one.
+- Balance, the fixed cast, labels, names and every written line live in `src/content/industry.ts`.
+- `IndustrySystem` answers questions for the UI and other systems (feed, ranks, buyers, crowding).
+- Old songs are dropped after 100 days unless they still chart, which keeps a save near 140 KB.
+- UI: `src/ui/phone/industry/` (Streamly, Chirp, and the artist page both share). Faces and cover art are
+  generated from ids.
+
 ## Tutorial
 
 - Steps live in `src/app/tutorialSteps.ts`: Mo's text, CSS selectors to highlight (elements carry

@@ -4,7 +4,7 @@ import type { Beat, Listing, Offer } from '../../../sim/core/state';
 import { formatMoney } from '../../../sim/core/money';
 import { MINUTES_PER_DAY, formatClock, toCalendar } from '../../../sim/core/time';
 import { EXCLUSIVES, LEASES, LEASE_TIERS, PLANS, PROMOTIONS } from '../../../content/beathub';
-import { GENRES, keyLabel } from '../../../content/music';
+import { GENRES, keyLabel, type GenreId } from '../../../content/music';
 import { useSimEvents } from '../../hooks/useSim';
 import { BRANDS } from '../../../content/brands';
 import { RevenueChart } from './RevenueChart';
@@ -307,8 +307,12 @@ function OffersTab({ sim, run }: { sim: Simulation; run: Run }) {
 // ---------- Trends ----------
 
 function TrendsTab({ sim }: { sim: Simulation }) {
-  useSimEvents(sim, ['trendsChanged']);
+  useSimEvents(sim, ['trendsChanged', 'industryChanged', 'beatSold']);
   const view = sim.trends.view();
+  const ranks = sim.industry.producerRanks();
+  const you = ranks.find((r) => r.person === null)!;
+  const shown = you.rank <= 6 ? ranks.slice(0, 6) : [...ranks.slice(0, 5), you];
+  const crowd = (g: GenreId) => { const c = sim.industry.crowding(g); return c <= 0.96 ? 'crowded with rivals' : c >= 1.04 ? 'few rivals' : 'some rivals'; };
   const arrow = { up: '▲', down: '▼', flat: '▬' } as const;
   return (
     <div class="app">
@@ -318,11 +322,24 @@ function TrendsTab({ sim }: { sim: Simulation }) {
           <li key={t.genre} class="trend">
             <span class="trend-name">{GENRES[t.genre].name}</span>
             <span class={`trend-label ${t.label.toLowerCase()}`}><span aria-hidden="true">{arrow[t.direction]}</span> {t.label}</span>
-            <span class="trend-bpm">Popular tempo: around {t.hotBpm} BPM</span>
+            <span class="trend-bpm">Popular tempo: around {t.hotBpm} BPM · {crowd(t.genre)}</span>
           </li>
         ))}
       </ol>
-      <p class="app-empty">Beats in a popular genre, near its popular tempo, get more plays and sales.</p>
+      <p class="app-empty">Beats in a popular genre, near its popular tempo, get more plays and sales. Fewer rivals helps a little too.</p>
+      <section>
+        <h3 class="app-heading">Top producers · last week</h3>
+        <ol class="rows">
+          {shown.map((r) => (
+            <li key={r.person?.id ?? 'you'} class={`row producer-rank ${r.person ? '' : 'you'}`}>
+              <span class="producer-pos">{r.rank}</span>
+              <span class="row-main"><span class="row-title">{r.person?.name ?? `${sim.state.player.alias} (you)`}</span></span>
+              <span class="row-time">{r.sales} sale{r.sales === 1 ? '' : 's'}</span>
+            </li>
+          ))}
+        </ol>
+        <p class="app-empty">Your row counts the last seven days, out of {ranks.length} producers.</p>
+      </section>
     </div>
   );
 }

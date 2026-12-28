@@ -95,12 +95,3 @@ export const SKILL_XP = { listing: 0.15, promotion: 0.4, counter: 0.5 } as const
 
 export const HISTORY_DAYS = 60;
 export const SALES_LIMIT = 500;
-
-// ---------- Buyer names (fictional) ----------
-export const RAPPER_PREFIXES = ['Lil', 'Yung', 'Big', 'Baby', 'Lord', 'King', 'OT', 'Rich', '', '', '', ''];
-export const RAPPER_NAMES = [
-  'Kairo', 'Juno', 'Rellz', 'Tavi', 'Nexo', 'Mookie', 'Zaylo', 'Corvo', 'Dex', 'Bando', 'Saint', 'Ghosty',
-  'Marlo', 'Vito', 'Keyz', 'Rocco', 'Shiloh', 'Tre Vibe', 'Nova', 'Brisco', 'Dreamz', 'Kace', 'Lucci Lane', 'Omari',
-];
-export const SINGER_FIRST = ['Amara', 'Jade', 'Nia', 'Selene', 'Tasha', 'Coco', 'Mila', 'Aria', 'Kenzo', 'Dante', 'Luca', 'Imani', 'Rae', 'Solange'];
-export const SINGER_LAST = ['Rivers', 'Belle', 'Monroe', 'Vale', 'Sky', 'Hart', 'Lane', 'Cruz', 'Moon', 'Starling', 'West', 'Day'];

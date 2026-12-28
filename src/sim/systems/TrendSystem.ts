@@ -1,7 +1,7 @@
 import type { Simulation, System } from '../Simulation';
 import { GENRES, type GenreId } from '../../content/music';
 import { TRENDS, trendLabel, type TrendLabel } from '../../content/trends';
-import { advanceTrends } from '../trends';
+import { advanceTrends, pullTrends } from '../trends';
 
 export interface TrendView {
   genre: GenreId;
@@ -23,6 +23,12 @@ export class TrendSystem implements System {
 
   popularity(genre: GenreId): number {
     return this.sim.state.trends.genres[genre].popularity;
+  }
+
+  /** The chart's influence on taste, applied weekly by the industry. */
+  pull(shares: Record<GenreId, number>, strength: number): void {
+    pullTrends(this.sim.state.trends, shares, strength);
+    this.sim.events.emit('trendsChanged', {});
   }
 
   /** Bonus when a beat's tempo is close to what buyers want right now. */

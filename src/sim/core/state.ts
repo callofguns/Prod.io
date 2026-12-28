@@ -6,7 +6,8 @@ import { DEFAULT_LOOK_CHOICE, type LookChoice } from '../../content/looks';
 import type { SkillId, Skills } from '../../content/skills';
 import type { BeatQuality } from '../quality/rateBeat';
 import { DEFAULT_PRICES, type LeaseTier, type PlanId } from '../../content/beathub';
-import { initialTrends, type TrendState } from '../trends';
+import { initialTrends, popularityOf, type TrendState } from '../trends';
+import { createIndustry, type IndustryState } from '../industry';
 import { startingMessages } from '../../content/startingMessages';
 import { CREDIT, NEEDS, STARTING_FRIDGE, type FridgeItem } from '../../content/living';
 import type { BeatSettings, Pattern } from '../../content/music';
@@ -42,6 +43,7 @@ export interface GameState {
   loops: LoopState;
   social: SocialState;
   tutorial: TutorialState;
+  industry: IndustryState;
 }
 
 /** Mo's guided tutorial: whether it's offered/running, which step, and counts taken when the step began. */
@@ -151,6 +153,8 @@ export interface Sale {
   beatId: number;
   tier: LeaseTier | 'exclusive';
   buyer: string;
+  /** The artist who bought it (sales before Milestone 3 only have a name). */
+  buyerId?: number;
   gross: Cents;
   fee: Cents;
   /** Where the buyer came from, when it wasn't the store itself. */
@@ -163,6 +167,7 @@ export interface Offer {
   id: number;
   beatId: number;
   buyer: string;
+  buyerId?: number;
   amount: Cents;
   createdAt: number;
   expiresAt: number;
@@ -320,7 +325,7 @@ export interface PlayerState {
 
 export type Facing = 'up' | 'down' | 'left' | 'right';
 
-export const STATE_VERSION = 9;
+export const STATE_VERSION = 10;
 
 /** Choices made on the character creation screen. */
 export interface NewGameSetup {
@@ -378,5 +383,6 @@ export function createNewGameState(seed: number, setup: NewGameSetup = DEFAULT_S
     loops: emptyLoops(),
     social: emptySocial(bg.id),
     tutorial: { status: 'offered', step: 0, baseline: {} },
+    industry: createIndustry((seed ^ 0x1d57) >>> 0, START_MINUTE, popularityOf(trends)),
   };
 }

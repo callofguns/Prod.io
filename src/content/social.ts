@@ -1,5 +1,4 @@
 import { dollars } from '../sim/core/money';
-import type { GenreId } from './music';
 
 /**
  * InstaSnap (beat snippets, paid boosts) and the ViewTube type-beat channel.
@@ -40,27 +39,16 @@ export const INSTASNAP = {
   skillXp: 0.3,
 } as const;
 
-/** Fictional artists producers name their type beats after. */
-export const TYPE_ARTISTS: { name: string; genre: GenreId; fame: number }[] = [
-  { name: 'Lil Vexx', genre: 'trap', fame: 1.3 },
-  { name: 'Yung Saturn', genre: 'trap', fame: 1.0 },
-  { name: 'Kodo Blue', genre: 'trap', fame: 0.8 },
-  { name: 'OT Marlo', genre: 'drill', fame: 1.2 },
-  { name: 'Shotta Cee', genre: 'drill', fame: 0.85 },
-  { name: 'Amara Vale', genre: 'rnb', fame: 1.2 },
-  { name: 'Dante Moon', genre: 'rnb', fame: 0.9 },
-  { name: 'Coco Starling', genre: 'pop', fame: 1.25 },
-  { name: 'The Hartleys', genre: 'pop', fame: 0.8 },
-];
-
-/** Deterministic weekly buzz for an artist (0.6-1.5), so tags rise and fall. */
-export function artistBuzz(index: number, week: number): number {
-  let s = (index * 2654435761 + week * 40503) >>> 0;
-  s ^= s >>> 13;
-  s = Math.imul(s, 0x5bd1e995) >>> 0;
-  s ^= s >>> 15;
-  return 0.6 + 0.9 * ((s >>> 0) / 4294967296);
-}
+/**
+ * Search traffic for "[artist] type beat" (1 = average): bigger artists get
+ * searched more, and a rise in fame or a song in the Top 10 makes them hot.
+ */
+export const TYPE_BEAT = {
+  /** How many artists per genre are worth naming a beat after. */
+  perGenre: 3,
+  heat: (fame: number, monthGain: number, topTen: boolean) =>
+    (0.65 + 0.0065 * fame) * Math.max(0.7, Math.min(1.45, 1 + 0.06 * monthGain + (topTen ? 0.12 : 0))),
+} as const;
 
 export const VIEWTUBE = {
   /** Views from search and suggestions for an average beat on a fresh channel. */

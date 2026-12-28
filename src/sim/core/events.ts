@@ -41,6 +41,8 @@ export interface SimEvents {
   gearChanged: Record<string, never>;
   loopsChanged: Record<string, never>;
   socialChanged: Record<string, never>;
+  /** A new day in the industry, or who you follow changed. */
+  industryChanged: Record<string, never>;
   tutorialChanged: Record<string, never>;
   /** The player chose a shop counter that opens a full catalog (gear store). */
   shopRequested: { shop: 'gear' };
