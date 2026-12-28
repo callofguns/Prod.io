@@ -22,17 +22,11 @@ One or two plain sentences: the main thing that changed, for players.
 ### What's new
 - **Feature name.** What it does for the player, in one or two short sentences.
 
-### On the website
-- **Change name.** What changed about the site itself (address, hosting, installing).
-
-### Updating
-How players get this version, and anything they need to do, such as moving a save.
-
 More about Prod.io: https://prod-io-game.vercel.app
 ```
 
 - Write for players: friendly, short, no code or file names. Put a bold name first in each bullet.
-- Leave out "On the website" when nothing about the site changed. Always keep "Updating".
+- No "On the website" or "Updating" sections (the owner removed them).
 - Only list what is really in that release.
 
 ## Hosting (Vercel)
