@@ -70,7 +70,9 @@ Pillars:
 | Industry size | **[LOCKED]** About 120 people: 15 hand-written artists and producers, the rest generated. |
 | DMs | **[LOCKED]** Chat threads where you pick from 2-4 written replies; what works depends on the artist's personality. |
 | Studio sessions | **[LOCKED]** Small artists come to your apartment; bigger ones want Midtown Sound, rented by the hour. You handle 3-4 moments by choice; choices, skills and personality decide how good the song is. |
-| Royalties | **[LOCKED]** Depend on the deal: leases pay a credit and a small writer's share, exclusives and collabs a bigger, negotiable one. |
+| Royalties | **[LOCKED]** Depend on the deal: leases pay a credit and a small writer's share, exclusives and collabs a bigger, negotiable one. Collected through a new app, BeeMI (a BMI parody), which you join for a one-time fee; plays from before you join don't pay. |
+| Exclusive deals | **[LOCKED]** Pick one of three: more cash with a small royalty, balanced, or less cash with a big royalty. You can still counter for more cash. |
+| A lease that blows up | **[LOCKED]** The artist comes to you: sell a bigger license, sell the exclusive, or refuse and the song comes down. |
 | Your own releases | **[LOCKED]** After a collab you can release the song through a distributor (small yearly fee), pick the date and split royalties. Credited as producer, never as performer. |
 | Conflict | **[LOCKED]** Real consequences: ghosting, missing credits, grudges and public beef on Chirp, which can hurt your name or bring attention. |
 | Milestone 3 shipping | **[LOCKED]** Three updates: 1) the industry, 2) songs on your beats, 3) relationships, sessions and releases. |
@@ -188,6 +190,26 @@ more in the evening. Exclusive offers are a rare store-wide event aimed at beats
 $19.99/month. Calibrated headlessly: a steady producer on Pro earns about $350 in week 3
 and $450 in week 4 from leases.
 
+**As built (Milestone 3, update 2): songs on your beats.** Some buyers release a song: 18% of MP3 leases up
+to 60% of unlimited and 95% of exclusives, more often for bigger artists; your very first buyer always does.
+The song drops on a Friday 1-4 weeks after the sale, with your beat's score as the producer's part of its
+quality and your name on it (Streamly, Chirp, artist pages).
+- Streams are counted on four platforms. Each Streamly stream comes with about 0.3 on Pear Music, 0.5 on
+  ViewTube and 0-0.6 on CloudSound (biggest for unknown artists).
+- Your share of everything the song earns: leases 2%. Exclusives: more cash (125% of the offer, 2%), balanced
+  (100%, 5%) or big royalty (50%, 10%). One counter, on the deal you picked.
+- BeeMI collects it: $75 once to join. A month's royalties are paid on the 1st, two months on, so 1-2 months
+  after the plays. Songs earn for a year.
+- Past its stream limit (50,000 / 250,000 / 500,000 over all platforms), the artist writes to you with two
+  ways out: the next license that covers at least twice the streams, at your own price, or a buyout worth 15%
+  of what the song should make in 120 days (at least 70% of a normal offer). Refuse, or don't answer within
+  5 days, and the song comes down for good. If someone else owns the exclusive, only the license is possible.
+- A song people are playing brings buyers to the beat behind it, so keeping a hit beat is worth something.
+  Total streams also lift your store's reputation (up to +25%).
+- Calibrated over five months for a busy producer: royalties are pocket money at first and about $550-2,200 a
+  month by month five, next to roughly $7,000-10,000 from leases; the first lease blows up around day 35-70.
+- Missing credits come with update 3 (DMs, grudges and beef).
+
 ## 6. Social media and platforms (the phone)
 
 The phone is the main UI hub. Apps:
@@ -197,6 +219,7 @@ The phone is the main UI hub. Apps:
 | InstaSnap | Instagram | Posts, stories, followers, DMs to artists |
 | Chirp | X / Twitter | Industry news, trends, beef, announcements |
 | ViewTube | YouTube | Type-beat channel, music videos, views, ad revenue, subscribers |
+| BeeMI | BMI | Songs on your beats, royalties, payouts |
 | Streamly | Spotify | Streams, monthly listeners, playlists, royalties |
 | Pear Music | Apple Music | Streams (higher payout per stream, smaller audience) |
 | CloudSound | SoundCloud | Underground discovery, early buzz, reposts |
@@ -303,7 +326,7 @@ The player can skip or linger in any stage (e.g. stay an elite independent produ
 
 ## 9. Parody names (draft)
 InstaSnap (Instagram), Chirp (X), ViewTube (YouTube), Streamly (Spotify),
-Pear Music (Apple Music), CloudSound (SoundCloud), BeatHub (BeatStars), LoopVault (Splice).
+Pear Music (Apple Music), CloudSound (SoundCloud), BeatHub (BeatStars), LoopVault (Splice), BeeMI (BMI).
 All names live in a single content file so they can be changed in one place.
 
 ## 10. City (draft)

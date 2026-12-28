@@ -132,6 +132,8 @@ button.prompt { border: 0; font: inherit; color: var(--ink); cursor: pointer; }
 
   /* Notices sit just under the bar. */
   .toasts { top: calc(56px + var(--safe-top)); max-width: calc(100% - 200px); }
+  /* With the phone open, notices stay on the game's side. */
+  :root:has(.phone) .toasts { left: calc(12px + var(--safe-left)); right: calc(min(340px, 50vw) + 20px + var(--safe-right)); max-width: none; transform: none; }
   .toast { font-size: var(--text-xs); padding: 4px 10px; white-space: normal; text-align: center; }
 
   /* Touch hints move to the top-left so the bottom stays free for the prompt and joystick. */

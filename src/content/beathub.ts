@@ -30,6 +30,9 @@ export const LEASES: Record<LeaseTier, LeaseDef> = {
   unlimited: { id: 'unlimited', name: 'Unlimited lease', terms: 'Stems, unlimited streams', reference: dollars(199.99), steps: steps(129.99, 149.99, 199.99, 249.99, 299.99, 399.99, 499.99), share: 0.05 },
 };
 
+/** A license's name inside a sentence: "MP3 lease", "trackout lease". */
+export const leaseInText = (tier: LeaseTier) => (tier === 'mp3' || tier === 'wav' ? LEASES[tier].name : LEASES[tier].name.toLowerCase());
+
 export const DEFAULT_PRICES: Record<LeaseTier, Cents> = {
   mp3: LEASES.mp3.reference,
   wav: LEASES.wav.reference,

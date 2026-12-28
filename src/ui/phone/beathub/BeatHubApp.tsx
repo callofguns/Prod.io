@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import type { Simulation } from '../../../sim/Simulation';
-import type { Beat, Listing, Offer } from '../../../sim/core/state';
+import type { Beat, Listing } from '../../../sim/core/state';
 import { formatMoney } from '../../../sim/core/money';
 import { MINUTES_PER_DAY, formatClock, toCalendar } from '../../../sim/core/time';
 import { EXCLUSIVES, LEASES, LEASE_TIERS, PLANS, PROMOTIONS } from '../../../content/beathub';
@@ -9,18 +9,14 @@ import { useSimEvents } from '../../hooks/useSim';
 import { BRANDS } from '../../../content/brands';
 import { RevenueChart } from './RevenueChart';
 import { PriceStepper } from './PriceStepper';
+import { LimitCard, OfferCard, type Run, until } from './OfferCard';
 import { Facts } from '../../components/Facts';
 import { Icon } from '../../components/Icon';
 import { usePhoneBack } from '../back';
 
 type Tab = 'store' | 'offers' | 'trends' | 'account';
-type Run = (r: { ok: true } | { ok: false; error: string }) => boolean;
 
 const compact = (n: number) => (n >= 10_000 ? `${(n / 1000).toFixed(1).replace('.0', '')}K` : n.toLocaleString('en-US'));
-const until = (minute: number, now: number) => {
-  const h = Math.max(0, Math.round((minute - now) / 60));
-  return h >= 24 ? `${Math.round(h / 24)} d` : `${h} h`;
-};
 
 function Grade({ beat }: { beat: Beat }) {
   return <span class={`grade grade-${beat.quality.grade} mini`} aria-label={`Grade ${beat.quality.grade}`}>{beat.quality.grade}</span>;
@@ -158,6 +154,7 @@ function ListingDetail({ sim, beatId, onBack, run }: { sim: Simulation; beatId: 
   const now = sim.state.clock.totalMinutes;
   const promoted = (l.promotedUntil ?? 0) > now;
   const listedDays = Math.floor((now - l.listedAt) / MINUTES_PER_DAY);
+  const songs = sim.catalog.songs().filter((p) => p.beatId === beatId && p.status === 'out');
   usePhoneBack('your store', onBack);
 
   return (
@@ -220,6 +217,21 @@ function ListingDetail({ sim, beatId, onBack, run }: { sim: Simulation; beatId: 
         </section>
       )}
 
+      {songs.length > 0 && (
+        <section>
+          <h3 class="app-heading">Songs with this beat</h3>
+          <ul class="rows">
+            {songs.map((p) => (
+              <li key={p.id} class="row">
+                <span class="row-main"><span class="row-title">{p.title}</span><span class="row-sub">{p.artist}</span></span>
+                <span class="row-amount">{compact(p.streams)}</span>
+              </li>
+            ))}
+          </ul>
+          <p class="app-empty">A song people are playing brings more buyers to the beat behind it.</p>
+        </section>
+      )}
+
       {l.status === 'listed' && (
         <button class="link-button danger-link" onClick={() => { if (run(sim.dispatch('unlistBeat', { beatId }))) onBack(); }}>
           Unlist this beat
@@ -231,62 +243,18 @@ function ListingDetail({ sim, beatId, onBack, run }: { sim: Simulation; beatId: 
 
 // ---------- Offers ----------
 
-function OfferCard({ sim, offer, run }: { sim: Simulation; offer: Offer; run: Run }) {
-  const [countering, setCountering] = useState(false);
-  const hub = sim.beathub;
-  const beat = hub.beat(offer.beatId);
-  const now = sim.state.clock.totalMinutes;
-  const fee = Math.round(offer.amount * hub.plan().fee);
-
-  return (
-    <li class="offer">
-      <p class="offer-who">{offer.buyer} wants "{beat?.title}"</p>
-      <p class="offer-amount">{formatMoney(offer.amount).replace('.00', '')}</p>
-      <p class="app-empty">
-        {offer.status === 'countered'
-          ? `You asked for ${formatMoney(offer.counter!)}. Waiting for a reply.`
-          : <Facts items={[fee > 0 && `You keep ${formatMoney(offer.amount - fee)}`, `Expires in ${until(offer.expiresAt, now)}`]} />}
-      </p>
-      {offer.status === 'open' && !countering && (
-        <div class="offer-actions">
-          <button class="order" onClick={() => run(sim.dispatch('acceptOffer', { offerId: offer.id }))}>Accept</button>
-          <button class="ghost-button" disabled={offer.counter !== null} title={offer.counter !== null ? 'You can only counter once.' : undefined}
-            onClick={() => setCountering(true)}>Counter</button>
-          <button class="ghost-button" onClick={() => run(sim.dispatch('declineOffer', { offerId: offer.id }))}>Decline</button>
-        </div>
-      )}
-      {countering && (
-        <div class="counter">
-          <p class="app-empty">Ask for more. The higher you go, the more likely they walk; your Business skill helps.</p>
-          <div class="offer-actions">
-            {EXCLUSIVES.counterSteps.map((raise) => {
-              const amount = hub.counterAmount(offer, raise);
-              return (
-                <button key={raise} class="order quiet" onClick={() => { run(sim.dispatch('counterOffer', { offerId: offer.id, raise })); setCountering(false); }}>
-                  {formatMoney(amount).replace('.00', '')}
-                  <span class="odds">{Math.round(hub.counterOdds(offer, amount) * 100)}% likely</span>
-                </button>
-              );
-            })}
-            <button class="ghost-button" onClick={() => setCountering(false)}>Cancel</button>
-          </div>
-        </div>
-      )}
-    </li>
-  );
-}
-
 function OffersTab({ sim, run }: { sim: Simulation; run: Run }) {
-  useSimEvents(sim, ['offersChanged', 'hour']);
+  useSimEvents(sim, ['offersChanged', 'catalogChanged', 'hour']);
   const offers = sim.state.beathub.offers;
-  const open = offers.filter((o) => o.status === 'open' || o.status === 'countered').reverse();
+  const limits = sim.catalog.overLimit();
+  const open = offers.filter((o) => (o.status === 'open' || o.status === 'countered') && !limits.some((p) => p.id === o.placementId)).reverse();
   const past = offers.filter((o) => !(o.status === 'open' || o.status === 'countered')).slice(-8).reverse();
   const label: Record<string, string> = { accepted: 'Sold', declined: 'Declined', expired: 'Expired', passed: 'They passed', closed: 'Closed' };
   return (
     <div class="app">
       <p class="app-empty">Artists who love one of your better beats (score {EXCLUSIVES.minScore} and up) may offer to buy it outright. The beat then leaves your store.</p>
-      {open.length === 0 ? null : (
-        <ul class="offers">{open.map((o) => <OfferCard key={o.id} sim={sim} offer={o} run={run} />)}</ul>
+      {(open.length > 0 || limits.length > 0) && (
+        <ul class="offers">{limits.map((p) => <li key={`limit${p.id}`}><LimitCard sim={sim} placement={p} run={run} /></li>)}{open.map((o) => <OfferCard key={o.id} sim={sim} offer={o} run={run} />)}</ul>
       )}
       {past.length > 0 && (
         <section>
@@ -296,7 +264,7 @@ function OffersTab({ sim, run }: { sim: Simulation; run: Run }) {
               <li key={o.id} class="row">
                 <span class="row-main">
                   <span class="row-title">{o.buyer}</span>
-                  <Facts class="row-sub" items={[sim.beathub.beat(o.beatId)?.title, formatMoney(o.counter && o.status === 'accepted' ? o.counter : o.amount)]} />
+                  <Facts class="row-sub" items={[sim.beathub.beat(o.beatId)?.title, formatMoney(o.status === 'accepted' ? o.counter ?? sim.beathub.dealAmount(o, o.deal ?? 'balanced') : o.amount)]} />
                 </span>
                 <span class="row-time">{label[o.status]}</span>
               </li>
@@ -401,7 +369,7 @@ export function BeatHubApp({ sim, onError }: { sim: Simulation; onError: (messag
   useSimEvents(sim, ['beathubChanged', 'beatSold', 'offersChanged', 'beatFinished', 'cashChanged', 'hour']);
   const [tab, setTab] = useState<Tab>('store');
   const [detail, setDetail] = useState<number | null>(null);
-  const openOffers = sim.state.beathub.offers.filter((o) => o.status === 'open').length;
+  const openOffers = sim.beathub.waiting();
   const run: Run = (r) => {
     if (!r.ok) onError(r.error);
     return r.ok;

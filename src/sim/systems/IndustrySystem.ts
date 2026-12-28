@@ -5,7 +5,7 @@ import { toCalendar } from '../core/time';
 import { INDUSTRY, labelById } from '../../content/industry';
 import type { GenreId } from '../../content/music';
 import {
-  chartShares, isArtist, personById, say, songById, stepDay, type Chirp, type Person, type Song,
+  chartShares, isArtist, personById, PLAYER_ID, release, say, songById, stepDay, type Chirp, type Person, type Song, type YourSongs,
 } from '../industry';
 import { popularityOf } from '../trends';
 
@@ -29,7 +29,7 @@ export class IndustrySystem implements System {
       return ok;
     });
     sim.events.on('dayStarted', ({ time }) => {
-      stepDay(this.state, time.day, popularityOf(sim.state.trends));
+      stepDay(this.state, time.day, popularityOf(sim.state.trends), true, this.yours);
       if (time.weekdayIndex === 1) this.sim.trends.pull(chartShares(this.state), INDUSTRY.chartTrendPull);
       sim.events.emit('industryChanged', {});
     });
@@ -37,6 +37,30 @@ export class IndustrySystem implements System {
 
   private get state() {
     return this.sim.state.industry;
+  }
+
+  private readonly yours: YourSongs = {
+    beatFor: (artist) => this.sim.catalog.beatFor(artist),
+    released: (song) => this.sim.catalog.released(song),
+  };
+
+  /** Playtesting: an artist's song on your beat comes out today. */
+  releaseNow(artist: Person): void {
+    const beat = this.sim.catalog.beatFor(artist);
+    const { trends, clock } = this.sim.state;
+    if (beat) this.sim.catalog.released(release(this.state, artist, toCalendar(clock.totalMinutes).day, popularityOf(trends), beat));
+    this.sim.events.emit('industryChanged', {});
+  }
+
+  /** Takes a song off every platform: it stops getting streams. */
+  pull(song: Song): void {
+    song.peak = 0;
+    song.viralPeak = 0;
+  }
+
+  /** Who made the beat. Songs on your beats carry your name. */
+  producerName(song: Song): string {
+    return song.producerId === PLAYER_ID ? this.sim.state.player.alias : this.person(song.producerId)?.name ?? 'Unknown';
   }
 
   // ---------- Queries ----------

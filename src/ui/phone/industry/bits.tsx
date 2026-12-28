@@ -65,7 +65,7 @@ const COVER_SHAPES = [
 ];
 
 /** Cover art generated from the song's id: two colours and one bold pixel shape. */
-export function Cover({ song, size = 40 }: { song: Song; size?: number }) {
+export function Cover({ song, size = 40 }: { song: Pick<Song, 'id' | 'artistId'>; size?: number }) {
   const h = hue(song.id * 3 + song.artistId);
   return (
     <svg class="ind-cover" width={size} height={size} viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">

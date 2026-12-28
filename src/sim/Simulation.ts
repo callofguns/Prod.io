@@ -21,6 +21,7 @@ import { GearSystem } from './systems/GearSystem';
 import { LoopSystem } from './systems/LoopSystem';
 import { SocialSystem } from './systems/SocialSystem';
 import { IndustrySystem } from './systems/IndustrySystem';
+import { CatalogSystem } from './systems/CatalogSystem';
 
 /** A system owns one slice of the game rules. */
 export interface System {
@@ -53,6 +54,7 @@ export class Simulation {
   readonly loops: LoopSystem;
   readonly social: SocialSystem;
   readonly industry: IndustrySystem;
+  readonly catalog: CatalogSystem;
 
   constructor(public state: GameState) {
     this.clock = new ClockSystem(this);
@@ -73,6 +75,7 @@ export class Simulation {
     this.loops = new LoopSystem(this);
     this.social = new SocialSystem(this);
     this.industry = new IndustrySystem(this);
+    this.catalog = new CatalogSystem(this); // after the industry: counts the streams it just added
     new DebugSystem(this);
   }
 

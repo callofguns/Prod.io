@@ -36,7 +36,10 @@ export class Session {
     this.sim.events.on('offerReceived', ({ offer, beatTitle }) => {
       this.bridge.toast(`Exclusive offer: ${formatMoney(offer.amount)} for "${beatTitle}". Open ${BRANDS.beatStore} to answer.`, 'good');
     });
-    this.sim.events.on('messageReceived', ({ message }) => this.bridge.toast(`New message from ${message.from}. Press P to read.`));
+    this.sim.events.on('songReleased', ({ artist, title, beatTitle }) => {
+      this.bridge.toast(`${artist} released "${title}" on your beat "${beatTitle}".`, 'good');
+    });
+    this.sim.events.on('messageReceived', ({ message }) => this.bridge.toast(`New message from ${message.from}.`));
   }
 
   start(container: HTMLElement): void {
