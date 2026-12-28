@@ -6,7 +6,7 @@ an entertainment empire in a living city.
 Status: **v1-beta.11**. Milestones 0-2 done: a bedroom producer who
 makes beats, sells them on BeatHub, pays rent and levels up (with a guided tutorial), walks Eastside and Midtown, buys gear and
 loops, and grows an InstaSnap and ViewTube audience. Plays on desktop and iPhone (landscape). In progress: the
-living industry (Milestone 3), with artists, charts and Chirp already in.
+living industry (Milestone 3), with artists, charts, Chirp, and songs on your beats with royalties already in.
 
 Live build: https://prod-io-game.vercel.app (updated on every push to `main`).
 
