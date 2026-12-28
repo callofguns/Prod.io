@@ -3,6 +3,23 @@
 Each release is a git tag on `main`. Versions follow `v<major>-beta.<n>` during
 the beta, then semantic versioning (`v1.0.0`, `v1.1.0`, ...) from the first full release.
 
+## v1-beta.9
+
+An interactive tutorial with your mentor, Mo Lavelle.
+
+- Offered when you start a new game; skip it, end it any time, or play it later from the pause menu.
+- Mo walks you through it one step at a time, and each step ticks off when you actually do it:
+  - Basics: walking, the clock and speed, energy, food and mood, the phone.
+  - Your first trap beat, built pad by pad: kicks, the half-time clap, hi-hats and a roll, 808 notes
+    under the kicks, a melody. Then play it, finish it and read your beat report.
+  - Listing it on BeatHub, and how fees, Pro and exclusive offers work.
+  - Going outside: Kwik Mart, the bus or a Ryda to Midtown, and the gear counter at Noise Depot.
+  - Posting a snippet on InstaSnap and uploading a type beat to ViewTube.
+- What to press glows on screen; things in the world get a bouncing arrow. Mo's card moves to another
+  corner when it would cover what it's pointing at, and can be minimised.
+- Mo texts you the daily routine when you finish.
+- Saves from v1-beta.8 carry over (they aren't offered the tour, but it's in the pause menu).
+
 ## v1-beta.8
 
 Milestone 2: step outside. Bayport's streets, shops, transport, studio gear, loops and social media.
