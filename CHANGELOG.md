@@ -3,6 +3,22 @@
 Each release is a git tag on `main`. Versions follow `v<major>-beta.<n>` during
 the beta, then semantic versioning (`v1.0.0`, `v1.1.0`, ...) from the first full release.
 
+## v1-beta.11
+
+Artists release songs on your beats, and you get the credit and the royalties (Milestone 3, update 2).
+
+- Songs on your beats: some buyers release a song on a Friday one to four weeks later, with your name on
+  Streamly, Chirp and their artist page. Your very first buyer always does.
+- BeeMI, a new app: your songs, their streams on four platforms and your payouts. Joining costs $75 once, and
+  plays from before you join don't pay.
+- Royalties are paid on the 1st, one to two months after the plays. Leases pay 2% of what the song earns.
+- Exclusive offers come as three deals: more cash (2% royalty), balanced (5%) or big royalty (10%).
+- Leases that blow up: when a song passes its stream limit, the artist comes to you. Sell a bigger license,
+  sell the beat outright, or refuse and the song comes down.
+- A song people are playing brings more buyers to its beat, and your streams lift your store's reputation.
+- On phones, notices no longer cover the open phone.
+- Saves from v1-beta.10 carry over, and artists who bought a beat in the last month may still release a song.
+
 ## v1-beta.10
 
 A music industry that moves without you (Milestone 3, update 1), and an interface drawn in pixels.
