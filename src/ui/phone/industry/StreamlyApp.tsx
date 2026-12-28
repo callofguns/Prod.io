@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import type { Simulation } from '../../../sim/Simulation';
-import { short, type Song } from '../../../sim/industry';
+import { PLAYER_ID, short, type Song } from '../../../sim/industry';
 import { STAGE_NAMES } from '../../../content/industry';
 import { BRANDS } from '../../../content/brands';
 import { GENRES, type GenreId } from '../../../content/music';
@@ -67,7 +67,7 @@ export function StreamlyApp({ sim }: { sim: Simulation }) {
                   <button class="ind-row" onClick={() => setPerson(song.artistId)}>
                     <span class="ind-pos"><span class="ind-rank">{i + 1}</span><Move last={e.last} rank={i + 1} /></span>
                     <Cover song={song} />
-                    <span class="ind-main"><span class="ind-title">{song.title}</span><span class="ind-sub">{credit(song)}</span></span>
+                    <span class="ind-main"><span class="ind-title">{song.title}</span><span class="ind-sub">{credit(song)}</span>{song.producerId === PLAYER_ID && <span class="ind-sub bee-new">Your beat</span>}</span>
                     <span class="ind-end">{short(e.streams)}</span>
                   </button>
                 </li>
@@ -88,7 +88,7 @@ export function StreamlyApp({ sim }: { sim: Simulation }) {
                   <span class="ind-main">
                     <span class="ind-title">{song.title}</span>
                     <span class="ind-sub">{credit(song)}</span>
-                    <span class="ind-sub">Produced by {industry.person(song.producerId)?.name ?? 'Unknown'}</span>
+                    <span class={`ind-sub ${song.producerId === PLAYER_ID ? 'bee-new' : ''}`}>Produced by {industry.producerName(song)}</span>
                   </span>
                   <span class="ind-end">{dayLabel(song.day)}</span>
                 </button>

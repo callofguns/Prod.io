@@ -1,7 +1,10 @@
-import { STATE_VERSION, emptyBeatHub, emptyGear, emptyLoops, emptySocial, type GameState } from '../sim/core/state';
+import { STATE_VERSION, emptyBeatHub, emptyGear, emptyLoops, emptySocial, type BeatHubState, type GameState } from '../sim/core/state';
 import { createRng } from '../sim/core/rng';
 import { initialTrends, popularityOf, type TrendState } from '../sim/trends';
-import { createIndustry } from '../sim/industry';
+import { createIndustry, type IndustryState } from '../sim/industry';
+import { emptyCatalog, planSong } from '../sim/catalog';
+import { toCalendar } from '../sim/core/time';
+import { DEALS, LEASE_ROYALTY } from '../content/royalties';
 import { DEFAULT_LOOK_CHOICE } from '../content/looks';
 import { backgroundById, startingSkills } from '../content/backgrounds';
 import { CREDIT, NEEDS, STARTING_FRIDGE } from '../content/living';
@@ -98,6 +101,19 @@ const migrations: Record<number, (save: Record<string, unknown>) => Record<strin
     const clock = save.clock as { totalMinutes: number };
     const trends = save.trends as TrendState;
     return { ...save, industry: createIndustry((rng.seed ^ 0x1d57) >>> 0, clock.totalMinutes, popularityOf(trends)) };
+  },
+  // v10 -> v11: songs on your beats. Artists who bought a beat in the last month may still release something with it.
+  10: (save) => {
+    const catalog = emptyCatalog();
+    const industry = save.industry as IndustryState;
+    const { sales } = save.beathub as BeatHubState;
+    const today = toCalendar((save.clock as { totalMinutes: number }).totalMinutes).day;
+    for (const s of sales) {
+      if (s.buyerId === undefined || today - toCalendar(s.minute).day > 30) continue;
+      const royalty = s.tier === 'exclusive' ? DEALS.balanced.royalty : LEASE_ROYALTY;
+      planSong(catalog, industry, { beatId: s.beatId, artistId: s.buyerId, tier: s.tier, royalty }, today);
+    }
+    return { ...save, catalog };
   },
 };
 

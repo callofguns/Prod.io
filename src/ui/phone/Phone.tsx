@@ -18,12 +18,14 @@ import { ViewTubeApp } from './ViewTubeApp';
 import { LoopVaultApp } from './LoopVaultApp';
 import { MapsApp } from './MapsApp';
 import { StreamlyApp } from './industry/StreamlyApp';
+import { BeeMiApp } from './beemi/BeeMiApp';
 import { ChirpApp } from './industry/ChirpApp';
 
-export type AppId = 'home' | 'bank' | 'messages' | 'dashbite' | 'profile' | 'beathub' | 'instasnap' | 'viewtube' | 'loopvault' | 'maps' | 'streamly' | 'chirp';
+export type AppId = 'home' | 'bank' | 'messages' | 'dashbite' | 'profile' | 'beathub' | 'instasnap' | 'viewtube' | 'loopvault' | 'maps' | 'streamly' | 'chirp' | 'beemi';
 
 const APPS: { id: Exclude<AppId, 'home'>; name: string }[] = [
   { id: 'beathub', name: BRANDS.beatStore },
+  { id: 'beemi', name: BRANDS.royalties },
   { id: 'instasnap', name: BRANDS.social },
   { id: 'viewtube', name: BRANDS.video },
   { id: 'streamly', name: BRANDS.streaming },
@@ -45,11 +47,10 @@ interface Props {
 }
 
 export function Phone({ sim, app, onOpenApp, onClose, onError }: Props) {
-  useSimEvents(sim, ['minute', 'inboxChanged', 'offersChanged']);
+  useSimEvents(sim, ['minute', 'inboxChanged', 'offersChanged', 'catalogChanged']);
   const t = toCalendar(sim.state.clock.totalMinutes);
   const unread = sim.messages.unreadCount();
-  const offers = sim.state.beathub.offers.filter((o) => o.status === 'open').length;
-  const badges: Partial<Record<AppId, number>> = { messages: unread, beathub: offers };
+  const badges: Partial<Record<AppId, number>> = { messages: unread, beathub: sim.beathub.waiting(), beemi: sim.state.catalog.unseen };
   const current = APPS.find((a) => a.id === app);
   const [back, setBack] = useState<PhoneBack | null>(null);
 
@@ -89,6 +90,7 @@ export function Phone({ sim, app, onOpenApp, onClose, onError }: Props) {
           {app === 'dashbite' && <DashBiteApp sim={sim} onError={onError} />}
           {app === 'profile' && <ProfileApp sim={sim} />}
           {app === 'beathub' && <BeatHubApp sim={sim} onError={onError} />}
+          {app === 'beemi' && <BeeMiApp sim={sim} onError={onError} />}
           {app === 'messages' && <MessagesApp sim={sim} />}
           {app === 'instasnap' && <InstaSnapApp sim={sim} onError={onError} />}
           {app === 'viewtube' && <ViewTubeApp sim={sim} onError={onError} />}

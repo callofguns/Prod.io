@@ -8,6 +8,8 @@ import type { BeatQuality } from '../quality/rateBeat';
 import { DEFAULT_PRICES, type LeaseTier, type PlanId } from '../../content/beathub';
 import { initialTrends, popularityOf, type TrendState } from '../trends';
 import { createIndustry, type IndustryState } from '../industry';
+import { emptyCatalog, type CatalogState } from '../catalog';
+import type { DealId } from '../../content/royalties';
 import { startingMessages } from '../../content/startingMessages';
 import { CREDIT, NEEDS, STARTING_FRIDGE, type FridgeItem } from '../../content/living';
 import type { BeatSettings, Pattern } from '../../content/music';
@@ -44,6 +46,8 @@ export interface GameState {
   social: SocialState;
   tutorial: TutorialState;
   industry: IndustryState;
+  /** Songs artists made with your beats, and your royalties. */
+  catalog: CatalogState;
 }
 
 /** Mo's guided tutorial: whether it's offered/running, which step, and counts taken when the step began. */
@@ -174,6 +178,10 @@ export interface Offer {
   status: OfferStatus;
   /** Your counter-offer, if you sent one (only one per offer). */
   counter: Cents | null;
+  /** The deal you countered with or accepted (older offers have none). */
+  deal?: DealId;
+  /** Set when a song past its stream limit started this offer. */
+  placementId?: number;
   replyAt: number | null;
 }
 
@@ -325,7 +333,7 @@ export interface PlayerState {
 
 export type Facing = 'up' | 'down' | 'left' | 'right';
 
-export const STATE_VERSION = 10;
+export const STATE_VERSION = 11;
 
 /** Choices made on the character creation screen. */
 export interface NewGameSetup {
@@ -384,5 +392,6 @@ export function createNewGameState(seed: number, setup: NewGameSetup = DEFAULT_S
     social: emptySocial(bg.id),
     tutorial: { status: 'offered', step: 0, baseline: {} },
     industry: createIndustry((seed ^ 0x1d57) >>> 0, START_MINUTE, popularityOf(trends)),
+    catalog: emptyCatalog(),
   };
 }

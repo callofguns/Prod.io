@@ -13,6 +13,7 @@ export const BRANDS = {
   pearMusic: 'Pear Music',
   cloudSound: 'CloudSound',
   beatStore: 'BeatHub',
+  royalties: 'BeeMI',
   loopStore: 'LoopVault',
   delivery: 'DashBite',
   studentLoans: 'Nelnext Loan Services',

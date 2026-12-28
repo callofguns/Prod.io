@@ -43,6 +43,10 @@ export interface SimEvents {
   socialChanged: Record<string, never>;
   /** A new day in the industry, or who you follow changed. */
   industryChanged: Record<string, never>;
+  /** An artist released a song on one of your beats. */
+  songReleased: { artist: string; title: string; beatTitle: string };
+  /** Your songs, streams or royalties changed. */
+  catalogChanged: Record<string, never>;
   tutorialChanged: Record<string, never>;
   /** The player chose a shop counter that opens a full catalog (gear store). */
   shopRequested: { shop: 'gear' };

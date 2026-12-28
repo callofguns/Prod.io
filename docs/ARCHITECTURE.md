@@ -106,6 +106,10 @@ means editing data, not code. Parody brand names live in one file.
 - New games and upgraded saves warm up 12 weeks of releases first, so there's a real chart on day one.
 - Balance, the fixed cast, labels, names and every written line live in `src/content/industry.ts`.
 - `IndustrySystem` answers questions for the UI and other systems (feed, ranks, buyers, crowding).
+- Songs on the player's beats: `src/sim/catalog.ts` + `CatalogSystem`, state in `GameState.catalog`. A sale may add a
+  `Placement`; the industry asks for it on release day (`YourSongs`), and the song itself stays in `industry.songs` with
+  producer id 0 (`PLAYER_ID`). `CatalogSystem` is created after `IndustrySystem`, so each day it counts streams that were
+  just added. Rolls use the industry's random stream. Numbers live in `src/content/royalties.ts`.
 - Old songs are dropped after 100 days unless they still chart, which keeps a save near 140 KB.
 - UI: `src/ui/phone/industry/` (Streamly, Chirp, and the artist page both share). Faces and cover art are
   generated from ids.

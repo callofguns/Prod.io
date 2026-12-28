@@ -87,6 +87,20 @@ export function DebugPanel({ session, onClose, onQuitToTitle }: Props) {
       </section>
 
       <section>
+        <p class="silk">Songs</p>
+        <div class="debug-row">
+          <button class="key wide" onClick={() => {
+            const r = sim.dispatch('debugReleaseSong', {});
+            if (!r.ok) bridge.toast(r.error, 'bad');
+          }}>Song on your beat</button>
+          <button class="key wide" onClick={() => {
+            const r = sim.dispatch('debugBlowUp', {});
+            if (!r.ok) bridge.toast(r.error, 'bad');
+          }}>Blow up a song</button>
+        </div>
+      </section>
+
+      <section>
         <p class="silk">Save</p>
         <div class="debug-row">
           <button

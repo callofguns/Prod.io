@@ -6,6 +6,7 @@ import type { Meal } from '../systems/HomeSystem';
 import type { BeatSettings, Pattern } from '../../content/music';
 import type { SkillId } from '../../content/skills';
 import type { LeaseTier } from '../../content/beathub';
+import type { DealId } from '../../content/royalties';
 import type { TravelMode } from '../../content/city';
 import type { Destination, Shop } from '../systems/CitySystem';
 
@@ -41,9 +42,15 @@ export interface SimCommands {
   upgradePlan: Record<string, never>;
   cancelPro: Record<string, never>;
   resumePro: Record<string, never>;
-  acceptOffer: { offerId: number };
+  /** `deal`: more cash, balanced or a bigger royalty (balanced if left out). */
+  acceptOffer: { offerId: number; deal?: DealId };
   declineOffer: { offerId: number };
-  counterOffer: { offerId: number; raise: number };
+  counterOffer: { offerId: number; raise: number; deal?: DealId };
+  joinSociety: Record<string, never>;
+  seeSongs: Record<string, never>;
+  /** A song is past its stream limit: sell the bigger license, or have it taken down. */
+  sellLicense: { placementId: number };
+  pullSong: { placementId: number };
   travel: { to: Destination; mode: TravelMode };
   buyShopItem: { shop: Shop; itemId: string };
   buyGear: { itemId: string };
@@ -57,6 +64,8 @@ export interface SimCommands {
   uploadVideo: { beatId: number; tag: string };
   followPerson: { personId: number; follow: boolean };
   setTutorial: { status: 'offered' | 'active' | 'off'; step: number; baseline: Record<string, number>; finished?: boolean };
+  debugReleaseSong: Record<string, never>;
+  debugBlowUp: Record<string, never>;
   debugSpawnOffer: Record<string, never>;
   debugAddAudience: { followers: number; subscribers: number };
   debugGoTo: { area: string };

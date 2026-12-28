@@ -1,5 +1,5 @@
 import type { Simulation } from '../../../sim/Simulation';
-import { short, type Person, type Song } from '../../../sim/industry';
+import { PLAYER_ID, short, type Person, type Song } from '../../../sim/industry';
 import { INDUSTRY, LANDMARKS, STAGE_NAMES, TRAIT_NAMES } from '../../../content/industry';
 import { GENRES } from '../../../content/music';
 import { useSimEvents } from '../../hooks/useSim';
@@ -69,7 +69,7 @@ export function PersonPage({ sim, personId, backTo, onBack, onOpen }: {
               return (
                 <li key={song.id} class="ind-row">
                   <Cover song={song} />
-                  <span class="ind-main"><span class="ind-title">{song.title}</span><span class="ind-sub">{songRole(song, p, sim)}</span></span>
+                  <span class="ind-main"><span class="ind-title">{song.title}</span><span class="ind-sub">{songRole(song, p, sim)}</span>{song.producerId === PLAYER_ID && <span class="ind-sub bee-new">Your beat</span>}</span>
                   <span class="ind-end"><span>{short(song.streams)}</span>{rank && <span class="ind-rank-tag">#{rank}</span>}</span>
                 </li>
               );

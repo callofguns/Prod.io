@@ -13,6 +13,8 @@ import {
 import { beatSimilarity, starterSimilarity } from '../quality/analyzePattern';
 import { LOOP_RATING } from '../../content/loops';
 import type { Source } from './SocialSystem';
+import { DEALS, LEASE_ROYALTY, OVER_LIMIT, type DealId } from '../../content/royalties';
+import type { Placement } from '../catalog';
 
 const round25 = (c: Cents) => Math.round(c / 2500) * 2500;
 
@@ -73,7 +75,7 @@ export class BeatHubSystem implements System {
       this.store.proCancelled = false;
       return this.changed();
     });
-    sim.handle('acceptOffer', ({ offerId }) => this.accept(offerId));
+    sim.handle('acceptOffer', ({ offerId, deal }) => this.accept(offerId, deal));
     sim.handle('declineOffer', ({ offerId }) => {
       const o = this.offer(offerId);
       if (!o || o.status !== 'open') return fail('That offer is no longer open.');
@@ -81,7 +83,7 @@ export class BeatHubSystem implements System {
       sim.events.emit('offersChanged', {});
       return ok;
     });
-    sim.handle('counterOffer', ({ offerId, raise }) => this.counter(offerId, raise));
+    sim.handle('counterOffer', ({ offerId, raise, deal }) => this.counter(offerId, raise, deal));
     sim.handle('debugSpawnOffer', () => {
       const best = this.active().map((l) => this.beat(l.beatId)!).sort((a, b) => b.quality.score - a.quality.score)[0];
       if (!best) return fail('List a beat on BeatHub first.');
@@ -113,6 +115,12 @@ export class BeatHubSystem implements System {
     return this.store.offers.find((o) => o.id === id);
   }
 
+  /** Offers and outgrown licenses waiting for your answer. */
+  waiting(): number {
+    const limits = this.sim.catalog.overLimit();
+    return limits.length + this.store.offers.filter((o) => o.status === 'open' && !limits.some((p) => p.id === o.placementId)).length;
+  }
+
   plan() {
     return PLANS[this.store.plan];
   }
@@ -122,7 +130,7 @@ export class BeatHubSystem implements System {
   }
 
   reputation(): number {
-    return DEMAND.reputation(this.store.leaseSales);
+    return DEMAND.reputation(this.store.leaseSales) * this.sim.catalog.reputation();
   }
 
   /** Why a beat can't be listed right now, or null. */
@@ -307,7 +315,7 @@ export class BeatHubSystem implements System {
     const price = LEASE_TIERS.reduce((s, t) => s + tiers[t], 0);
     const promo = (listing.promotedUntil ?? 0) > now ? DEMAND.promotionMultiplier : 1;
     const fresh = DEMAND.freshness((now - listing.listedAt) / MINUTES_PER_DAY);
-    return this.qualityFactor(score) * this.trendFactor(beat) * this.uniquenessOf(beat.id) * price * promo * fresh;
+    return this.qualityFactor(score) * this.trendFactor(beat) * this.uniquenessOf(beat.id) * price * promo * fresh * this.sim.catalog.buzz(beat.id);
   }
 
   private weight(listing: Listing, beat: Beat, now: number): number {
@@ -362,6 +370,16 @@ export class BeatHubSystem implements System {
     this.recordSale(listing, beat, tier, buyer, gross, time.day, via);
     this.store.leaseSales += 1;
     this.sim.industry.boughtFrom(buyer);
+    this.sim.catalog.sold(beat, buyer.id, tier, LEASE_ROYALTY, time.day);
+  }
+
+  /** An artist whose song outgrew their lease pays for a bigger one. */
+  sellUpgrade(beatId: number, tier: LeaseTier, buyer: { id: number; name: string }, price: Cents): void {
+    const listing = this.listing(beatId);
+    if (!listing) return;
+    this.recordSale(listing, this.beat(beatId)!, tier, buyer, price, toCalendar(this.sim.state.clock.totalMinutes).day);
+    this.store.leaseSales += 1;
+    this.changed();
   }
 
   private recordSale(listing: Listing, beat: Beat, tier: LeaseTier | 'exclusive', buyer: { id?: number; name: string }, gross: Cents, day: number, via?: Source): void {
@@ -388,7 +406,7 @@ export class BeatHubSystem implements System {
 
   /** Store-wide chance of an exclusive offer this hour, aimed at one of your better beats. */
   private maybeOffer(listed: Beat[], hour: number): void {
-    const open = this.openOffers();
+    const open = this.openOffers().filter((o) => o.placementId === undefined);
     if (open.length >= EXCLUSIVES.maxOpen) return;
     const eligible = listed.filter((b) => b.quality.score >= EXCLUSIVES.minScore && !open.some((o) => o.beatId === b.id));
     if (eligible.length === 0) return;
@@ -402,13 +420,27 @@ export class BeatHubSystem implements System {
     this.spawnOffer(target);
   }
 
+  private fairOffer(beat: Beat, luck: number): Cents {
+    const qf = this.qualityFactor(beat.quality.score);
+    return Math.max(round25(EXCLUSIVES.baseOffer * 0.75), round25(EXCLUSIVES.baseOffer * Math.pow(qf, 1.2) * Math.sqrt(this.trendFactor(beat)) * luck));
+  }
+
+  /** The artist behind a hit offers to buy the beat outright. Not possible once the exclusive is gone. */
+  spawnBuyout(beat: Beat, p: Placement, worth: Cents, until: number): Offer | null {
+    if (this.listing(beat.id)?.status === 'soldExclusive') return null;
+    const amount = round25(Math.min(OVER_LIMIT.max, Math.max(worth, this.fairOffer(beat, 1) * OVER_LIMIT.floor)));
+    const offer: Offer = {
+      id: this.store.nextOfferId++, beatId: beat.id, buyer: p.artist, buyerId: p.artistId, amount, placementId: p.id,
+      createdAt: this.sim.state.clock.totalMinutes, expiresAt: until, status: 'open', counter: null, replyAt: null,
+    };
+    this.store.offers.push(offer);
+    return offer;
+  }
+
   private spawnOffer(beat: Beat): void {
     const rng = this.sim.state.rng;
     const now = this.sim.state.clock.totalMinutes;
-    const qf = this.qualityFactor(beat.quality.score);
-    const amount = Math.max(round25(EXCLUSIVES.baseOffer * 0.75), round25(
-      EXCLUSIVES.baseOffer * Math.pow(qf, 1.2) * Math.sqrt(this.trendFactor(beat)) * (0.8 + 0.4 * nextFloat(rng)),
-    ));
+    const amount = this.fairOffer(beat, 0.8 + 0.4 * nextFloat(rng));
     const buyer = this.sim.industry.buyer(beat.settings.genre, true);
     const offer: Offer = {
       id: this.store.nextOfferId++, beatId: beat.id, buyer: buyer.name, buyerId: buyer.id, amount,
@@ -418,30 +450,37 @@ export class BeatHubSystem implements System {
     this.sim.messages.send(
       offer.buyer,
       `Exclusive offer: "${beat.title}"`,
-      `Yo, I want "${beat.title}" exclusive for my next single. I can do ${formatMoney(amount)} for full rights. Offer's good for 48 hours. You can answer in the ${BRANDS.beatStore} app.`,
+      `Yo, I want "${beat.title}" exclusive for my next single. I can do ${formatMoney(amount)} for full rights, and we can move that up or down depending on your royalty. Offer's good for 48 hours. You can answer in the ${BRANDS.beatStore} app.`,
     );
     this.sim.events.emit('offerReceived', { offer, beatTitle: beat.title });
     this.sim.events.emit('offersChanged', {});
   }
 
   /** Chance an artist accepts a counter, from how far above their offer it is and your Business skill. */
-  counterOdds(offer: Offer, counter: Cents): number {
-    const raise = counter / offer.amount - 1;
+  counterOdds(offer: Offer, counter: Cents, deal: DealId = 'balanced'): number {
+    const raise = counter / this.dealAmount(offer, deal) - 1;
     const business = this.sim.state.player.skills.business;
     return Math.max(0, Math.min(1, 1 - raise * EXCLUSIVES.counterSlope * (1 - business / 150)));
   }
 
-  counterAmount(offer: Offer, raise: number): Cents {
-    return round25(offer.amount * (1 + raise));
+  /** What each deal pays up front. */
+  dealAmount(offer: Offer, deal: DealId): Cents {
+    return round25(offer.amount * DEALS[deal].cash);
   }
 
-  private counter(offerId: number, raise: number): CommandResult {
+  counterAmount(offer: Offer, raise: number, deal: DealId = 'balanced'): Cents {
+    return round25(this.dealAmount(offer, deal) * (1 + raise));
+  }
+
+  private counter(offerId: number, raise: number, deal: DealId = 'balanced'): CommandResult {
     const o = this.offer(offerId);
     if (!o || o.status !== 'open') return fail('That offer is no longer open.');
     if (o.counter !== null) return fail('You already countered this offer once.');
     if (!(EXCLUSIVES.counterSteps as readonly number[]).includes(raise)) return fail('Unknown counter.');
+    if (!DEALS[deal]) return fail('Unknown deal.');
     const rng = this.sim.state.rng;
-    o.counter = this.counterAmount(o, raise);
+    o.deal = deal;
+    o.counter = this.counterAmount(o, raise, deal);
     o.status = 'countered';
     o.replyAt = this.sim.state.clock.totalMinutes + nextInt(rng, EXCLUSIVES.replyMinutes.min, EXCLUSIVES.replyMinutes.max);
     this.sim.skills.gain('business', SKILL_XP.counter);
@@ -449,10 +488,12 @@ export class BeatHubSystem implements System {
     return ok;
   }
 
-  private accept(offerId: number): CommandResult {
+  private accept(offerId: number, deal: DealId = 'balanced'): CommandResult {
     const o = this.offer(offerId);
     if (!o || o.status !== 'open') return fail(o?.status === 'countered' ? 'Wait for their reply to your counter.' : 'That offer is no longer open.');
-    this.completeExclusive(o, o.amount);
+    if (!DEALS[deal]) return fail('Unknown deal.');
+    o.deal = deal;
+    this.completeExclusive(o, this.dealAmount(o, deal));
     return ok;
   }
 
@@ -464,7 +505,11 @@ export class BeatHubSystem implements System {
       this.store.listings.push(listing);
     }
     o.status = 'accepted';
-    this.recordSale(listing, beat, 'exclusive', { id: o.buyerId, name: o.buyer }, amount, toCalendar(this.sim.state.clock.totalMinutes).day);
+    const day = toCalendar(this.sim.state.clock.totalMinutes).day;
+    this.recordSale(listing, beat, 'exclusive', { id: o.buyerId, name: o.buyer }, amount, day);
+    const { royalty } = DEALS[o.deal ?? 'balanced'];
+    this.sim.catalog.boughtOut(beat.id, o.buyerId, royalty);
+    this.sim.catalog.sold(beat, o.buyerId, 'exclusive', royalty, day);
     listing.status = 'soldExclusive';
     listing.soldTo = o.buyer;
     listing.promotedUntil = null;
@@ -481,7 +526,7 @@ export class BeatHubSystem implements System {
     for (const o of this.store.offers) {
       if (o.status === 'countered' && o.replyAt !== null && now >= o.replyAt) {
         const title = this.beat(o.beatId)?.title ?? 'your beat';
-        if (nextFloat(rng) < this.counterOdds(o, o.counter!)) {
+        if (nextFloat(rng) < this.counterOdds(o, o.counter!, o.deal)) {
           this.sim.messages.send(o.buyer, `Re: "${title}"`, `Bet, ${formatMoney(o.counter!)} works. Sending it now.`);
           this.completeExclusive(o, o.counter!);
         } else if (nextFloat(rng) < EXCLUSIVES.walkAwayChance) {
@@ -490,7 +535,7 @@ export class BeatHubSystem implements System {
         } else {
           o.status = 'open';
           o.expiresAt = Math.max(o.expiresAt, now + 12 * 60);
-          this.sim.messages.send(o.buyer, `Re: "${title}"`, `Can't do ${formatMoney(o.counter!)}. My offer of ${formatMoney(o.amount)} still stands.`);
+          this.sim.messages.send(o.buyer, `Re: "${title}"`, `Can't do ${formatMoney(o.counter!)}. My offer of ${formatMoney(this.dealAmount(o, o.deal ?? 'balanced'))} still stands.`);
         }
         changed = true;
       } else if (o.status === 'open' && now >= o.expiresAt) {

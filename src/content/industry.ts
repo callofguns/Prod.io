@@ -190,7 +190,7 @@ type Lines = Partial<Record<Trait, string[]>> & { any: string[] };
  * {me} (the poster) and {you} (the player's alias).
  */
 export const CHIRPS: Record<
-  'release' | 'numberOne' | 'viral' | 'signed' | 'diss' | 'dissReply' | 'peace' | 'life' | 'producerLife' | 'boughtBeat', Lines
+  'release' | 'releaseYours' | 'numberOne' | 'viral' | 'signed' | 'diss' | 'dissReply' | 'peace' | 'life' | 'producerLife' | 'boughtBeat', Lines
 > = {
   release: {
     any: ['"{song}" out now. Run it up.', 'New one: "{song}". Go listen.', '"{song}" is yours now.'],
@@ -200,6 +200,15 @@ export const CHIRPS: Record<
     joker: ['"{song}" out now. My mom gave it a 7.', 'Wrote "{song}" in the shower. Out now.'],
     workaholic: ['"{song}" out now. Next one is already mixed.', 'Another Friday, another one. "{song}".'],
     mysterious: ['"{song}".', '12:00. "{song}".'],
+  },
+  releaseYours: {
+    any: ['"{song}" out now. Produced by {you}.', 'New one: "{song}". {you} on the beat.', '{you} made this beat and I could not leave it alone. "{song}" is out.'],
+    flashy: ['"{song}" out now. {you} on the beat, me on everything else.'],
+    hothead: ['"{song}" OUT NOW. Produced by {you}. Turn it up or move.'],
+    joker: ['Bought a beat from {you} instead of lunch. "{song}" out now.'],
+    workaholic: ['{you} sent the beat, I sent it back finished. "{song}" out now.'],
+    mysterious: ['"{song}". {you}.'],
+    humble: ['"{song}" is out. Thank you {you} for the beat.'],
   },
   numberOne: {
     any: ['NUMBER ONE. "{song}" did that.', '"{song}" is the number one song in the country. Wow.'],
