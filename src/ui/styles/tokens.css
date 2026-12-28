@@ -1,10 +1,12 @@
 /*
  * Prod.io UI design tokens.
  *
- * Direction: "studio hardware". The pixel city is the world; the interface is
- * the gear on your desk. Panels are warm-grey sampler chassis with silkscreened
- * labels, readouts are amber dot-matrix LCDs, buttons are rubber keys with a
- * single LED. Record red is reserved for "live" and destructive states.
+ * Direction: "studio hardware", drawn in pixels. The interface is the gear on
+ * your desk, made of the same square pixels as the city: flat colours, hard
+ * two-tone bevels, corners notched by one pixel step. No blur, glow, rounding
+ * or gradients. Panels are warm-grey sampler chassis, readouts are amber
+ * dot-matrix LCDs, buttons are rubber keys. Record red is reserved for "live"
+ * and destructive states.
  */
 :root {
   /* Color */
@@ -12,39 +14,39 @@
   --chassis-hi: #dedcd3;     /* top-lit bevel */
   --chassis-lo: #8f8c82;     /* bevel shadow / seams */
   --ink: #23221f;            /* silkscreen print */
-  --ink-soft: #5b5952;
+  --ink-soft: #4a4942;
   --lcd: #1f1810;            /* unlit LCD glass */
   --lcd-on: #ffb347;         /* amber segments */
   --lcd-ghost: #3b2c18;      /* unlit segments */
   --key: #3d3f47;            /* rubber key */
-  --key-hi: #565963;
+  --key-hi: #5d606b;
+  --key-lo: #27282e;
+  --edge: #100f15;           /* pixel outline around everything raised */
+  --good: #a6cf6e;
+  --bad: #ec8a76;
   --record: #d8432b;         /* live / destructive */
   --void: #121018;           /* outside the world */
   --glass: #16181d;          /* phone screen */
-  --glass-line: #2a2d35;
+  --glass-line: #2f323b;
+  --glass-low: #0e0f13;       /* wells and cards on the phone */
   --glass-text: #ebe7dc;
-  --glass-soft: #9a968b;
+  --glass-soft: #a5a196;
   /* Chart marks on the phone's dark glass. Validated with the dataviz palette
      checker (dark mode, surface #16181d): lightness band, chroma and contrast pass. */
   --chart-accent: #cf7f1c;
   --chart-accent-hover: #ffb347;
 
-  /* Type */
-  --font-display: 'Pixelify Sans', ui-monospace, monospace;
+  /* Type. Jersey 10 sits exactly on the pixel grid at these sizes (10px cap = 18.67px). */
+  --font-display: 'Jersey 10', ui-monospace, monospace;
   --font-lcd: 'Doto', ui-monospace, monospace;
   --font-body: 'Schibsted Grotesk', system-ui, sans-serif;
 
-  --text-xs: 11px;
+  --px-sm: 18.667px;         /* buttons, tabs, headings, amounts */
+  --px-md: 28px;             /* panel titles, big figures */
+  --px-lg: 37.333px;
+
+  --text-xs: 12px;
   --text-sm: 13px;
   --text-md: 15px;
-  --text-lg: 20px;
   --text-lcd: 22px;
-
-  /* Shape and depth */
-  --radius-chassis: 10px;
-  --radius-key: 6px;
-  --bevel: inset 0 1px 0 var(--chassis-hi), inset 0 -2px 0 var(--chassis-lo);
-  --drop: 0 6px 0 rgba(0, 0, 0, 0.35), 0 14px 30px rgba(0, 0, 0, 0.35);
-
-  --ease-key: cubic-bezier(0.3, 0.7, 0.4, 1);
 }

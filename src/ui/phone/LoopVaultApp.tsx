@@ -7,6 +7,8 @@ import { formatDate, toCalendar } from '../../sim/core/time';
 import { settings } from '../../app/settings';
 import { previewLoop, stopLoopPreview } from '../../audio/loopPreview';
 import { useSimEvents } from '../hooks/useSim';
+import { Facts } from '../components/Facts';
+import { Icon } from '../components/Icon';
 
 type Filter = 'all' | 'owned' | GenreId;
 
@@ -53,16 +55,13 @@ export function LoopVaultApp({ sim, onError }: { sim: Simulation; onError: (msg:
           <div class="tile"><span class="tile-label">Plan</span><span class="tile-value">{store.subscribed ? LOOP_PLAN.name : 'None'}</span></div>
         </div>
         {store.subscribed ? (
-          <p class="app-empty tiles-note">
-            {store.cancelled ? 'Ends' : 'Renews'} {formatDate(toCalendar(store.renewsAt!))}
-            {!store.cancelled && ` · +${LOOP_PLAN.credits} credits, ${formatMoney(LOOP_PLAN.price)}`}
-            {' · '}
+          <p class="app-empty tiles-note facts">
+            <span>{store.cancelled ? 'Ends' : 'Renews'} {formatDate(toCalendar(store.renewsAt!))}{!store.cancelled && ` for ${formatMoney(LOOP_PLAN.price)}`}</span>
             <button class="link-button" onClick={() => run(sim.dispatch(store.cancelled ? 'resumeLoops' : 'cancelLoops', {}))}>
-              {store.cancelled ? 'Keep my plan' : 'Cancel'}
+              {store.cancelled ? 'Keep my plan' : 'Cancel plan'}
             </button>
-            {' · '}
             <button class="link-button" onClick={() => run(sim.dispatch('buyCredits', {}))}>
-              +{CREDIT_PACK.credits} credits for {formatMoney(CREDIT_PACK.price)}
+              Buy {CREDIT_PACK.credits} credits for {formatMoney(CREDIT_PACK.price)}
             </button>
           </p>
         ) : (
@@ -92,13 +91,11 @@ export function LoopVaultApp({ sim, onError }: { sim: Simulation; onError: (msg:
               <li key={loop.id} class="row vault-row">
                 <button class="loop-play" aria-label={playing === loop.id ? `Stop ${loop.name}` : `Preview ${loop.name}`}
                   aria-pressed={playing === loop.id} onClick={() => play(loop)}>
-                  {playing === loop.id ? '■' : '▶'}
+                  <Icon name={playing === loop.id ? 'stop' : 'play'} />
                 </button>
                 <span class="row-main">
                   <span class="row-title">{loop.name} {isNew && <span class="badge">New</span>}</span>
-                  <span class="row-sub">
-                    {GENRES[loop.genre].name} · {loop.mood} · quality {loop.quality} · {wearLabel(wear)}
-                  </span>
+                  <Facts class="row-sub" items={[GENRES[loop.genre].name, loop.mood, `Quality ${loop.quality}`, wearLabel(wear)]} />
                 </span>
                 {owned ? <span class="row-time">Owned</span> : (
                   <button class="order" onClick={() => run(sim.dispatch('buyLoop', { loopId: loop.id }))}>
@@ -111,8 +108,8 @@ export function LoopVaultApp({ sim, onError }: { sim: Simulation; onError: (msg:
         </ul>
       )}
       <p class="app-empty">
-        Put a loop in your beat's loop slot in the beat maker: a good one lifts the melody score. Popular loops get used by lots of
-        producers, so beats built on overused loops stand out less on BeatHub. New loops drop every Monday.
+        Add a loop on the beat maker's Melody page to lift the melody score. Overused loops make a beat stand out less.
+        New ones drop every Monday.
       </p>
     </div>
   );

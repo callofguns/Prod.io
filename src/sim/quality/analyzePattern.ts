@@ -116,7 +116,7 @@ export function analyzePattern(settings: BeatSettings, p: Pattern): Analysis {
     else {
       if (hats.length < style.hatRange[0]) drums.lose(10, `Your hi-hats are sparse. ${genre.name} usually has ${style.hatRange[0]} or more.`);
       if (hats.length > style.hatRange[1]) drums.lose(8, 'Your hi-hats are too busy; leave a few gaps.');
-      if (style.hatRolls === 'expected' && rolls === 0) drums.lose(12, 'Trap hi-hats roll: click a lit hi-hat pad again for ×2, ×3 or ×4.');
+      if (style.hatRolls === 'expected' && rolls === 0) drums.lose(12, 'Trap hi-hats roll: click a lit hi-hat pad again for 2, 3 or 4 hits.');
       if (style.hatRolls === 'rare' && rolls > 1) drums.lose(6, `Hi-hat rolls are rare in ${genre.name}; use one at most.`);
       if (style.brokenHats && straightEighths(d.hat)) drums.lose(10, 'Drill hi-hats skip around. Leave gaps instead of straight eighth notes.');
     }

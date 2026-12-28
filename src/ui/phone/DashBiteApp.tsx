@@ -40,13 +40,11 @@ export function DashBiteApp({ sim, onError }: { sim: Simulation; onError: (msg: 
           </li>
         ))}
       </ul>
-      <p class="app-empty">Prices include delivery and fees. Orders arrive in 30 to 50 minutes.</p>
+      <p class="app-empty">Arrives in 30 to 50 minutes. Fees included.</p>
 
+      {deliveries.length > 0 && (
       <section>
         <h3 class="app-heading">On the way</h3>
-        {deliveries.length === 0 ? (
-          <p class="app-empty">Nothing ordered.</p>
-        ) : (
           <ul class="rows">
             {deliveries.map((d) => (
               <li key={d.id} class="row">
@@ -55,8 +53,8 @@ export function DashBiteApp({ sim, onError }: { sim: Simulation; onError: (msg: 
               </li>
             ))}
           </ul>
-        )}
       </section>
+      )}
 
       <section>
         <h3 class="app-heading">In your fridge</h3>

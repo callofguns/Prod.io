@@ -4,6 +4,8 @@ import { courseById } from '../../content/learning';
 import { SKILLS } from '../../content/skills';
 import { gradeFor } from '../../content/quality';
 import { useSimEvents } from '../hooks/useSim';
+import { Facts } from '../components/Facts';
+import { PlayerFace } from './industry/bits';
 import { BRANDS } from '../../content/brands';
 import { GEAR_SLOTS, GEAR_SLOT_NAMES } from '../../content/gear';
 
@@ -16,13 +18,13 @@ export function ProfileApp({ sim }: { sim: Simulation }) {
 
   return (
     <div class="app">
-      <section>
-        <p class="app-label">{backgroundById(player.background).name}</p>
-        <p class="profile-name">{player.alias}</p>
-        <p class="app-empty">
-          {player.name} · {studio.beats.length} beat{studio.beats.length === 1 ? '' : 's'} made
-          {best !== null && ` · best ${best} (${gradeFor(best).grade})`}
-        </p>
+      <section class="profile-head">
+        <PlayerFace look={player.look} size={56} />
+        <div>
+          <p class="profile-name">{player.alias}</p>
+          <Facts class="row-sub" items={[player.name, backgroundById(player.background).name]} />
+          <Facts class="row-sub" items={[`${studio.beats.length} beat${studio.beats.length === 1 ? '' : 's'}`, best !== null && `Best ${best} (${gradeFor(best).grade})`]} />
+        </div>
       </section>
 
       <section>
@@ -34,19 +36,19 @@ export function ProfileApp({ sim }: { sim: Simulation }) {
       </section>
 
       <section>
-        <h3 class="app-heading">Studio gear · quality ×{sim.gear.qualityFactor().toFixed(3)} · {Math.round(sim.gear.speedFactor() * 100)}% time</h3>
+        <h3 class="app-heading">Studio gear</h3>
+        <Facts class="row-sub" items={[`Beat quality ×${sim.gear.qualityFactor().toFixed(2)}`, `${Math.round(sim.gear.speedFactor() * 100)}% time per beat`]} />
         <ul class="rows">
           {GEAR_SLOTS.map((slot) => {
             const item = setup[slot];
             return (
               <li key={slot} class="row">
-                <span class="row-main"><span class="row-title">{item ? item.name : '—'}</span></span>
+                <span class="row-main"><span class="row-title">{item ? item.name : 'None'}</span></span>
                 <span class="row-time">{GEAR_SLOT_NAMES[slot]}</span>
               </li>
             );
           })}
         </ul>
-        <p class="app-empty">Better gear is sold at {BRANDS.gearStore} in Midtown.</p>
       </section>
 
       <section>
@@ -68,7 +70,7 @@ export function ProfileApp({ sim }: { sim: Simulation }) {
             );
           })}
         </ul>
-        <p class="app-empty">Skills go from 0 to 100 and rise more slowly the higher they get. Study at your computer to speed things up.</p>
+        <p class="app-empty">Skills rise more slowly the higher they get. Study at your computer to speed things up.</p>
       </section>
 
       {learning.courses.length > 0 && (

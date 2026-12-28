@@ -1,5 +1,6 @@
 import type { Session } from '../app/Session';
 import { useBridge, useSimEvents } from './hooks/useSim';
+import { Icon } from './components/Icon';
 
 /** Choices for the object the player pressed E on. Number keys pick an option. */
 export function ActionMenu({ session }: { session: Session }) {
@@ -13,8 +14,8 @@ export function ActionMenu({ session }: { session: Session }) {
   return (
     <div class="action-menu chassis interactive" role="menu" aria-label={sim.actions.title(objectId)}>
       <div class="action-head">
-        <p class="silk">{sim.actions.title(objectId)}</p>
-        <button class="action-close" aria-label="Close" onClick={() => bridge.openActions(null)}>×</button>
+        <h2 class="action-title">{sim.actions.title(objectId)}</h2>
+        <button class="action-close" aria-label="Close" onClick={() => bridge.openActions(null)}><Icon name="close" /></button>
       </div>
       {options.map((o, i) => (
         <button
@@ -31,7 +32,6 @@ export function ActionMenu({ session }: { session: Session }) {
           </span>
         </button>
       ))}
-      <p class="action-hint key-only"><span class="cap">Esc</span> Close</p>
     </div>
   );
 }

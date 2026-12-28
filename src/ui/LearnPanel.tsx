@@ -5,6 +5,7 @@ import { TUTORIAL } from '../content/learning';
 import { SKILLS } from '../content/skills';
 import { formatMoney } from '../sim/core/money';
 import { useSimEvents } from './hooks/useSim';
+import { Facts } from './components/Facts';
 
 interface Props {
   session: Session;
@@ -37,11 +38,10 @@ export function LearnPanel({ session, onClose, onStarted }: Props) {
 
   return (
     <section class="menu learn chassis screws interactive" role="dialog" aria-modal="true" aria-labelledby="learn-title">
-      <p class="silk">Computer · Study</p>
-      <h2 id="learn-title" class="menu-title">Learn</h2>
+      <h2 id="learn-title" class="menu-title">Study</h2>
 
-      <p class="silk menu-group">Free tutorials · {BRANDS.video}</p>
-      <p class="menu-note">One hour each. Good for the basics; they stop helping once a skill reaches {TUTORIAL.maxSkill}.</p>
+      <h3 class="menu-group">Free {BRANDS.video} tutorials</h3>
+      <p class="menu-note">One hour each. They stop helping at skill {TUTORIAL.maxSkill}.</p>
       <ul class="learn-skills">
         {SKILLS.map((s) => {
           const blocked = sim.skills.tutorialBlocker(s.id);
@@ -49,17 +49,19 @@ export function LearnPanel({ session, onClose, onStarted }: Props) {
             <li key={s.id} class="learn-skill">
               <span class="learn-skill-name">{s.name}</span>
               <span class="learn-level">{Math.floor(skills[s.id])}</span>
-              <button class="key wide" disabled={!!blocked} title={blocked ?? undefined}
-                onClick={() => run(sim.dispatch('startTutorial', { skill: s.id }))}>
-                {skills[s.id] >= TUTORIAL.maxSkill ? 'Maxed' : `Watch · +${sim.skills.tutorialGain(s.id).toFixed(1)}`}
-              </button>
+              {skills[s.id] < TUTORIAL.maxSkill && (
+                <button class="key wide" disabled={!!blocked} title={blocked ?? undefined}
+                  onClick={() => run(sim.dispatch('startTutorial', { skill: s.id }))}>
+                  Watch for +{sim.skills.tutorialGain(s.id).toFixed(1)}
+                </button>
+              )}
             </li>
           );
         })}
       </ul>
 
-      <p class="silk menu-group">Courses · {BRANDS.courses}</p>
-      <p class="menu-note">Paid once, then taken in 2-hour sessions whenever you like. Above a course's level range it teaches a quarter as much.</p>
+      <h3 class="menu-group">{BRANDS.courses} courses</h3>
+      <p class="menu-note">Pay once, then take 2-hour sessions whenever you like. Above its level range, a course teaches a quarter as much.</p>
       <ul class="courses">
         {sim.skills.catalogue().map((c) => {
           const owned = sim.skills.owned(c.id);
@@ -69,19 +71,19 @@ export function LearnPanel({ session, onClose, onStarted }: Props) {
             <li key={c.id} class={`course ${owned ? 'owned' : ''}`}>
               <div class="course-main">
                 <span class="course-name">{c.name}</span>
-                <span class="course-meta">{skillName} · levels {c.minSkill}-{c.maxSkill} · {c.sessions} sessions</span>
+                <Facts class="course-meta" items={[skillName, `Levels ${c.minSkill} to ${c.maxSkill}`, `${c.sessions} sessions`]} />
                 <span class="course-blurb">{c.blurb}</span>
               </div>
               <div class="course-side">
                 {owned && <span class="course-progress">{owned.sessionsDone}/{c.sessions} done</span>}
                 {!owned && (
                   <button class="key wide" onClick={() => run(sim.dispatch('buyCourse', { courseId: c.id }), false)}>
-                    Buy · {formatMoney(c.price)}
+                    {formatMoney(c.price)}
                   </button>
                 )}
                 {owned && !done && (
                   <button class="key wide" onClick={() => run(sim.dispatch('startCourseSession', { courseId: c.id }))}>
-                    Session · +{sim.skills.courseGain(c).toFixed(1)}
+                    Take a session for +{sim.skills.courseGain(c).toFixed(1)}
                   </button>
                 )}
                 {done && <span class="course-done">Completed</span>}

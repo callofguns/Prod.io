@@ -3,6 +3,7 @@ import { handleOf, short, type Chirp } from '../../../sim/industry';
 import { OUTLETS } from '../../../content/industry';
 import { ago } from '../InstaSnapApp';
 import { Face } from './bits';
+import { Icon } from '../../components/Icon';
 
 const OUTLET_LIST = Object.values(OUTLETS);
 
@@ -15,9 +16,9 @@ export function ChirpCard({ sim, chirp, onOpen }: { sim: Simulation; chirp: Chir
     <>
       {person ? <Face person={person} size={34} /> : <span class={`ind-face outlet ${outlet?.handle ?? ''}`} aria-hidden="true">{name.slice(0, 1)}</span>}
       <span class="chirp-body">
-        <span class="chirp-who"><strong>{name}</strong> <span>@{outlet?.handle ?? handleOf(name)} · {ago(chirp.minute, sim.state.clock.totalMinutes).replace(' ago', '')}</span></span>
+        <span class="chirp-who"><strong>{name}</strong> <span>@{outlet?.handle ?? handleOf(name)}</span> <span>{ago(chirp.minute, sim.state.clock.totalMinutes).replace(' ago', '')}</span></span>
         <span class="chirp-text">{chirp.text}</span>
-        <span class="chirp-likes"><span aria-hidden="true">♥</span> {short(chirp.likes)}<span class="visually-hidden"> likes</span></span>
+        <span class="chirp-likes"><Icon name="heart" scale={2} /> {short(chirp.likes)}<span class="visually-hidden"> likes</span></span>
       </span>
     </>
   );

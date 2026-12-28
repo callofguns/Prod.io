@@ -5,14 +5,17 @@ import { GENRES } from '../../../content/music';
 import { useSimEvents } from '../../hooks/useSim';
 import { Cover, Face, useDetailScroll } from './bits';
 import { ChirpCard } from './ChirpCard';
+import { Facts } from '../../components/Facts';
+import { Icon } from '../../components/Icon';
+import { usePhoneBack } from '../back';
 
 const ROLE_NAMES = { rapper: 'Rapper', singer: 'Singer', producer: 'Producer' } as const;
 
-function monthChange(p: Person): string | null {
+function monthChange(p: Person): number | null {
   const then = p.history.at(-5);
   if (then === undefined) return null;
   const pct = Math.round((INDUSTRY.listeners(p.fame) / INDUSTRY.listeners(then) - 1) * 100);
-  return pct === 0 ? 'Level this month' : `${pct > 0 ? '▲' : '▼'} ${Math.abs(pct)}% this month`;
+  return pct === 0 ? null : pct;
 }
 
 function songRole(song: Song, p: Person, sim: Simulation): string {
@@ -27,8 +30,9 @@ export function PersonPage({ sim, personId, backTo, onBack, onOpen }: {
 }) {
   useSimEvents(sim, ['industryChanged', 'hour', 'beatSold']);
   const top = useDetailScroll();
+  usePhoneBack(backTo, onBack);
   const p = sim.industry.person(personId);
-  if (!p) return <div class="app" ref={top}><button class="app-back" onClick={onBack}>‹ {backTo}</button><p class="app-empty">This account is gone.</p></div>;
+  if (!p) return <div class="app" ref={top}><p class="app-empty">This account is gone.</p></div>;
 
   const follows = sim.industry.follows(p.id);
   const songs = sim.industry.songsOf(p.id);
@@ -40,19 +44,18 @@ export function PersonPage({ sim, personId, backTo, onBack, onOpen }: {
 
   return (
     <div class="app" ref={top}>
-      <button class="app-back" onClick={onBack}>‹ {backTo}</button>
       <section class="ind-hero">
         <Face person={p} size={64} />
         <div class="ind-hero-text">
           <h3 class="ind-name">{p.name}</h3>
-          <p class="ind-meta">{GENRES[p.genre].name} {ROLE_NAMES[p.role].toLowerCase()} · {TRAIT_NAMES[p.trait]}</p>
+          <Facts class="ind-meta" items={[`${GENRES[p.genre].name} ${ROLE_NAMES[p.role].toLowerCase()}`, TRAIT_NAMES[p.trait]]} />
           <p class="ind-meta"><span class={`ind-stage ${p.stage}`}>{STAGE_NAMES[p.stage]}</span> {p.active ? sim.industry.labelName(p) : 'Retired'}</p>
         </div>
         <button class={follows ? 'ghost-button' : 'order'} aria-pressed={follows}
           onClick={() => sim.dispatch('followPerson', { personId: p.id, follow: !follows })}>{follows ? 'Following' : 'Follow'}</button>
       </section>
 
-      <p class="ind-listeners"><strong>{short(sim.industry.listeners(p))}</strong> monthly listeners{change && <span> · {change}</span>}</p>
+      <p class="ind-listeners"><strong>{short(sim.industry.listeners(p))}</strong> monthly listeners{change !== null && <span class={`ind-move ${change > 0 ? 'up' : 'down'}`} aria-label={`${change > 0 ? 'Up' : 'Down'} ${Math.abs(change)} percent this month`}><Icon name={change > 0 ? 'up' : 'down'} scale={1} />{Math.abs(change)}%</span>}</p>
       {bio && <p class="ind-bio">{bio}</p>}
       {bought > 0 && <p class="ind-note">Bought {bought} beat{bought === 1 ? '' : 's'} from you.</p>}
       {feud && <p class="ind-note feud">Beef with <button class="link-button" onClick={() => onOpen(feud.id)}>{feud.name}</button></p>}

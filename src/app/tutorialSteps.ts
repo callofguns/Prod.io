@@ -2,6 +2,7 @@ import type { Simulation } from '../sim/Simulation';
 import type { UiState } from './ViewBridge';
 import { BRANDS } from '../content/brands';
 import { RENT } from '../content/living';
+import type { Pattern } from '../content/music';
 import { formatMoney } from '../sim/core/money';
 
 /**
@@ -54,10 +55,10 @@ function phonePath(ui: UiState, app: string, inside: string[]): string[] {
 const daw = (ctx: StepContext) => (ctx.ui.menu === 'daw' ? ctx.ui.daw : null);
 /** Beat-maker steps: point at the computer if the beat maker got closed. */
 const atComputer = (ctx: StepContext) => (ctx.ui.menu === 'daw' ? null : 'computer');
-const pageFirst = (ctx: StepContext, page: string, then: string[]) => {
+const pageFirst = (ctx: StepContext, page: string, then: (pattern: Pattern) => string[]) => {
   const d = daw(ctx);
   if (!d) return [];
-  return d.page === page ? then : [tut(`page-${page}`)];
+  return d.page === page ? then(d.pattern) : [tut(`page-${page}`)];
 };
 const hits = (row: number[] | undefined) => (row ?? []).filter((v) => v > 0).length;
 
@@ -135,7 +136,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     id: 'kick',
     section: 'First beat',
     text: () => 'Drums first. Put a kick on step 1, the start of the bar, and two more later on, like steps 8 and 11. The kick is your punch.',
-    highlight: (ctx) => pageFirst(ctx, 'drums', [0, 7, 10].filter((i) => !daw(ctx)!.pattern.drums.kick[i]).map((i) => tut(`pad-kick-${i}`))),
+    highlight: (ctx) => pageFirst(ctx, 'drums', (pattern) => [0, 7, 10].filter((i) => !pattern.drums.kick[i]).map((i) => tut(`pad-kick-${i}`))),
     world: atComputer,
     done: (ctx) => {
       const k = daw(ctx)?.pattern.drums.kick;
@@ -146,7 +147,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     id: 'clap',
     section: 'First beat',
     text: () => 'Now the clap on step 9, the middle of the bar. Trap claps land there; that is the half-time feel.',
-    highlight: (ctx) => pageFirst(ctx, 'drums', [tut('pad-clap-8')]),
+    highlight: (ctx) => pageFirst(ctx, 'drums', () => [tut('pad-clap-8')]),
     world: atComputer,
     done: (ctx) => (daw(ctx)?.pattern.drums.clap[8] ?? 0) > 0,
   },
@@ -154,15 +155,15 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     id: 'hats',
     section: 'First beat',
     text: () => 'Hi-hats keep it moving. Fill every other step: 1, 3, 5, 7 and so on (eight hats).',
-    highlight: (ctx) => pageFirst(ctx, 'drums', [0, 2, 4, 6, 8, 10, 12, 14].filter((i) => !daw(ctx)!.pattern.drums.hat[i]).map((i) => tut(`pad-hat-${i}`))),
+    highlight: (ctx) => pageFirst(ctx, 'drums', (pattern) => [0, 2, 4, 6, 8, 10, 12, 14].filter((i) => !pattern.drums.hat[i]).map((i) => tut(`pad-hat-${i}`))),
     world: atComputer,
     done: (ctx) => hits(daw(ctx)?.pattern.drums.hat) >= 8,
   },
   {
     id: 'roll',
     section: 'First beat',
-    text: () => 'Trap trick: click a lit hi-hat again to turn it into a roll (×2, ×3, ×4). Try the one on step 15.',
-    highlight: (ctx) => pageFirst(ctx, 'drums', [tut('pad-hat-14')]),
+    text: () => 'Trap trick: click a lit hi-hat again to turn it into a roll of 2, 3 or 4. Try the one on step 15.',
+    highlight: (ctx) => pageFirst(ctx, 'drums', () => [tut('pad-hat-14')]),
     world: atComputer,
     done: (ctx) => (daw(ctx)?.pattern.drums.hat ?? []).some((v) => v >= 2),
   },
@@ -172,7 +173,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     text: () =>
       'Now the 808, the bass. Open the 808 page and put notes on the bottom row, where your kicks are: step 1 and step 8. ' +
       'Bass and kick hitting together sounds huge.',
-    highlight: (ctx) => pageFirst(ctx, 'bass', [0, 7].filter((i) => daw(ctx)!.pattern.bass[i] !== 0).map((i) => tut(`bass-0-${i}`))),
+    highlight: (ctx) => pageFirst(ctx, 'bass', (pattern) => [0, 7].filter((i) => pattern.bass[i] !== 0).map((i) => tut(`bass-0-${i}`))),
     world: atComputer,
     done: (ctx) => {
       const b = daw(ctx)?.pattern.bass;
@@ -185,7 +186,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     text: () =>
       'Last, a melody. On the Melody page add at least four notes; every row is in your key, so nothing sounds wrong. ' +
       'Pick Bell on the right for that dark trap sound.',
-    highlight: (ctx) => pageFirst(ctx, 'melody', [[4, 0], [3, 3], [2, 6], [4, 8], [5, 11]].filter(([d, i]) => !daw(ctx)!.pattern.melody[i!]?.includes(d!)).map(([d, i]) => tut(`mel-${d}-${i}`))),
+    highlight: (ctx) => pageFirst(ctx, 'melody', (pattern) => [[4, 0], [3, 3], [2, 6], [4, 8], [5, 11]].filter(([d, i]) => !pattern.melody[i!]?.includes(d!)).map(([d, i]) => tut(`mel-${d}-${i}`))),
     world: atComputer,
     done: (ctx) => (daw(ctx)?.pattern.melody ?? []).reduce((n, step) => n + step.length, 0) >= 4,
   },

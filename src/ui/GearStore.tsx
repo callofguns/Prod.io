@@ -4,6 +4,7 @@ import { BRANDS } from '../content/brands';
 import { GEAR, GEAR_SLOTS, GEAR_SLOT_NAMES } from '../content/gear';
 import { formatMoney } from '../sim/core/money';
 import { useSimEvents } from './hooks/useSim';
+import { Facts } from './components/Facts';
 
 const pct = (n: number) => `${n >= 0 ? '+' : ''}${Math.round(n * 1000) / 10}%`;
 
@@ -30,12 +31,10 @@ export function GearStore({ session, onClose }: { session: Session; onClose: () 
 
   return (
     <section class="menu learn gear-store chassis screws interactive" role="dialog" aria-modal="true" aria-labelledby="gear-title">
-      <p class="silk">{BRANDS.gearStore} · Midtown</p>
-      <h2 id="gear-title" class="menu-title">Studio gear</h2>
+      <h2 id="gear-title" class="menu-title">{BRANDS.gearStore}</h2>
       <div class="gear-summary">
-        <span><strong>Beat quality</strong> ×{quality.toFixed(3)}</span>
-        <span><strong>Time per beat</strong> {Math.round(speed * 100)}%</span>
-        <span class="menu-note">Each slot uses the best item you own. Gear is set up at your desk right away.</span>
+        <span>Beat quality <strong>×{quality.toFixed(2)}</strong></span>
+        <span>Time per beat <strong>{Math.round(speed * 100)}%</strong></span>
       </div>
 
       {GEAR_SLOTS.map((slot) => {
@@ -43,22 +42,22 @@ export function GearStore({ session, onClose }: { session: Session; onClose: () 
         const current = setup[slot];
         return (
           <div key={slot} class="gear-slot">
-            <p class="silk menu-group">
-              {GEAR_SLOT_NAMES[slot]} · <span class="gear-current">yours: {current ? current.name : 'none'}</span>
-            </p>
+            <h3 class="menu-group">
+              {GEAR_SLOT_NAMES[slot]} <span class="gear-current">{current ? `You have: ${current.name}` : 'You have none'}</span>
+            </h3>
             <ul class="courses">
               {items.map((item) => {
                 const owned = gear.owns(item.id);
                 const blocked = gear.blocker(item);
                 const perks = [
-                  item.quality ? `quality ${pct(item.quality / 0.95)}` : null,
-                  item.speed < 1 ? `beats ${Math.round((1 - item.speed) * 100)}% faster` : null,
-                ].filter(Boolean).join(' · ');
+                  item.quality ? `${pct(item.quality / 0.95)} quality` : null,
+                  item.speed < 1 ? `${Math.round((1 - item.speed) * 100)}% faster beats` : null,
+                ];
                 return (
                   <li key={item.id} class={`course ${owned ? 'owned' : ''}`}>
                     <div class="course-main">
                       <span class="course-name">{item.name}</span>
-                      <span class="course-meta">{perks}</span>
+                      <Facts class="course-meta" items={perks} />
                       <span class="course-blurb">{item.blurb}</span>
                     </div>
                     <div class="course-side">

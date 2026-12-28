@@ -1,8 +1,8 @@
 import type { Simulation } from '../../sim/Simulation';
-import { BRANDS } from '../../content/brands';
 import { formatMoney } from '../../sim/core/money';
 import { useSimEvents } from '../hooks/useSim';
 import { Lcd } from '../components/Lcd';
+import { Facts } from '../components/Facts';
 import { signedMoney, when } from './format';
 import { LOAN } from '../../content/living';
 
@@ -20,10 +20,9 @@ export function BankApp({ sim, onError }: { sim: Simulation; onError: (msg: stri
   return (
     <div class="app bank">
       <section class="bank-balance">
-        <p class="app-label">Checking · {BRANDS.bank}</p>
         <Lcd text={formatMoney(player.cash)} class="bank-lcd" label="Balance" />
         <p class="bank-week">
-          Last 7 days: <span class="in">{signedMoney(week.income)}</span> in, <span>{formatMoney(week.spending)}</span> out
+          This week <span class="in">{signedMoney(week.income)}</span> in, <span>{formatMoney(week.spending)}</span> out
         </p>
       </section>
 
@@ -40,26 +39,26 @@ export function BankApp({ sim, onError }: { sim: Simulation; onError: (msg: stri
             <li key={b.label} class="row">
               <span class="row-main">
                 <span class="row-title">{b.label}</span>
-                <span class="row-sub">{when(b.due, clock.totalMinutes).replace('Today', 'Today,').replace('Yesterday', 'Yesterday,')}</span>
+                <span class="row-sub">{when(b.due, clock.totalMinutes)}</span>
               </span>
               <span class="row-amount out">{formatMoney(b.amount)}</span>
             </li>
           ))}
         </ul>
-        <p class="app-empty">Paid automatically. If your balance is short, the bill becomes overdue debt plus a late fee.</p>
+        <p class="app-empty">Paid automatically. Unpaid bills turn into debt with a late fee.</p>
       </section>
 
       <section>
         <h3 class="app-heading">Debts</h3>
         {finance.debts.length === 0 ? (
-          <p class="app-empty">No debts. Keep it that way.</p>
+          <p class="app-empty">You owe nothing.</p>
         ) : (
           <ul class="rows">
             {finance.debts.map((d) => (
               <li key={d.id} class="row">
                 <span class="row-main">
                   <span class="row-title">{d.label}</span>
-                  <span class="row-sub">{(d.apr * 100).toFixed(1)}% APR · {formatMoney(d.minMonthlyPayment)}/month minimum</span>
+                  <Facts class="row-sub" items={[`${(d.apr * 100).toFixed(1)}% APR`, `${formatMoney(d.minMonthlyPayment)} a month`]} />
                 </span>
                 <span class="row-amount out">{formatMoney(d.balance)}</span>
               </li>
@@ -79,7 +78,7 @@ export function BankApp({ sim, onError }: { sim: Simulation; onError: (msg: stri
             </p>
             <div class="loan-amounts">
               {LOAN.amounts.filter((a) => a <= offer.max).map((a) => (
-                <button key={a} class="order" onClick={() => {
+                <button key={a} class="order quiet" onClick={() => {
                   const r = sim.dispatch('takeLoan', { amount: a });
                   if (!r.ok) onError(r.error);
                 }}>{formatMoney(a)}</button>

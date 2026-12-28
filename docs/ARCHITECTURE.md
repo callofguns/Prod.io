@@ -142,7 +142,8 @@ docs/               # design + architecture + roadmap
 ## UI design system: "studio hardware"
 
 The pixel city is the world; the interface is the gear on your desk. Tokens live
-in `src/ui/styles/tokens.css`.
+in `src/ui/styles/tokens.css`. It is drawn in the same square pixels as the city: flat
+colours, hard two-tone bevels, notched corners. No rounding, blur, glow or soft gradients.
 
 | Role | Token | Value |
 |---|---|---|
@@ -153,11 +154,23 @@ in `src/ui/styles/tokens.css`.
 | Rubber keys | `--key` | `#3d3f47` |
 | Live / destructive only | `--record` | `#d8432b` |
 
-- **Type:** Pixelify Sans (display, used sparingly), Doto (dot-matrix LCD
-  readouts, with unlit "ghost" segments behind), Schibsted Grotesk (body).
+- **Pixel frame:** `--frame` draws the notched outline, `--raise-light` / `--raise-dark` the
+  bevel. `--u` is the size of one interface pixel (3px for panels, 2px for everything else).
+- **Type:** Jersey 10 for titles, buttons, tabs and figures, only at `--px-sm`, `--px-md` or
+  `--px-lg`, where it lands on the pixel grid. Doto for LCD readouts, with unlit "ghost"
+  segments behind; always through `Lcd` / `LcdText`, because the font draws `.` `,` `:` as plus
+  signs. Schibsted Grotesk for sentences.
+- **Icons:** one bitmap set in `components/Icon.tsx`; app icons are painted in `phone/appIcons.ts`.
+  Never use typed symbols or emoji as icons.
+- **Facts on one line** use `Facts` (told apart by space), not dots.
+- **Buttons:** one filled amber button per phone screen; buttons repeated down a list are quiet.
+  The chosen option in a group is lit like an LCD.
+- **Back:** the phone bar has the only back button. Detail pages call `usePhoneBack`.
+- **Small caps labels** (`.silk`) only name controls and readouts, never sit above a title.
 - **Signature:** the HUD is a tape transport. Game speed is set with transport keys
   (pause, play, fast-forward), each with an LED, and time and money show on LCDs.
-- Panels are chassis cards with screws and silkscreened labels; buttons are rubber keys.
+- Panels are chassis cards with screws; buttons are rubber keys. Behind a panel the game dims
+  through a two-pixel checkerboard. The title screen shows Bayport at night (`StreetBackdrop`).
 - Reduced motion is respected; keyboard focus is always visible.
 
 ## Quality rules

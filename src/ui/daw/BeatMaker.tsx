@@ -9,6 +9,7 @@ import {
   type BeatSettings, type GenreId, type Pattern, type ScaleId,
 } from '../../content/music';
 import { Lcd } from '../components/Lcd';
+import { Icon } from '../components/Icon';
 import { Library } from './Library';
 import { BRANDS } from '../../content/brands';
 import { BeatReport } from '../BeatReport';
@@ -33,9 +34,9 @@ function Stepper({ label, value, onDown, onUp }: {
     <div class="daw-ctl">
       <p class="silk">{label}</p>
       <div class="daw-stepper">
-        <button class="key" aria-label={`Lower ${label}`} onClick={onDown}>−</button>
+        <button class="key" aria-label={`Lower ${label}`} onClick={onDown}><Icon name="minus" /></button>
         <Lcd text={value} label={label} class="daw-lcd-sm" />
-        <button class="key" aria-label={`Raise ${label}`} onClick={onUp}>+</button>
+        <button class="key" aria-label={`Raise ${label}`} onClick={onUp}><Icon name="plus" /></button>
       </div>
     </div>
   );
@@ -158,7 +159,6 @@ export function BeatMaker({ session, onClose, onFinished }: Props) {
     <section class="daw chassis screws interactive" role="dialog" aria-modal="true" aria-label="Beat maker">
       <header class="daw-head">
         <div>
-          <p class="silk">Beat maker · {sim.state.player.alias}</p>
           <Lcd
             class="daw-lcd"
             text={`${genre.name.toUpperCase()} ${settings.bpm}BPM ${NOTE_NAMES[settings.key]}${settings.scale === 'major' ? '' : 'm'}`}
@@ -180,7 +180,7 @@ export function BeatMaker({ session, onClose, onFinished }: Props) {
           <div class="choices" role="radiogroup" aria-label="Genre">
             {(Object.keys(GENRES) as GenreId[]).map((g) => (
               <button key={g} data-tut={`genre-${g}`} class="key wide" role="radio" aria-checked={settings.genre === g} aria-pressed={settings.genre === g} onClick={() => pickGenre(g)}>
-                <span class="led" />{GENRES[g].name}
+                {GENRES[g].name}
               </button>
             ))}
           </div>
@@ -208,7 +208,7 @@ export function BeatMaker({ session, onClose, onFinished }: Props) {
       <nav class="daw-pages" role="tablist" aria-label="Beat maker pages">
         {PAGES.map((p) => (
           <button key={p.id} data-tut={`page-${p.id}`} role="tab" aria-selected={page === p.id} aria-pressed={page === p.id} class="key wide" onClick={() => setPage(p.id)}>
-            <span class="led" />{p.name}{p.id === 'library' ? ` (${sim.state.studio.beats.length})` : ''}
+            {p.name}{p.id === 'library' ? ` (${sim.state.studio.beats.length})` : ''}
           </button>
         ))}
       </nav>
@@ -241,7 +241,7 @@ export function BeatMaker({ session, onClose, onFinished }: Props) {
                         if (!v) engine.previewDrum(lane);
                       }}
                     >
-                      {v > 1 ? `×${v}` : ''}
+                      {v > 1 ? v : ''}
                     </button>
                   );
                 })}
@@ -273,7 +273,7 @@ export function BeatMaker({ session, onClose, onFinished }: Props) {
                 {STEP_INDEXES.map((i) => (
                   <button key={`g${i}`} class={`pad glide ${pattern.glide[i] ? 'on' : ''}`} disabled={(pattern.bass[i] ?? -1) < 0}
                     aria-pressed={pattern.glide[i]} aria-label={`Slide into step ${i + 1}`}
-                    onClick={() => edit((p) => { p.glide[i] = !p.glide[i]; })}>{pattern.glide[i] ? '↗' : ''}</button>
+                    onClick={() => edit((p) => { p.glide[i] = !p.glide[i]; })}>{pattern.glide[i] && <Icon name="slide" />}</button>
                 ))}
               </>
             )}
@@ -307,7 +307,7 @@ export function BeatMaker({ session, onClose, onFinished }: Props) {
                   {INSTRUMENTS.map((ins) => (
                     <button key={ins.id} class="key wide" role="radio" aria-checked={pattern.instrument === ins.id} aria-pressed={pattern.instrument === ins.id}
                       onClick={() => edit((p) => { p.instrument = ins.id; })}>
-                      <span class="led" />{ins.name}
+                      {ins.name}
                     </button>
                   ))}
                 </div>
@@ -315,7 +315,7 @@ export function BeatMaker({ session, onClose, onFinished }: Props) {
             )}
             {page === 'melody' && (
               <div class="daw-ctl">
-                <label class="silk" for="daw-loop">Loop · {BRANDS.loopStore}</label>
+                <label class="silk" for="daw-loop">Loop</label>
                 <select id="daw-loop" class="daw-loop-select" value={pattern.loopId ?? ''}
                   onChange={(e) => {
                     const id = e.currentTarget.value || null;
@@ -323,7 +323,7 @@ export function BeatMaker({ session, onClose, onFinished }: Props) {
                   }}>
                   <option value="">No loop</option>
                   {sim.loops.owned().map((l) => (
-                    <option key={l.id} value={l.id}>{l.name} · {GENRES[l.genre].name}{l.genre !== settings.genre ? ' (other genre)' : ''}</option>
+                    <option key={l.id} value={l.id}>{l.name} ({GENRES[l.genre].name})</option>
                   ))}
                 </select>
                 {pattern.loopId && (
@@ -347,7 +347,7 @@ export function BeatMaker({ session, onClose, onFinished }: Props) {
                 }} />
             </label>
             <p class="daw-tip">
-              {page === 'drums' && 'Click a pad to add a hit. Click a lit hi-hat again for rolls (×2, ×3, ×4).'}
+              {page === 'drums' && 'Click a pad to add a hit. Click a lit hi-hat again for rolls of 2, 3 or 4.'}
               {page === 'bass' && 'One 808 note at a time; it rings until the next one. Turn on Slide to glide into a note.'}
               {page === 'melody' && 'Stack notes on the same step to play chords. Every row is in your key.'}
             </p>
@@ -368,7 +368,7 @@ export function BeatMaker({ session, onClose, onFinished }: Props) {
           <button class="key wide light" onClick={() => setPattern(emptyPattern())}>Clear</button>
         </div>
         <p class="daw-work">
-          {blocker ?? `Finishing takes about ${fmtDuration(work)} of in-game time and uses energy.`}
+          {blocker ?? `Takes about ${fmtDuration(work)} to finish`}
         </p>
         <button data-tut="daw-finish" class="key wide" disabled={!hasContent || !!blocker} onClick={() => setFinishing(true)}>Finish beat</button>
       </footer>
@@ -382,14 +382,13 @@ export function BeatMaker({ session, onClose, onFinished }: Props) {
       {finishing && (
         <div class="daw-dialog-backdrop">
           <form class="daw-dialog chassis" onSubmit={(e) => { e.preventDefault(); finish(); }}>
-            <p class="silk">Finish beat</p>
+            <h3 class="menu-title">Name your beat</h3>
             <label class="cc-field">
-              <span class="silk">Title</span>
-              <input class="lcd-input" maxLength={40} autoFocus value={title} placeholder={`e.g. ${genre.name} type beat "Night Shift"`}
+              <input class="lcd-input" aria-label="Beat name" maxLength={40} autoFocus value={title} placeholder="Night Shift"
                 onInput={(e) => setTitle(e.currentTarget.value)} />
             </label>
             <p class="menu-note">
-              You'll spend about {fmtDuration(work)} arranging and mixing. Time fast-forwards and your energy drops faster while you work.
+              Finishing takes about {fmtDuration(work)} and uses energy.
             </p>
             <div class="menu-actions">
               <button type="button" class="key wide light" onClick={() => setFinishing(false)}>Keep editing</button>

@@ -368,7 +368,7 @@ export class BeatHubSystem implements System {
     const fee = Math.round(gross * this.plan().fee);
     const net = gross - fee;
     const name = tier === 'exclusive' ? 'Exclusive rights' : LEASES[tier].name;
-    this.sim.economy.record(net, `${BRANDS.beatStore}: ${name} · ${beat.title}${fee ? ` (after ${formatMoney(fee)} fee)` : ''}`, 'income');
+    this.sim.economy.record(net, `${BRANDS.beatStore}: ${name}, ${beat.title}${fee ? ` (after ${formatMoney(fee)} fee)` : ''}`, 'income');
     const sale: Sale = { id: this.store.nextSaleId++, minute: this.sim.state.clock.totalMinutes, beatId: beat.id, tier, buyer: buyer.name, ...(buyer.id !== undefined ? { buyerId: buyer.id } : {}), gross, fee, ...(via ? { via } : {}) };
     this.store.sales.push(sale);
     if (this.store.sales.length > SALES_LIMIT) this.store.sales.shift();

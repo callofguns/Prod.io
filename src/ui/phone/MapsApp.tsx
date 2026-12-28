@@ -3,12 +3,13 @@ import { AREAS, DISTRICTS, TRANSIT, type AreaId, type DistrictId } from '../../c
 import { BRANDS } from '../../content/brands';
 import { formatMoney } from '../../sim/core/money';
 import { useSimEvents } from '../hooks/useSim';
+import { Facts } from '../components/Facts';
 import type { Destination } from '../../sim/systems/CitySystem';
 
 const PLACES: { area: AreaId; what: string }[] = [
-  { area: 'apartment', what: 'Home · your studio apartment' },
-  { area: 'grocery', what: 'Corner store · groceries, energy drinks' },
-  { area: 'gearStore', what: 'Music gear · computers, headphones, speakers' },
+  { area: 'apartment', what: 'Home' },
+  { area: 'grocery', what: 'Groceries and energy drinks' },
+  { area: 'gearStore', what: 'Studio gear' },
   { area: 'cafe', what: 'Coffee and food' },
 ];
 
@@ -25,12 +26,12 @@ export function MapsApp({ sim, onError, onClose }: { sim: Simulation; onError: (
   return (
     <div class="app">
       <section>
-        <p class="app-label">You are in</p>
-        <p class="maps-here">{AREAS[here].name}{AREAS[here].outdoors ? '' : ` · ${DISTRICTS[AREAS[here].district].name}`}</p>
+        <p class="maps-here">{AREAS[here].name}</p>
+        {!AREAS[here].outdoors && <p class="app-empty">In {DISTRICTS[AREAS[here].district].name}</p>}
       </section>
 
       <section>
-        <h3 class="app-heading">{BRANDS.rideshare} · get a ride</h3>
+        <h3 class="app-heading">Get a {BRANDS.rideshare}</h3>
         <ul class="rows">
           {destinations.map((d) => {
             const q = city.quote(d.id, 'ride');
@@ -46,15 +47,14 @@ export function MapsApp({ sim, onError, onClose }: { sim: Simulation; onError: (
                     if (!r.ok) onError(r.error);
                     else onClose();
                   }}>
-                  {'error' in q ? '—' : formatMoney(q.price)}
+                  {'error' in q ? 'Here' : formatMoney(q.price)}
                 </button>
               </li>
             );
           })}
         </ul>
         <p class="app-empty">
-          Cheaper: the {BRANDS.transit} bus is {formatMoney(TRANSIT.bus.fare)}, every {TRANSIT.bus.headway} minutes from 6:00 until midnight,
-          from the stop on each street. Walking between Eastside and Midtown takes {TRANSIT.walk.minutes} minutes.
+          The bus is {formatMoney(TRANSIT.bus.fare)}, every {TRANSIT.bus.headway} minutes from 6:00 to midnight. Walking takes {TRANSIT.walk.minutes} minutes.
         </p>
       </section>
 
@@ -68,10 +68,10 @@ export function MapsApp({ sim, onError, onClose }: { sim: Simulation; onError: (
               <li key={p.area} class="row">
                 <span class="row-main">
                   <span class="row-title">{AREAS[p.area].name}</span>
-                  <span class="row-sub">{p.what} · {DISTRICTS[AREAS[p.area].district].name}</span>
+                  <Facts class="row-sub" items={[p.what, DISTRICTS[AREAS[p.area].district].name]} />
                 </span>
-                <span class={`row-time ${hasHours ? (open ? 'is-open' : 'is-closed') : ''}`}>
-                  {hasHours ? `${open ? 'Open' : 'Closed'} · ${city.hoursLabel(p.area)}` : ''}
+                <span class={`row-time hours ${hasHours ? (open ? 'is-open' : 'is-closed') : ''}`}>
+                  {hasHours && <><strong>{open ? 'Open' : 'Closed'}</strong><span>{city.hoursLabel(p.area)}</span></>}
                 </span>
               </li>
             );

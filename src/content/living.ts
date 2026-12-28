@@ -50,7 +50,7 @@ export interface MenuItem {
 export const DELIVERY_MENU: MenuItem[] = [
   { id: 'groceries-small', name: 'Grocery basics', detail: '6 portions to cook at home', price: dollars(34.8), kind: 'groceries', adds: { groceries: 6 } },
   { id: 'groceries-week', name: 'Weekly groceries', detail: '14 portions to cook at home', price: dollars(72.5), kind: 'groceries', adds: { groceries: 14 } },
-  { id: 'energy-drinks', name: 'Energy drinks', detail: '4 cans · +25 energy each', price: dollars(9.8), kind: 'groceries', adds: { energyDrinks: 4 } },
+  { id: 'energy-drinks', name: 'Energy drinks', detail: '4 cans, +25 energy each', price: dollars(9.8), kind: 'groceries', adds: { energyDrinks: 4 } },
   { id: 'burger', name: 'Smash burger & fries', detail: '1 meal', price: dollars(17.4), kind: 'takeout', adds: { takeout: 1 } },
   { id: 'shawarma', name: 'Chicken shawarma bowl', detail: '1 meal', price: dollars(15.9), kind: 'takeout', adds: { takeout: 1 } },
   { id: 'pizza', name: 'Large pepperoni pizza', detail: '2 meals', price: dollars(24.6), kind: 'takeout', adds: { takeout: 2 } },
@@ -69,7 +69,7 @@ export const STARTING_FRIDGE: Record<FridgeItem, number> = { groceries: 4, takeo
 
 // ---------- Bills ----------
 export const RENT = {
-  label: 'Rent · Eastside studio',
+  label: 'Rent, Eastside studio',
   weekly: dollars(265),
   /** Charged every Monday at this hour, from the second Monday on. */
   hour: 9,

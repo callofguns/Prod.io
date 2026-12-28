@@ -14,7 +14,7 @@
   gap: 8px;
 }
 .corner-keys .menu-button { position: static; }
-.debug-button { font-family: var(--font-display); font-size: var(--text-sm); font-weight: 600; }
+.debug-button { font-family: var(--font-display); font-size: var(--px-sm); }
 .transport { top: calc(12px + var(--safe-top)); }
 .phone-button { right: calc(16px + var(--safe-right)); bottom: calc(14px + var(--safe-bottom)); }
 .phone { right: calc(16px + var(--safe-right)); bottom: calc(62px + var(--safe-bottom)); }
@@ -41,21 +41,8 @@ button.prompt { border: 0; font: inherit; color: var(--ink); cursor: pointer; }
 
 /* Action menu header with a close button. */
 .action-head { display: flex; align-items: center; justify-content: space-between; }
-.action-head .silk { margin: 0; }
-.action-close {
-  width: 28px;
-  height: 28px;
-  border: 0;
-  border-radius: 6px;
-  background: var(--chassis-hi);
-  box-shadow: 0 2px 0 var(--chassis-lo);
-  font-size: 18px;
-  line-height: 1;
-  cursor: pointer;
-}
+.action-close { display: grid; place-items: center; width: 32px; height: 32px; border: 0; background: var(--chassis-hi); box-shadow: var(--frame), var(--raise-light); cursor: pointer; }
 
-/* Touch hints (instead of the keyboard guide). */
-.hints.touch span + span::before { content: '·'; margin-right: 14px; }
 
 /* ---------- Joystick ---------- */
 .joystick {
@@ -66,17 +53,16 @@ button.prompt { border: 0; font: inherit; color: var(--ink); cursor: pointer; }
   height: 120px;
   display: grid;
   place-items: center;
-  border-radius: 50%;
   background: rgba(196, 194, 184, 0.16);
-  box-shadow: inset 0 0 0 2px rgba(196, 194, 184, 0.35);
+  box-shadow: inset 0 0 0 3px rgba(196, 194, 184, 0.4);
   touch-action: none;
 }
 .joystick-knob {
   width: 52px;
   height: 52px;
-  border-radius: 50%;
-  background: linear-gradient(var(--key-hi), var(--key));
-  box-shadow: 0 3px 0 #1d1e23, 0 4px 10px rgba(0, 0, 0, 0.4);
+  background: var(--key);
+  --u: 3px;
+  box-shadow: var(--frame), var(--raise-dark);
   pointer-events: none;
 }
 
@@ -95,12 +81,11 @@ button.prompt { border: 0; font: inherit; color: var(--ink); cursor: pointer; }
   }
 }
 .rotate-card { max-width: 300px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 22px 22px 18px; text-align: center; }
-.rotate-card .silk { margin: 8px 0 0; }
-.rotate-icon { width: 76px; height: 76px; }
-.rotate-phone { fill: none; stroke: var(--ink-soft); stroke-width: 2.5; stroke-dasharray: 4 3; }
-.rotate-phone.landscape { stroke: var(--ink); stroke-dasharray: none; fill: var(--chassis-hi); }
-.rotate-arrow { fill: none; stroke: var(--record); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-.rotate-text { margin: 0; font-weight: 600; line-height: 1.4; }
+.rotate-icon { width: 100px; height: 80px; }
+.rotate-phone { fill: var(--ink-soft); }
+.rotate-phone.landscape { fill: var(--ink); }
+.rotate-arrow { fill: var(--record); }
+.rotate-text { margin: 0; font-family: var(--font-display); font-size: var(--px-md); line-height: 1; }
 
 /* ---------- Touch screens ---------- */
 @media (pointer: coarse) {
@@ -126,8 +111,8 @@ button.prompt { border: 0; font: inherit; color: var(--ink); cursor: pointer; }
     max-width: calc(100% - var(--safe-left) - var(--safe-right) - 70px);
     margin-inline: auto;
     transform: none;
-    padding: 4px 12px 6px;
-    gap: 10px;
+    padding: 7px 12px 8px;
+    gap: 12px;
     align-items: center;
   }
   .transport.chassis.screws::before,
@@ -138,9 +123,8 @@ button.prompt { border: 0; font: inherit; color: var(--ink); cursor: pointer; }
   .transport .lcd.clock,
   .transport .lcd.cash { min-width: 0; }
   .transport .lcd-sub { display: none; }
-  .transport .keys { gap: 4px; padding-top: 7px; }
+  .transport .keys { gap: 6px; }
   .transport .key { min-width: 36px; height: 32px; padding: 0 6px; }
-  .transport .key .led { top: -7px; width: 5px; height: 5px; margin-left: -2.5px; }
   .levels { gap: 3px; }
   .meter-label { width: 36px; font-size: 9px; }
   .meter-leds { padding: 2px 3px; }
@@ -152,14 +136,13 @@ button.prompt { border: 0; font: inherit; color: var(--ink); cursor: pointer; }
 
   /* Touch hints move to the top-left so the bottom stays free for the prompt and joystick. */
   .hints.touch {
-    top: calc(56px + var(--safe-top));
+    top: calc(66px + var(--safe-top));
     bottom: auto;
     left: calc(12px + var(--safe-left));
     flex-direction: column;
     gap: 2px;
     font-size: 11px;
   }
-  .hints.touch span + span::before { content: none; }
   .hints:not(.touch) { display: none; }
 
   /* Prompt and action menu */
@@ -184,13 +167,16 @@ button.prompt { border: 0; font: inherit; color: var(--ink); cursor: pointer; }
     width: min(340px, 50vw);
     height: auto;
     padding: 6px 6px 4px;
-    border-radius: 20px;
+    box-shadow: 0 0 0 3px var(--edge);
   }
-  .phone-screen { border-radius: 15px; }
+  .phone-screen { }
   .phone-status { padding: 6px 14px 2px; }
-  .phone-bar { padding: 2px 14px 6px; }
-  .phone-body { padding: 10px 12px 12px; }
-  .phone-home { height: 10px; margin-top: 4px; }
+  .phone-bar { min-height: 34px; padding: 0 12px 4px; }
+  .phone-body { padding: 12px 12px 14px; }
+  .home-grid { gap: 9px 6px; padding: 0; }
+  .app-icon { gap: 5px; line-height: 1.2; }
+  .app { gap: 18px; }
+  .phone-home { height: 10px; margin: 6px 0 2px; }
   .phone ~ .phone-button,
   .phone ~ .prompt { display: none; }
 
@@ -205,27 +191,30 @@ button.prompt { border: 0; font: inherit; color: var(--ink); cursor: pointer; }
     padding: 14px 16px 12px;
     gap: 8px;
   }
-  .menu-title { font-size: 20px; }
+  .menu-title { font-size: var(--px-md); }
+  .menu-group { font-size: var(--px-sm); margin-top: 8px; }
   .pause-lcd { font-size: 30px; padding: 6px 12px 4px; }
   .pause-lcd .ghost { inset: 6px 12px 4px; }
   .pause-actions { gap: 8px; }
   .pause-actions .key.wide,
-  .menu-actions .key.wide { height: 38px; }
+  .menu-actions .key.wide { height: 40px; }
   .set-row { flex-wrap: wrap; gap: 4px 12px; }
-  .set-row .choices { padding-top: 6px; flex-wrap: wrap; }
+  .set-row .choices { flex-wrap: wrap; }
   .report-head { flex-wrap: wrap; gap: 10px; }
   .report-lcd { font-size: 34px; min-width: 76px; }
-  .grade strong { font-size: 24px; }
+  .grade strong { font-size: var(--px-md); }
   .sleep-lcd { font-size: 26px; }
 
   /* Full screens: title and character creation */
   .screen { padding: calc(8px + var(--safe-top)) calc(12px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(12px + var(--safe-left)); }
-  .title-unit { padding: 14px 18px; }
+  .title-unit { width: min(380px, 60vw); padding: 14px 18px 12px; }
   .title-unit .lcd.hero { font-size: 44px; padding: 8px 14px 6px; }
   .title-unit .lcd.hero .ghost { inset: 8px 14px 6px; }
-  .title-unit .tagline { font-size: 16px; margin: 10px 0 2px; }
-  .title-unit .lede { font-size: var(--text-sm); margin-bottom: 12px; }
-  .title-unit .key.wide { height: 40px; }
+  .title-unit .tagline { font-size: var(--px-sm); margin: 12px 0 0; }
+  .title-unit .lede { display: none; }
+  .title-menu { margin-top: 12px; gap: 8px; }
+  .title-menu .key.wide { height: 40px; font-size: var(--px-sm); }
+  .title-version { margin-top: 10px; }
   .cc { padding: 12px 14px; gap: 10px; }
   .cc-marquee { font-size: 20px; padding: 5px 10px 4px; }
   .cc-marquee .ghost { inset: 5px 10px 4px; }
@@ -258,28 +247,28 @@ button.prompt { border: 0; font: inherit; color: var(--ink); cursor: pointer; }
   .daw-transport { gap: 6px; }
   .daw-transport .key,
   .daw-transport .key.wide { height: 34px; padding: 0 12px; }
-  .daw-controls { flex-wrap: nowrap; overflow-x: auto; gap: 12px; padding: 4px 0 2px; scrollbar-width: none; }
+  .daw-controls { flex-wrap: nowrap; overflow-x: auto; gap: 12px; padding: 2px 2px 4px; scrollbar-width: none; }
   .daw-controls::-webkit-scrollbar { display: none; }
-  .daw-controls .silk { font-size: 9px; margin: 0 0 2px; }
-  .daw-controls .choices { flex-wrap: nowrap; padding-top: 6px; gap: 5px; }
-  .daw-controls .key.wide { height: 30px; padding: 0 10px; font-size: var(--text-xs); white-space: nowrap; }
-  .daw-stepper .key { min-width: 30px; height: 30px; }
-  .daw-lcd-sm { font-size: 15px; min-width: 48px; }
-  .daw-scale { min-width: 110px; height: 30px; }
+  .daw-controls .silk { font-size: 10px; margin: 0 0 4px; }
+  .daw-controls .choices { flex-wrap: nowrap; gap: 6px; }
+  .daw-controls .key.wide { height: 32px; padding: 0 10px 2px; }
+  .daw-stepper .key { min-width: 32px; height: 32px; }
+  .daw-lcd-sm { font-size: 16px; min-width: 50px; padding: 7px 6px 5px; }
+  .daw-lcd-sm .ghost { inset: 7px 6px 5px; }
+  .daw-scale { min-width: 110px; height: 32px; }
   .daw-hint { display: none; }
   .daw-pages { padding-top: 6px; gap: 6px; }
-  .daw-pages .key.wide { height: 32px; font-size: var(--text-xs); }
-  .daw-grid-wrap { flex-direction: column; gap: 8px; }
-  .daw-grid { width: 100%; grid-template-columns: 52px repeat(var(--steps), minmax(0, 1fr)); gap: 4px 3px; padding: 8px; }
-  .lane-name { font-size: 9px; }
+  .daw-pages .key.wide { height: 34px; }
+  .daw-grid-wrap { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .daw-grid { width: 100%; grid-template-columns: 64px repeat(var(--steps), minmax(0, 1fr)); gap: 6px 5px; padding: 8px 10px 10px; }
   .pad { height: 28px; }
   .pad.glide { height: 20px; }
   .daw-side { width: 100%; flex-direction: row; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
   .daw-side .daw-tip { display: none; }
   .daw-side .fader { width: 160px; }
-  .choices.vertical { flex-direction: row; padding-top: 6px; gap: 6px; }
+  .choices.vertical { display: flex; gap: 8px; }
   .daw-foot { padding-top: 6px; gap: 8px; }
-  .daw-foot .key.wide { height: 36px; font-size: var(--text-xs); }
+  .daw-foot .key.wide { height: 38px; }
   .daw-work { font-size: var(--text-xs); }
 }
 
@@ -289,6 +278,5 @@ button.prompt { border: 0; font: inherit; color: var(--ink); cursor: pointer; }
   .tut-card.bottom-left, .tut-card.top-left { left: calc(8px + var(--safe-left, 0px)); }
   .tut-card.bottom-right, .tut-card.top-right { right: calc(8px + var(--safe-right, 0px)); }
   .tut-card.top-left, .tut-card.top-right { top: calc(8px + var(--safe-top, 0px)); }
-  .tut-avatar { width: 26px; height: 26px; font-size: 11px; }
   .tut-text { font-size: 12px; line-height: 1.35; }
 }
