@@ -61,15 +61,30 @@ export function Cover({ song, size = 40 }: { song: Pick<Song, 'id' | 'artistId'>
   );
 }
 
+/** A scroll back to the list that hasn't happened yet. */
+let returning: { frame: number; to: number } | null = null;
+
 /** Detail pages start at the top, and going back returns to where you were in the list. */
 export function useDetailScroll() {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const body = ref.current?.closest('.phone-body');
     if (!body) return;
-    const before = body.scrollTop;
+    // Coming straight from another detail page: keep the list's position, not that page's.
+    let before = body.scrollTop;
+    if (returning) {
+      cancelAnimationFrame(returning.frame);
+      before = returning.to;
+      returning = null;
+    }
     body.scrollTop = 0;
-    return () => void requestAnimationFrame(() => { body.scrollTop = before; });
+    return () => {
+      const frame = requestAnimationFrame(() => {
+        returning = null;
+        body.scrollTop = before;
+      });
+      returning = { frame, to: before };
+    };
   }, []);
   return ref;
 }
