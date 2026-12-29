@@ -11,6 +11,7 @@ const PLACES: { area: AreaId; what: string }[] = [
   { area: 'grocery', what: 'Groceries and energy drinks' },
   { area: 'gearStore', what: 'Studio gear' },
   { area: 'cafe', what: 'Coffee and food' },
+  { area: 'studio', what: 'Studio sessions, artists in the lounge' },
 ];
 
 /** Where things are in Bayport, opening hours, and booking a Ryda. */

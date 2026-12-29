@@ -225,6 +225,8 @@ export class ActionSystem implements System {
   title(objectId: string): string {
     const area = DOORS[objectId];
     if (area) return AREAS[area].name;
+    const who = objectId === 'guest' ? this.sim.sessions.guest() : objectId === 'lounge' ? this.sim.relations.lounge() : null;
+    if (who) return who.name;
     return TITLES[objectId] ?? objectId;
   }
 }

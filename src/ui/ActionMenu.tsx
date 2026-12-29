@@ -6,10 +6,11 @@ import { Icon } from './components/Icon';
 export function ActionMenu({ session }: { session: Session }) {
   const { sim, bridge } = session;
   useBridge(bridge);
-  useSimEvents(sim, ['fridgeChanged', 'needsChanged', 'hour', 'cashChanged']);
+  useSimEvents(sim, ['fridgeChanged', 'needsChanged', 'hour', 'cashChanged', 'sessionsChanged', 'relationsChanged']);
   const objectId = bridge.actionsFor;
   if (!objectId) return null;
   const options = sim.actions.list(objectId);
+  if (options.length === 0) return null; // whoever stood here has left
 
   return (
     <div class="action-menu chassis interactive" role="menu" aria-label={sim.actions.title(objectId)}>

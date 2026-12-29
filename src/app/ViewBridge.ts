@@ -21,7 +21,7 @@ type Listener = () => void;
 export interface UiState {
   /** Open phone app ('home' for the home screen), or null when the phone is away. */
   phoneApp: string | null;
-  /** Full-screen panel: 'none', 'daw', 'learn', 'report', 'gear', 'pause' or 'settings'. */
+  /** Full-screen panel: 'none', 'daw', 'learn', 'report', 'gear', 'session', 'pause' or 'settings'. */
   menu: string;
   /** The beat maker's live state while it's open. */
   daw: { page: string; playing: boolean; settings: BeatSettings; pattern: Pattern; everPlayed: boolean } | null;
@@ -68,7 +68,7 @@ export class ViewBridge {
   }
 
   setPrompt(prompt: Prompt | null): void {
-    if (prompt?.id === this.prompt?.id) return;
+    if (prompt?.id === this.prompt?.id && prompt?.label === this.prompt?.label) return;
     this.prompt = prompt;
     // Walking away from an object closes its menu.
     if (this.actionsFor && this.actionsFor !== prompt?.id) this.actionsFor = null;
