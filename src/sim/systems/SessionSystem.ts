@@ -69,18 +69,23 @@ export class SessionSystem implements System {
     return null;
   }
 
+  /** Too close to a session you already planned. */
+  clashes(at: number): boolean {
+    return this.state.bookings.some((b) => Math.abs(b.at - at) < 5 * MINUTES_PER_HOUR);
+  }
+
   /** Times they can come: two or three, never on top of another session. */
   slots(p: Person): number[] {
     const day = this.now - (this.now % MINUTES_PER_DAY);
     const free = SESSION.slots.map(([d, h]) => day + d * MINUTES_PER_DAY + h * MINUTES_PER_HOUR)
-      .filter((at) => at >= this.now + SESSION.notice && !this.state.bookings.some((b) => Math.abs(b.at - at) < 5 * MINUTES_PER_HOUR));
+      .filter((at) => at >= this.now + SESSION.notice && !this.clashes(at));
     const skip = free.length > 3 ? p.id % (free.length - 2) : 0;
     return free.slice(skip, skip + 3);
   }
 
   /** Returns why it can't be planned, or null. */
   book(p: Person, at: number): string | null {
-    if (this.state.bookings.some((b) => Math.abs(b.at - at) < 5 * MINUTES_PER_HOUR)) return 'You have another session around that time.';
+    if (this.clashes(at)) return 'You have another session around that time.';
     const bond = this.sim.relations.bond(p.id);
     this.state.bookings.push({
       id: this.state.nextBookingId++, artistId: p.id, place: this.placeFor(p), at,
@@ -245,13 +250,13 @@ export class SessionSystem implements System {
   // ---------- The split ----------
 
   private firstOffer(p: Person): SongDeal {
-    return p.label ? { share: SPLIT.signedShare, advance: SPLIT.advance(p.fame) } : { share: SPLIT.share(p.fame), advance: 0 };
+    return p.label ? { share: SPLIT.signedShare(p.fame), advance: SPLIT.advance(p.fame) } : { share: SPLIT.share(p.fame), advance: 0 };
   }
 
   /** What you'd get by asking for more, or by being generous. */
   askFor(offer: SongDeal, ask: 'more' | 'less'): SongDeal {
     const dir = ask === 'more' ? 1 : -1;
-    const share = offer.advance > 0 ? offer.share + dir * 0.01 : offer.share + dir * SPLIT.step;
+    const share = offer.share + dir * SPLIT.step(offer.share);
     return { share: Math.round(share * 100) / 100, advance: Math.round((offer.advance * (1 + dir * SPLIT.advanceStep)) / 2500) * 2500 };
   }
 

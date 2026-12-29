@@ -50,13 +50,13 @@ export const SIT_IN = { price: dollars(30), minutes: 90, xp: 1.8 } as const;
 
 /** How the song is split. Shares are of everything it earns. */
 export const SPLIT = {
-  /** Independent artists: your share by their fame. */
-  share: (fame: number) => Math.round(Math.max(20, Math.min(50, 58 - fame * 0.65)) / 5) * 0.05,
-  /** Signed artists: the label pays you once and gives you a few points. */
-  signedShare: 0.04,
+  /** Independent artists: your share by their fame. Half with an unknown, 30% around fame 40, a few points with a star. */
+  share: (fame: number) => (fame < 45 ? Math.round(Math.min(50, 60 - fame * 0.7) / 5) / 20 : Math.max(0.03, Math.round(28 * Math.pow(10, (45 - fame) / 22)) / 100)),
+  /** Signed artists: the label pays you once and gives you two points of the song (stars: one). */
+  signedShare: (fame: number) => (fame < 65 ? 0.02 : 0.01),
   advance: (fame: number): Cents => Math.round((dollars(180) * Math.pow(10, Math.max(0, fame - 40) / 36)) / 2500) * 2500,
   /** Asking for more, or giving some away. */
-  step: 0.1,
+  step: (share: number) => (share >= 0.2 ? 0.05 : share > 0.07 ? 0.02 : share > 0.01 ? 0.01 : 0.005),
   advanceStep: 0.4,
   more: { base: 0.45, business: 1 / 220, bond: 1 / 130, fame: 1 / 260, badBond: -6 },
   less: { bond: 7 },
@@ -228,6 +228,7 @@ export const STAGES: { name: string; moments: Moment[] }[] = [
         options: [
           { id: 'share', tone: 'real', text: 'Say you made it together', good: '{artist} gives you a nod you will remember.', bad: 'The visitor writes down only one name. Not yours.' },
           { id: 'sell', tone: 'hype', skill: 'business', text: 'Make them listen from the start', good: 'They stay for the whole song and leave a card.', bad: 'They leave during the hook.' },
+          { id: 'plant', tone: 'funny', text: 'Point at the plant in the corner', good: '{artist} thanks the plant. The visitor is still laughing in the hallway.', bad: 'The visitor nods slowly and writes down "plant".' },
           { id: 'door', tone: 'direct', text: 'Close the door. You are working', good: '{artist} laughs. "Finally." You finish strong.', bad: 'The mood turns a bit tense after that.' },
         ],
       },

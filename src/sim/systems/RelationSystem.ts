@@ -4,7 +4,7 @@ import { formatMoney } from '../core/money';
 import { nextFloat, nextInt, pick } from '../core/rng';
 import { formatClock, MINUTES_PER_DAY, MINUTES_PER_HOUR, toCalendar } from '../core/time';
 import { addChirp, isArtist, sortChirps, PLAYER_ID, type Person } from '../industry';
-import { fillIn, hash, levelOf, newContact, talkEffect, type Ask, type Coming, type Contact } from '../relations';
+import { fillIn, hash, levelOf, newContact, talkEffect, type Ask, type ChatLine, type Coming, type Contact } from '../relations';
 import { ANSWERS, ASKS, PLAIN, PLAIN_ANSWERS, TOPICS, VOICES, type AskId, type TopicId } from '../../content/dms';
 import { BOND, CREDITS, DM, TASTE, TONES, standing, type Level, type Tone } from '../../content/relations';
 import { GENRES, type GenreId } from '../../content/music';
@@ -141,7 +141,7 @@ export class RelationSystem implements System {
   private options(p: Person, key: string, lines: Record<Tone, string[]>, extra: Record<string, string> = {}): DmOption[] {
     const vars = this.vars(p, extra);
     const usable = (t: Tone) => lines[t].filter((l) => [...l.matchAll(/\{(\w+)\}/g)].every((m) => vars[m[1]!]));
-    const seed = `${p.id}|${key}|${this.find(p.id)?.chat.length ?? 0}`;
+    const seed = `${p.id}|${key}|${this.find(p.id)?.lastAt ?? 0}`;
     return this.tones(p, seed, (t) => usable(t).length > 0)
       .map((t) => {
         const list = usable(t);
@@ -189,11 +189,12 @@ export class RelationSystem implements System {
     const own = ASKS[ask.id].replies;
     if (own) return this.options(p, ask.id, own, b);
     const plain = (choice: keyof typeof PLAIN): DmOption => ({ choice, text: fillIn(PLAIN[choice], b) });
+    if (ask.id === 'freeBeat' && !this.sim.beathub.active().some((l) => l.beatId === ask.beatId)) return [plain('freeNo')];
     if (ask.id === 'freeBeat') return [plain('freeYes'), plain('freeHalf'), plain('freeNo')];
     if (ask.id === 'flaked') return [plain('flakedOk'), plain('flakedMad'), plain('flakedLeave')];
     const place = this.sim.sessions.placeName(this.sim.sessions.placeFor(p));
     return [
-      ...(ask.slots ?? []).filter((at) => at > this.now + 60).map((at) => ({ choice: `slot:${at}`, text: `${this.when(at)}.`, detail: `At ${place}` })),
+      ...(ask.slots ?? []).filter((at) => at > this.now + 60 && !this.sim.sessions.clashes(at)).map((at) => ({ choice: `slot:${at}`, text: `${this.when(at)}.`, detail: `At ${place}` })),
       plain('later'),
     ];
   }
@@ -236,8 +237,7 @@ export class RelationSystem implements System {
   /** They write to you. */
   hear(p: Person, text: string, ask: Ask | null = null, mood?: 'up' | 'down'): void {
     const c = this.contact(p.id);
-    c.chat.push({ you: false, text, at: this.now, ...(mood ? { mood } : {}) });
-    if (c.chat.length > DM.keepLines) c.chat.splice(0, c.chat.length - DM.keepLines);
+    this.write(c, { you: false, text, at: this.now, ...(mood ? { mood } : {}) });
     c.known = true;
     c.seen = false;
     c.unread += 1;
@@ -263,13 +263,18 @@ export class RelationSystem implements System {
     return this.now + nextInt(this.state.rng, lo, hi);
   }
 
+  private write(c: Contact, line: ChatLine): void {
+    c.chat.push(line);
+    if (c.chat.length > DM.keepLines) c.chat.splice(0, c.chat.length - DM.keepLines);
+  }
+
   /** Your message in the chat, without a topic (like settling beef from Chirp). */
   wrote(p: Person, text: string): void {
     this.mine(this.contact(p.id), text);
   }
 
   private mine(c: Contact, text: string): void {
-    c.chat.push({ you: true, text, at: this.now });
+    this.write(c, { you: true, text, at: this.now });
     c.seen = false;
     c.unread = 0;
     c.lastAt = this.now;
@@ -320,7 +325,7 @@ export class RelationSystem implements System {
         return say(this.reaction(p, taste), effect, taste > 0 ? 'A good talk' : taste < 0 ? 'A bad joke, or worse' : 'You talked');
       case 'work': {
         const gap = p.fame - this.standing();
-        if (gap > 32 && c.bond < BOND.close && !lucky((c.bond - 40) / 90)) return say(ANSWERS.workBig, 0, '');
+        if (gap > DM.workReach && c.bond < BOND.close && !lucky((c.bond - 55) / 90)) return say(ANSWERS.workBig, 0, '');
         // Every "not now" makes a yes more likely, so nobody keeps you waiting forever.
         const patience = (c.turnedDown ?? 0) * 0.2;
         c.turnedDown = (c.turnedDown ?? 0) + 1;
@@ -463,6 +468,7 @@ export class RelationSystem implements System {
   giftBlocker(id: number): string | null {
     const c = this.find(id);
     if (!c?.known) return 'Say hello first.';
+    if (this.state.beef?.id === id) return 'Not while you have beef.';
     return this.waiting(c, 'gift') ?? null;
   }
 
@@ -479,6 +485,7 @@ export class RelationSystem implements System {
   }
 
   shoutOutBlocker(id: number): string | null {
+    if (this.state.beef?.id === id) return 'Not while you have beef.';
     return this.waiting(this.find(id), 'shoutOut') ?? null;
   }
 
@@ -536,7 +543,7 @@ export class RelationSystem implements System {
     if (c?.known) this.change(person.id, 2, `They bought "${beat.title}"`);
     if (c?.ask || c?.coming || this.state.beef?.id === person.id || this.openAsks() >= DM.maxOpen) return;
     const first = !this.state.contacts.some((x) => x.known && this.sim.industry.purchases(x.id) > 0);
-    if (!first && this.roll() > 0.2) return;
+    if (!first && this.roll() >= Math.min(0.5, DM.boughtPerWeek / Math.max(1, this.sim.beathub.totals(7).sales))) return;
     this.soon(person, this.voice(person, ASKS.bought.lines, { beat: beat.title }), this.makeAsk('bought', beat.id));
   }
 
@@ -544,7 +551,7 @@ export class RelationSystem implements System {
     const known = this.state.contacts.filter((c) => c.known && !c.ask && !c.coming && c.bond >= 25 && now - c.lastAt > DAY && this.state.beef?.id !== c.id && this.sim.industry.person(c.id)?.active);
     if (this.openAsks() >= DM.maxOpen) return;
     const perHour = DM.inboundPerDay / 13;
-    if (known.length > 0 && this.roll() < perHour * Math.min(1.8, 0.5 + known.length / 8)) {
+    if (known.length > 0 && this.roll() < perHour * Math.min(1.4, 0.5 + known.length / 8)) {
       let roll = this.roll() * known.reduce((t, c) => t + c.bond, 0);
       const c = known.find((x) => (roll -= x.bond) < 0) ?? known[0]!;
       const p = this.sim.industry.person(c.id)!;
@@ -560,7 +567,7 @@ export class RelationSystem implements System {
   private whatFor(p: Person, c: Contact): AskId {
     if (!isArtist(p)) return 'checkIn';
     const r = this.roll();
-    if (r < 0.35 && c.bond >= 42 && !this.sim.sessions.askBlocker(p) && this.sim.sessions.slots(p).length > 0) return 'invite';
+    if (r < 0.35 && c.bond >= 42 && p.fame - this.standing() <= DM.workReach && !this.sim.sessions.askBlocker(p) && this.sim.sessions.slots(p).length > 0) return 'invite';
     if (r < 0.55 && p.fame < 40 && (c.wait.freeBeat ?? 0) < this.now && this.sim.beathub.bestFor(p.genre)) return 'freeBeat';
     return 'checkIn';
   }
