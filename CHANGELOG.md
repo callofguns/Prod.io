@@ -3,6 +3,23 @@
 Each release is a git tag on `main`. Versions follow `v<major>-beta.<n>` during
 the beta, then semantic versioning (`v1.0.0`, `v1.1.0`, ...) from the first full release.
 
+## v1-beta.12
+
+People: DMs, studio sessions, your own releases and beef (Milestone 3, update 3, the last one).
+
+- DMs in InstaSnap: write to anyone by picking from written replies. What works depends on their personality, and
+  big names may leave you on read. A word and a small bar show how you get along.
+- Studio sessions: small artists come to your apartment, others meet you at Midtown Sound. Pick a beat, handle
+  three or four moments, and agree on the split.
+- Midtown Sound is open: two rooms by the hour, artists in the lounge, and an engineer to learn from.
+- Your own releases, in BeeMI: $24.99 a year, then pick a Friday, a promo budget and a friend as a feature.
+- Missing credits: some artists leave your name off. Sort it out in a DM, file a claim, or call them out.
+- Beef on Chirp: clap back, joke, settle it in private or stay quiet. You can start it too. It brings followers and
+  changes how much traffic your store gets.
+- Random beat names: a dice button when you name a beat.
+- Fixed: opening a page from another page on the phone could start partway down.
+- Saves from v1-beta.11 carry over.
+
 ## v1-beta.11
 
 Artists release songs on your beats, and you get the credit and the royalties (Milestone 3, update 2).
