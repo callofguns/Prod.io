@@ -119,6 +119,9 @@ export class BeefSystem implements System {
     const c = this.sim.relations.contact(p.id);
     c.known = true;
     c.ask = null;
+    // Nothing you planned survives this: no session, and no answer that would plan one or make peace.
+    if (c.coming?.ask || c.coming?.peace) c.coming = null;
+    this.state.bookings = this.state.bookings.filter((x) => x.artistId !== p.id);
     this.sim.relations.change(p.id, Math.min(0, BEEF.bondCap - c.bond), byYou ? 'You called them out' : 'They turned on you');
     if (byYou) this.news('youBeef', p);
   }

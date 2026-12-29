@@ -190,7 +190,7 @@ export function levelOf(bond: number, beef = false): Level {
 /** What a line does to the bond. Gains shrink as you get closer. */
 export function talkEffect(trait: Trait, tone: Tone, bond: number): number {
   const raw = BOND.talk[TASTE[trait][tone] + 2]!;
-  return raw > 0 ? Math.max(1, Math.round(raw * (1.15 - bond / 125))) : raw;
+  return raw > 0 ? Math.max(1, Math.round(raw * BOND.talkGain(bond))) : raw;
 }
 
 /** A stable pick, so the line you see is the line you send. */
