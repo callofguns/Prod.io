@@ -69,11 +69,16 @@ Pillars:
 | Tutorial | **[LOCKED]** Mentor Mo Lavelle guides one step at a time; targets glow (an arrow in the world) and steps tick off when you do them. Offered on a new game, skippable, replayable from the pause menu. Covers basics, a guided first trap beat, the report, BeatHub, going outside and social media. |
 | Industry size | **[LOCKED]** About 120 people: 15 hand-written artists and producers, the rest generated. |
 | DMs | **[LOCKED]** Chat threads where you pick from 2-4 written replies; what works depends on the artist's personality. |
+| Who you can DM | **[LOCKED]** Anyone, but they may ignore you: bigger names leave you on read until you have credits, a hit or a friend in common. |
+| Showing relationships | **[LOCKED]** A word and a small bar (Stranger, Warm, Friend, Close, or Cold and Beef), never a number. |
 | Studio sessions | **[LOCKED]** Small artists come to your apartment; bigger ones want Midtown Sound, rented by the hour. You handle 3-4 moments by choice; choices, skills and personality decide how good the song is. |
 | Royalties | **[LOCKED]** Depend on the deal: leases pay a credit and a small writer's share, exclusives and collabs a bigger, negotiable one. Collected through a new app, BeeMI (a BMI parody), which you join for a one-time fee; plays from before you join don't pay. |
 | Exclusive deals | **[LOCKED]** Pick one of three: more cash with a small royalty, balanced, or less cash with a big royalty. You can still counter for more cash. |
 | A lease that blows up | **[LOCKED]** The artist comes to you: sell a bigger license, sell the exclusive, or refuse and the song comes down. |
 | Your own releases | **[LOCKED]** After a collab you can release the song through a distributor (small yearly fee), pick the date and split royalties. Credited as producer, never as performer. |
+| Where you release | **[LOCKED]** In BeeMI: a Releases tab next to Songs and Payouts, not a separate app. |
+| Starting beef | **[LOCKED]** Both ways: artists can come for you and you choose how to answer (clap back, joke, settle privately, stay quiet), and you can call people out on Chirp yourself for attention. |
+| Beat names | **[LOCKED]** You type a name or press a button for a random one that fits the genre. |
 | Conflict | **[LOCKED]** Real consequences: ghosting, missing credits, grudges and public beef on Chirp, which can hurt your name or bring attention. |
 | Milestone 3 shipping | **[LOCKED]** Three updates: 1) the industry, 2) songs on your beats, 3) relationships, sessions and releases. |
 | World generation | **[LOCKED]** Mixed: a fixed cast of landmark NPCs/businesses plus seeded random NPCs and companies. |

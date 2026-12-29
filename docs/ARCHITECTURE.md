@@ -110,6 +110,17 @@ means editing data, not code. Parody brand names live in one file.
   `Placement`; the industry asks for it on release day (`YourSongs`), and the song itself stays in `industry.songs` with
   producer id 0 (`PLAYER_ID`). `CatalogSystem` is created after `IndustrySystem`, so each day it counts streams that were
   just added. Rolls use the industry's random stream. Numbers live in `src/content/royalties.ts`.
+- People you know: `src/sim/relations.ts` (types and small helpers) + four systems over `GameState.relations`, which has
+  its own random stream. `RelationSystem` (chats, feelings, who answers), `SessionSystem` (planning, who shows up, the
+  moments, the split), `ReleaseSystem` (distribution, Fridays, impatient artists) and `BeefSystem` (call-outs, comebacks,
+  what people think of you).
+- A DM reply is decided when you send, kept in `contact.coming`, and applied when it arrives, so the outcome is safe from
+  reloads and nothing changes before you can read it.
+- A session in progress lives in `relations.live`, so a reload reopens it. The finished song is a `Collab`; on release day
+  it becomes a normal song and a `Placement` with tier `collab`, and the catalog does the rest.
+- A missing credit is `Placement.credit`; its royalties pile up in `held` until it is fixed.
+- Written lines: `src/content/dms.ts` (chats, posts) and `src/content/sessions.ts` (moments). Numbers: those and
+  `src/content/relations.ts`. Every personality has a taste in tone (`TASTE`), used by both chats and sessions.
 - Old songs are dropped after 100 days unless they still chart, which keeps a save near 140 KB.
 - UI: `src/ui/phone/industry/` (Streamly, Chirp, and the artist page both share). Faces and cover art are
   generated from ids.
