@@ -9,6 +9,8 @@ import { Facts } from '../components/Facts';
 import { Icon } from '../components/Icon';
 
 function storeStatus(session: Session, beatId: number): string {
+  const song = session.sim.state.relations.collabs.find((c) => c.beatId === beatId);
+  if (song) return `On "${song.title}" with ${song.artist}`;
   const l = session.sim.beathub.listing(beatId);
   if (!l) return '';
   if (l.status === 'soldExclusive') return `Sold to ${l.soldTo}`;

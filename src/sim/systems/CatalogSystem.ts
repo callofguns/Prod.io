@@ -208,10 +208,8 @@ export class CatalogSystem implements System {
     p.credit = 'ok';
     p.claimAt = null;
     this.state.totalStreams += p.streams;
-    if (this.state.joinedAt !== null) {
-      p.earned += p.held;
-      this.accrue(monthOf(toCalendar(this.sim.state.clock.totalMinutes)), p.held);
-    } else this.state.missed += p.held;
+    p.earned += p.held;
+    this.accrue(monthOf(toCalendar(this.sim.state.clock.totalMinutes)), p.held);
     p.held = 0;
     this.sim.needs.change({ mood: 5 });
     const artist = this.sim.industry.person(p.artistId);
@@ -271,11 +269,12 @@ export class CatalogSystem implements System {
       if (p.recent.length > 7) p.recent.shift();
       p.made += made;
       const share = made * p.royalty;
-      if (p.credit === 'missing') p.held += share;
-      else if (this.state.joinedAt !== null) {
+      if (this.state.joinedAt === null) this.state.missed += share;
+      else if (p.credit === 'missing') p.held += share;
+      else {
         p.earned += share;
         this.accrue(monthOf(yesterday), share);
-      } else this.state.missed += share;
+      }
       if (song && time.weekdayIndex === 1 && p.credit === 'ok') this.chartNews(p, song);
       const limit = limitOf(p);
       if (song && limit !== null && p.streams >= limit && !p.overLimit) this.ranOut(p, song, time.day, now);
@@ -390,6 +389,7 @@ export class CatalogSystem implements System {
     const day = toCalendar(this.sim.state.clock.totalMinutes).day;
     for (let i = 0; i < 60; i++) {
       const artist = this.sim.industry.buyer(beat.settings.genre, false);
+      if (this.planned().some((p) => p.artistId === artist.id)) continue; // their other song would come out instead
       const plan = planSong(this.state, this.sim.state.industry, { beatId: beat.id, artistId: artist.id, tier: 'mp3', royalty: LEASE_ROYALTY }, day);
       if (plan?.status !== 'planned') continue;
       if (uncredited) plan.credit = 'missing';
