@@ -209,8 +209,6 @@ function paintCafeTable(p: Painter) {
 
 // ---------- Midtown Sound ----------
 
-const FOAM = '#2f2b38';
-
 function paintStudioWall(p: Painter) {
   // Acoustic panels, and a big window into the recording room.
   for (let x = 18; x < 72; x += 14) for (let y = 6; y < 28; y += 11) {
@@ -221,31 +219,52 @@ function paintStudioWall(p: Painter) {
   p.r(87, 7, 114, 20, '#26343c');
   p.r(87, 7, 114, 6, '#2f424c');
   for (let x = 90; x < 200; x += 8) p.r(x, 8, 4, 18, '#22303a');
-  // A microphone on a stand, with a pop filter, and a music stand next to it.
-  p.r(142, 13, 2, 14, '#8f959e');
-  p.box(139, 9, 8, 7, '#c9ced6', P.ink);
-  p.r(150, 10, 1, 7, P.ink);
-  p.r(160, 14, 12, 7, '#4a4a52');
-  p.r(165, 21, 2, 6, '#4a4a52');
+  // In the booth: a microphone with its pop filter, a lyric stand, and headphones on a hook.
+  p.r(143, 17, 2, 10, '#8f959e');
+  p.r(139, 26, 10, 1, '#8f959e');
+  p.box(140, 8, 8, 10, '#c9ced6', P.ink);
+  p.r(141, 9, 6, 4, '#8f959e');
+  for (let x = 142; x < 147; x += 2) p.r(x, 9, 1, 4, '#e6eaf0');
+  p.r(141, 14, 6, 1, P.red);
+  p.r(151, 9, 2, 7, '#15181c');
+  p.r(149, 15, 2, 1, '#8f959e');
+  p.r(166, 21, 2, 6, '#6b7078');
+  p.r(163, 26, 8, 1, '#6b7078');
+  p.box(159, 11, 16, 10, '#4a4a52', P.ink);
+  p.r(162, 13, 10, 6, '#e8e4d8');
+  p.r(163, 14, 7, 1, '#8a8a92');
+  p.r(163, 16, 5, 1, '#8a8a92');
+  p.r(118, 9, 8, 2, '#1d1c22');
+  p.r(117, 10, 3, 7, '#1d1c22');
+  p.r(124, 10, 3, 7, '#1d1c22');
+  p.r(117, 13, 2, 3, P.red);
+  p.r(125, 13, 2, 3, P.red);
   p.r(90, 8, 14, 1, '#6f8a96'); // reflections
   p.r(96, 10, 10, 1, '#6f8a96');
   p.box(210, 7, 54, 11, P.ink, '#d8432b');
   drawTextCentered(p, 237, 10, 'RECORDING', '#ff6a4a');
   // Framed records.
   for (let i = 0; i < 3; i++) {
-    p.box(212 + i * 18, 20, 13, 10, '#1d1c22', P.woodLight);
-    p.r(216 + i * 18, 22, 5, 5, ['#e0b040', '#c9ced6', '#e0b040'][i]!);
+    p.box(208 + i * 16, 20, 13, 10, '#1d1c22', P.woodLight);
+    p.r(212 + i * 16, 22, 5, 5, ['#e0b040', '#c9ced6', '#e0b040'][i]!);
   }
 }
 
 const studioFloor = (p: Painter) => {
   planks('#6a4a38', '#553a2b')(p);
-  // A rug under the couch corner and one behind the desk.
+  // A rug under the couch corner and one behind the console.
   p.box(20, 112, 84, 60, '#3f4a5e', P.ink);
   for (let x = 26; x < 100; x += 8) p.r(x, 116, 4, 1, '#5a6880');
   for (let x = 26; x < 100; x += 8) p.r(x, 167, 4, 1, '#5a6880');
-  p.box(104, 66, 84, 26, FOAM, P.ink);
-  p.r(108, 69, 76, 1, '#463f54');
+  p.box(92, 62, 104, 38, '#74343a', P.ink);
+  p.r(96, 65, 96, 1, '#c08a58');
+  p.r(96, 96, 96, 1, '#c08a58');
+  p.r(96, 65, 1, 32, '#c08a58');
+  p.r(191, 65, 1, 32, '#c08a58');
+  for (let x = 102; x < 188; x += 12) {
+    p.r(x, 89, 4, 1, '#94504a');
+    p.r(x + 1, 88, 2, 3, '#94504a');
+  }
 };
 
 function paintMixDesk(p: Painter) {
@@ -305,10 +324,50 @@ function paintStudioTable(p: Painter) {
 function paintFrontDesk(p: Painter) {
   p.box(0, 8, 60, 20, '#4a4a56', P.ink);
   p.box(0, 6, 60, 7, '#8a5d3f', P.ink);
+  p.r(1, 7, 58, 1, '#a3734f');
   p.box(6, 0, 14, 9, '#2c2a33', P.ink);
   p.r(8, 2, 10, 4, '#7fd1c4');
-  p.r(40, 3, 12, 4, '#e8e4d8');
-  p.r(26, 17, 26, 1, '#d8432b');
+  p.r(40, 7, 12, 4, '#e8e4d8'); // the booking sheet
+  p.r(42, 8, 7, 1, '#8a8a92');
+  p.r(22, 4, 5, 5, P.red); // a mug of pens
+  p.r(23, 1, 1, 3, '#e0b040');
+  p.r(25, 2, 1, 2, '#e8e4d8');
+  drawTextCentered(p, 30, 18, 'MIDTOWN SOUND', P.amber);
+}
+
+function paintStudioKeys(p: Painter) {
+  // 50 × 30: an electric piano on a stand.
+  p.r(6, 14, 2, 14, P.ink);
+  p.r(42, 14, 2, 14, P.ink);
+  p.r(8, 20, 34, 2, '#2c2a33');
+  p.r(3, 28, 8, 2, P.ink);
+  p.r(39, 28, 8, 2, P.ink);
+  p.box(0, 0, 50, 16, '#8a3a30', P.ink);
+  p.r(2, 2, 46, 3, '#2c2a33');
+  for (let i = 0; i < 4; i++) p.r(5 + i * 4, 3, 2, 1, i === 1 ? P.amber : '#9aa0a8');
+  p.r(2, 7, 46, 8, P.white);
+  for (let x = 5; x < 48; x += 3) p.r(x, 7, 1, 8, '#b9b6ad');
+  for (let i = 0; i < 14; i++) if (i % 7 !== 2 && i % 7 !== 6) p.r(4 + i * 3, 7, 2, 5, P.ink);
+}
+
+function paintGearRack(p: Painter) {
+  // 30 × 42: compressors and preamps in a wooden rack, with a lava lamp on top.
+  p.box(0, 10, 30, 30, P.wood, P.ink);
+  p.r(1, 11, 28, 1, P.woodLight);
+  p.r(3, 40, 4, 2, P.ink);
+  p.r(23, 40, 4, 2, P.ink);
+  p.r(3, 14, 24, 23, '#17181c');
+  const faces = ['#9aa0a8', '#3f5c8c', '#c9c3b0', '#4a4a52'];
+  faces.forEach((c, i) => {
+    const y = 15 + i * 6;
+    p.r(4, y, 22, 4, c);
+    p.r(6, y + 1, 5, 2, i === 3 ? '#7fd1c4' : '#ffe6a0');
+    for (let k = 0; k < 3; k++) p.r(14 + k * 4, y + 1, 2, 2, P.ink);
+  });
+  p.r(20, 9, 6, 2, P.metalDark);
+  p.box(20, 1, 6, 9, '#d8432b', P.ink);
+  p.r(22, 3, 2, 2, P.amber);
+  p.r(21, 6, 2, 2, P.amber);
 }
 
 export function registerInteriorArt(scene: Phaser.Scene): void {
@@ -321,6 +380,8 @@ export function registerInteriorArt(scene: Phaser.Scene): void {
   register(scene, 'studio-couch', 56, 24, paintStudioCouch);
   register(scene, 'studio-table', 36, 18, paintStudioTable);
   register(scene, 'front-desk', 60, 28, paintFrontDesk);
+  register(scene, 'studio-keys', 50, 30, paintStudioKeys);
+  register(scene, 'gear-rack', 30, 42, paintGearRack);
   register(scene, 'shelf', 64, 30, paintShelf);
   register(scene, 'register', 56, 28, paintRegister);
   register(scene, 'keyboard-table', 56, 26, paintKeyboardTable);

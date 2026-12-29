@@ -369,7 +369,9 @@ const studio: AreaLayout = {
     { key: 'studio-couch', x: 24, y: 120 },
     { key: 'studio-table', x: 34, y: 150 },
     { key: 'front-desk', x: 204, y: 118 },
-    { key: 'plant', x: 24, y: 76 },
+    { key: 'studio-keys', x: 24, y: 42 },
+    { key: 'gear-rack', x: 236, y: 24 },
+    { key: 'plant', x: 20, y: 84 },
   ],
   colliders: [
     ...roomWalls(),
@@ -379,7 +381,9 @@ const studio: AreaLayout = {
     { x: 36, y: 156, w: 32, h: 12 },
     { x: 204, y: 126, w: 60, h: 20 },
     { x: 214, y: 96, w: 44, h: 28 }, // behind the front desk
-    { x: 26, y: 94, w: 10, h: 6 },
+    { x: 24, y: 48, w: 50, h: 24 }, // piano
+    { x: 236, y: 48, w: 30, h: 18 }, // gear rack
+    { x: 22, y: 102, w: 10, h: 6 }, // plant
   ],
   interactables: [
     roomDoor('exit', 'Go outside'),
@@ -389,7 +393,7 @@ const studio: AreaLayout = {
   defaultSpawn: 'door',
   lighting: 'shop',
   lights: [],
-  npcs: [clerk('npc-engineer', 234, 120, { skin: 'tone3', hairStyle: 'buzz', top: 'hoodie', topColor: 'navy', pantsColor: 'black' })],
+  npcs: [clerk('npc-engineer', 238, 127, { skin: 'tone3', hairStyle: 'buzz', top: 'hoodie', topColor: 'navy', pantsColor: 'black' })],
   guest: { x: 178, y: 92, facing: 'left' },
   lounge: { x: 90, y: 142, facing: 'right' },
 };

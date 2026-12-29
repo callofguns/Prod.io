@@ -14,6 +14,7 @@ import { Library } from './Library';
 import { BRANDS } from '../../content/brands';
 import { BeatReport } from '../BeatReport';
 import type { Beat } from '../../sim/core/state';
+import { randomBeatName } from '../../content/beatNames';
 
 type Page = 'drums' | 'bass' | 'melody' | 'library';
 const PAGES: { id: Page; name: string }[] = [
@@ -383,10 +384,14 @@ export function BeatMaker({ session, onClose, onFinished }: Props) {
         <div class="daw-dialog-backdrop">
           <form class="daw-dialog chassis" onSubmit={(e) => { e.preventDefault(); finish(); }}>
             <h3 class="menu-title">Name your beat</h3>
-            <label class="cc-field">
+            <div class="beat-naming">
               <input class="lcd-input" aria-label="Beat name" maxLength={40} autoFocus value={title} placeholder="Night Shift"
                 onInput={(e) => setTitle(e.currentTarget.value)} />
-            </label>
+              <button type="button" class="key wide light"
+                onClick={() => setTitle(randomBeatName(settings, [title, ...sim.state.studio.beats.map((b) => b.title)]))}>
+                <Icon name="dice" /> Random name
+              </button>
+            </div>
             <p class="menu-note">
               Finishing takes about {fmtDuration(work)} and uses energy.
             </p>
