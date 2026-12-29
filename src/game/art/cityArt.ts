@@ -273,7 +273,7 @@ function paintMidtown(p: Painter) {
   p.r(442, 72, 13, 24, C.glass);
   p.r(457, 72, 13, 24, C.glass);
 
-  // A recording studio (opens up in a later update).
+  // Midtown Sound, the recording studio.
   roofline(p, 512, 128, 24);
   brickWall(p, 512, 24, 128, 72, '#4a4a52', '#3c3c44');
   cornice(p, 512, 128, 24, '#2a2a30');

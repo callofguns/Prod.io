@@ -44,6 +44,12 @@ export interface NpcDef {
   facing: Facing;
 }
 
+export interface Spot {
+  x: number;
+  y: number;
+  facing: Facing;
+}
+
 export interface AreaLayout {
   width: number;
   height: number;
@@ -58,6 +64,9 @@ export interface AreaLayout {
   lighting: 'home' | 'shop' | 'street';
   lights: { x: number; y: number; scale: number; tint?: number }[];
   npcs: NpcDef[];
+  /** Where an artist stands when they're here for a session, and who is hanging out. */
+  guest?: Spot;
+  lounge?: Spot;
   /** Streets only: traffic lanes (car y) and the sidewalk band pedestrians use. */
   street?: { lanes: number[]; walkY: [number, number] };
 }
@@ -128,6 +137,7 @@ const apartment: AreaLayout = {
   lighting: 'home',
   lights: [{ x: 58, y: 28, scale: 1.4 }, { x: 144, y: 26, scale: 1.1, tint: 0x88e0ff }],
   npcs: [],
+  guest: { x: 100, y: 152, facing: 'right' },
 };
 
 // ---------- Streets ----------
@@ -233,12 +243,14 @@ const midtown: AreaLayout = {
   interactables: [
     streetDoor('gearStoreDoor', 'Noise Depot', 144),
     streetDoor('cafeDoor', 'Grindhouse Café', 264),
+    streetDoor('studioDoor', 'Midtown Sound', 568),
     busStop(BUS_X_MID),
     { id: 'toEastside', label: 'Walk to Eastside', zone: { x: 0, y: WALK_TOP, w: 44, h: WALK_BOTTOM - WALK_TOP }, tapAreas: [{ x: 0, y: WALK_TOP - 4, w: 56, h: 40 }] },
   ],
   spawns: {
     gearStore: doorSpawn(144),
     cafe: doorSpawn(264),
+    studio: doorSpawn(568),
     busStop: { x: BUS_X_MID + 50, y: WALK_TOP + 22, facing: 'left' },
     curb: { x: 300, y: WALK_BOTTOM - 4, facing: 'up' },
     edge: { x: 60, y: WALK_TOP + 20, facing: 'right' },
@@ -346,4 +358,40 @@ const cafe: AreaLayout = {
   npcs: [clerk('npc-barista', 152, 50, { skin: 'tone1', hairStyle: 'afro', hairColor: 'red', topColor: 'olive', pantsColor: 'black' })],
 };
 
-export const LAYOUTS: Record<AreaId, AreaLayout> = { apartment, eastside, midtown, grocery, gearStore, cafe };
+const studio: AreaLayout = {
+  width: ROOM_W,
+  height: ROOM_H,
+  register: registerInteriorArt,
+  background: 'room-studio',
+  props: [
+    { key: 'mix-desk', x: 88, y: 36 },
+    { key: 'studio-chair', x: 136, y: 62 },
+    { key: 'studio-couch', x: 24, y: 120 },
+    { key: 'studio-table', x: 34, y: 150 },
+    { key: 'front-desk', x: 204, y: 118 },
+    { key: 'plant', x: 24, y: 76 },
+  ],
+  colliders: [
+    ...roomWalls(),
+    { x: 88, y: 44, w: 112, h: 22 },
+    { x: 138, y: 72, w: 12, h: 8 },
+    { x: 24, y: 126, w: 56, h: 16 },
+    { x: 36, y: 156, w: 32, h: 12 },
+    { x: 204, y: 126, w: 60, h: 20 },
+    { x: 214, y: 96, w: 44, h: 28 }, // behind the front desk
+    { x: 26, y: 94, w: 10, h: 6 },
+  ],
+  interactables: [
+    roomDoor('exit', 'Go outside'),
+    { id: 'studioDesk', label: 'Front desk', zone: { x: 196, y: 144, w: 72, h: 20 }, tapAreas: [{ x: 204, y: 94, w: 60, h: 52 }] },
+  ],
+  spawns: { door: DOOR_SPAWN },
+  defaultSpawn: 'door',
+  lighting: 'shop',
+  lights: [],
+  npcs: [clerk('npc-engineer', 234, 120, { skin: 'tone3', hairStyle: 'buzz', top: 'hoodie', topColor: 'navy', pantsColor: 'black' })],
+  guest: { x: 178, y: 92, facing: 'left' },
+  lounge: { x: 90, y: 142, facing: 'right' },
+};
+
+export const LAYOUTS: Record<AreaId, AreaLayout> = { apartment, eastside, midtown, grocery, gearStore, cafe, studio };

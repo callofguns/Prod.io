@@ -106,12 +106,18 @@ export interface YourBeat {
   talent: number;
   genre: GenreId;
   you: string;
+  /** False when they're about to leave your name off. */
+  credited: boolean;
+  /** Made in a session: the song already exists. `push` is points of fame from the release plan. */
+  song?: { title: string; quality: number; featId: number | null; push: number };
 }
 
 /** Lets the player's beats into the release schedule. */
 export interface YourSongs {
   beatFor: (artist: Person) => YourBeat | null;
   released: (song: Song) => void;
+  /** People to remember even after they quit: you know them. */
+  keep: () => number[];
 }
 
 export type Popularity = Record<GenreId, number>;
@@ -195,6 +201,17 @@ function chooseProducer(s: IndustryState, artist: Person): Person {
   return pool.find((_, i) => (roll -= weights[i]!) < 0) ?? pool[0]!;
 }
 
+/** How big a song should get, on the fame scale and before luck. */
+export function appealOf(
+  s: IndustryState, artist: Person, day: number, song: { genre: GenreId; quality: number; feat: Person | null; push: number }, popularity: Popularity,
+): number {
+  const cfg = INDUSTRY.song;
+  const { feat } = song;
+  return artist.fame + (song.quality - 60) * 0.22 + (popularity[song.genre] - 1) * cfg.trendPush
+    + (labelById(artist.label)?.prestige ?? 0) * cfg.labelPush + (feat ? Math.max(0, feat.fame - artist.fame) * 0.35 + 1 : 0)
+    + (currentBeefs(s, artist.id, day).length > 0 ? cfg.beefPush : 0) + song.push;
+}
+
 export function release(s: IndustryState, artist: Person, day: number, popularity: Popularity, yours: YourBeat | null = null): Song {
   const { rng } = s;
   const cfg = INDUSTRY.song;
@@ -202,15 +219,14 @@ export function release(s: IndustryState, artist: Person, day: number, popularit
   const genre = yours?.genre ?? artist.genre;
   const partners = s.people.filter((p) => p.active && isArtist(p) && p.id !== artist.id && Math.abs(p.fame - artist.fame) < 22
     && !currentBeefs(s, artist.id, day).some((b) => b.a === p.id || b.b === p.id));
-  const feat = partners.length > 0 && nextFloat(rng) < cfg.featChance ? pick(rng, partners) : null;
-  const quality = Math.round(clamp(0.6 * artist.talent + 0.3 * producer.talent + (feat ? 0.1 * feat.talent : 6) + bell(rng) * 8, 10, 99));
-  const label = labelById(artist.label);
-  const appeal = artist.fame + (quality - 60) * 0.22 + bell(rng) * cfg.luck + (popularity[genre] - 1) * cfg.trendPush
-    + (label ? label.prestige * cfg.labelPush : 0) + (feat ? Math.max(0, feat.fame - artist.fame) * 0.35 + 1 : 0)
-    + (currentBeefs(s, artist.id, day).length > 0 ? cfg.beefPush : 0);
+  const made = yours?.song;
+  const rolled = partners.length > 0 && nextFloat(rng) < cfg.featChance ? pick(rng, partners) : null;
+  const feat = made ? (made.featId === null ? null : personById(s, made.featId) ?? null) : rolled;
+  const quality = made?.quality ?? Math.round(clamp(0.6 * artist.talent + 0.3 * producer.talent + (feat ? 0.1 * feat.talent : 6) + bell(rng) * 8, 10, 99));
+  const appeal = appealOf(s, artist, day, { genre, quality, feat, push: made?.push ?? 0 }, popularity) + bell(rng) * cfg.luck;
   const viral = nextFloat(rng) < cfg.viralChance;
   const song: Song = {
-    id: s.nextSongId++, title: songTitle(genre, () => nextFloat(rng)), genre,
+    id: s.nextSongId++, title: made?.title ?? songTitle(genre, () => nextFloat(rng)), genre,
     artistId: artist.id, featId: feat?.id ?? null, producerId: producer.id, day, quality,
     peak: INDUSTRY.listeners(clamp(appeal, 0, 100)) * INDUSTRY.peakShare,
     fade: 10 + quality * 0.3 + nextFloat(rng) * 12,
@@ -244,7 +260,8 @@ function fill(text: string, vars: Record<string, string>): string {
   return text.replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? '');
 }
 
-function addChirp(s: IndustryState, by: number, text: string, minute: number, fame: number): void {
+/** Adds a post. The player posts as `PLAYER_ID`. */
+export function addChirp(s: IndustryState, by: number, text: string, minute: number, fame: number): void {
   const likes = Math.round(INDUSTRY.listeners(fame) * (0.002 + nextFloat(s.rng) * 0.008) + nextFloat(s.rng) * 6);
   s.chirps.push({ id: s.nextChirpId++, minute, by, text, likes });
 }
@@ -264,7 +281,7 @@ export function say(s: IndustryState, person: Person, kind: keyof typeof CHIRPS,
   }
 }
 
-function report(s: IndustryState, kind: keyof typeof NEWS, minute: number, vars: Record<string, string>): void {
+export function report(s: IndustryState, kind: keyof typeof NEWS, minute: number, vars: Record<string, string>): void {
   addChirp(s, OUTLETS.news.id, fill(pick(s.rng, NEWS[kind]), vars), minute, 58);
 }
 
@@ -293,26 +310,28 @@ export function stepDay(s: IndustryState, day: number, popularity: Popularity, c
     }
   }
   const weekday = toCalendar(dayStart(day)).weekdayIndex;
-  if (weekday === 1) stepWeek(s, day, popularity, careers);
+  if (weekday === 1) stepWeek(s, day, popularity, careers, yours?.keep() ?? []);
   if (weekday === 5) {
     for (const p of s.people) {
       if (!p.active || !isArtist(p) || p.nextRelease > day) continue;
       const beat = yours?.beatFor(p) ?? null;
       const song = release(s, p, day, popularity, beat);
-      if (beat) {
-        say(s, p, 'releaseYours', later(s, day, 8, 21), { song: song.title, you: beat.you });
-        yours!.released(song);
-      } else if (p.fame > 38 || p.landmark || s.following.includes(p.id)) say(s, p, 'release', later(s, day, 8, 21), { song: song.title });
+      if (beat) yours!.released(song);
+      if (beat?.credited) say(s, p, 'releaseYours', later(s, day, 8, 21), { song: song.title, you: beat.you });
+      else if (beat || p.fame > 38 || p.landmark || s.following.includes(p.id)) say(s, p, 'release', later(s, day, 8, 21), { song: song.title });
     }
   }
   for (let hour = 8; hour < 24; hour++) if (nextFloat(rng) < INDUSTRY.chirpsPerHour) everydayChirp(s, dayStart(day) + hour * MINUTES_PER_HOUR + nextInt(rng, 0, 59), day);
-  s.chirps.sort((a, b) => a.minute - b.minute || a.id - b.id);
+  sortChirps(s);
   if (s.chirps.length > INDUSTRY.chirpLimit) s.chirps.splice(0, s.chirps.length - INDUSTRY.chirpLimit);
 }
 
+export const sortChirps = (s: IndustryState) => void s.chirps.sort((a, b) => a.minute - b.minute || a.id - b.id);
+
 function everydayChirp(s: IndustryState, minute: number, day: number): void {
   const { rng } = s;
-  const beefs = s.beefs.filter((b) => b.untilDay >= day);
+  // Your own beef is handled by the beef system.
+  const beefs = s.beefs.filter((b) => b.untilDay >= day && b.b !== PLAYER_ID);
   if (beefs.length > 0 && nextFloat(rng) < 0.18) {
     const beef = pick(rng, beefs);
     const [from, to] = nextFloat(rng) < 0.5 ? [beef.a, beef.b] : [beef.b, beef.a];
@@ -328,7 +347,7 @@ function everydayChirp(s: IndustryState, minute: number, day: number): void {
   say(s, p, p.role === 'producer' ? 'producerLife' : 'life', minute);
 }
 
-function stepWeek(s: IndustryState, day: number, popularity: Popularity, careers: boolean): void {
+function stepWeek(s: IndustryState, day: number, popularity: Popularity, careers: boolean, keep: number[]): void {
   const { rng } = s;
   const byId = new Map(s.people.map((p) => [p.id, p]));
 
@@ -367,7 +386,7 @@ function stepWeek(s: IndustryState, day: number, popularity: Popularity, careers
   const charting = new Set(s.chart.map((e) => e.songId));
   s.songs = s.songs.filter((x) => day - x.day <= (x.producerId === PLAYER_ID ? SONGS.earnDays : INDUSTRY.song.keepDays) || charting.has(x.id));
   for (const x of s.songs) x.weekStreams = 0;
-  const needed = new Set([...s.songs.flatMap((x) => [x.artistId, x.featId, x.producerId]), ...s.chirps.map((c) => c.by), ...s.following]);
+  const needed = new Set([...s.songs.flatMap((x) => [x.artistId, x.featId, x.producerId]), ...s.chirps.map((c) => c.by), ...s.following, ...keep]);
   s.people = s.people.filter((p) => p.active || needed.has(p.id));
 }
 
@@ -442,7 +461,7 @@ function stepCareers(s: IndustryState, day: number, popularity: Popularity): voi
   }
 
   // New beef: usually someone hot-headed, usually in the same genre.
-  if (s.beefs.length < 2 && nextFloat(rng) < cfg.beefChance) {
+  if (s.beefs.filter((b) => b.b !== PLAYER_ID).length < 2 && nextFloat(rng) < cfg.beefChance) {
     const known = s.people.filter((p) => p.active && isArtist(p) && p.fame > 36);
     const starters = known.filter((p) => p.trait === 'hothead' || p.trait === 'flashy' || p.trait === 'joker');
     const a = starters.length > 0 ? pick(rng, starters) : undefined;

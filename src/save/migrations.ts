@@ -2,7 +2,8 @@ import { STATE_VERSION, emptyBeatHub, emptyGear, emptyLoops, emptySocial, type B
 import { createRng } from '../sim/core/rng';
 import { initialTrends, popularityOf, type TrendState } from '../sim/trends';
 import { createIndustry, type IndustryState } from '../sim/industry';
-import { emptyCatalog, planSong } from '../sim/catalog';
+import { emptyCatalog, planSong, type CatalogState } from '../sim/catalog';
+import { startingRelations } from '../sim/relations';
 import { toCalendar } from '../sim/core/time';
 import { DEALS, LEASE_ROYALTY } from '../content/royalties';
 import { DEFAULT_LOOK_CHOICE } from '../content/looks';
@@ -114,6 +115,17 @@ const migrations: Record<number, (save: Record<string, unknown>) => Record<strin
       planSong(catalog, industry, { beatId: s.beatId, artistId: s.buyerId, tier: s.tier, royalty }, today);
     }
     return { ...save, catalog };
+  },
+  // v11 -> v12: relationships, sessions and beef. Songs already out keep their credit.
+  11: (save) => {
+    const catalog = save.catalog as CatalogState;
+    const rng = save.rng as { seed: number };
+    const { totalMinutes } = save.clock as { totalMinutes: number };
+    return {
+      ...save,
+      catalog: { ...catalog, placements: catalog.placements.map((p) => ({ ...p, credit: 'ok', held: 0, refused: false, claimAt: null })) },
+      relations: startingRelations(rng.seed, save.industry as IndustryState, totalMinutes),
+    };
   },
 };
 

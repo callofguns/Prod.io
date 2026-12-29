@@ -3,8 +3,11 @@ import { fail, ok, type CommandResult } from '../core/commands';
 import { formatMoney, type Cents } from '../core/money';
 import { MINUTES_PER_DAY, toCalendar, type CalendarTime } from '../core/time';
 import type { Beat, Offer } from '../core/state';
-import { limitOf, outlook, planSong, relicense, spread, weekOf, type Placement } from '../catalog';
-import type { Person, Song, YourBeat } from '../industry';
+import { addCollab, limitOf, outlook, planSong, relicense, spread, weekOf, type Placement } from '../catalog';
+import { say, sortChirps, type Person, type Song, type YourBeat } from '../industry';
+import type { Collab } from '../relations';
+import { nextFloat, nextInt } from '../core/rng';
+import { BOND, CREDITS } from '../../content/relations';
 import { BRANDS } from '../../content/brands';
 import { leaseInText, LEASE_TIERS, type LeaseTier } from '../../content/beathub';
 import { creditReputation, LEASE_ROYALTY, OVER_LIMIT, SOCIETY, SONGS, songBuzz, STREAM_LIMITS, type SongTier } from '../../content/royalties';
@@ -50,7 +53,8 @@ export class CatalogSystem implements System {
       this.takeDown(p);
       return this.changed();
     });
-    sim.handle('debugReleaseSong', () => this.debugRelease());
+    sim.handle('fileClaim', ({ placementId }) => this.fileClaim(placementId));
+    sim.handle('debugReleaseSong', ({ uncredited }) => this.debugRelease(uncredited));
     sim.handle('debugBlowUp', () => this.debugBlowUp());
     sim.events.on('dayStarted', ({ time, totalMinutes }) => this.daily(time, totalMinutes));
     sim.events.on('monthStarted', ({ time, totalMinutes }) => this.payOut(time, totalMinutes));
@@ -75,6 +79,20 @@ export class CatalogSystem implements System {
     return this.state.placements.filter((p) => p.status !== 'planned').sort((a, b) => b.day - a.day || b.id - a.id);
   }
 
+  /** A song an artist left your name off. */
+  missingFrom(artistId: number): Placement | undefined {
+    return this.state.placements.find((p) => p.artistId === artistId && p.status === 'out' && p.credit === 'missing');
+  }
+
+  /** Songs without your name on them. */
+  uncredited(): Placement[] {
+    return this.state.placements.filter((p) => p.status === 'out' && p.credit === 'missing');
+  }
+
+  latestWith(artistId: number): Placement | undefined {
+    return this.state.placements.filter((p) => p.artistId === artistId && p.status === 'out').at(-1);
+  }
+
   planned(): Placement[] {
     return this.state.placements.filter((p) => p.status === 'planned');
   }
@@ -92,7 +110,7 @@ export class CatalogSystem implements System {
   buzz(beatId: number): number {
     if (!this.playsByBeat) {
       this.playsByBeat = new Map();
-      for (const p of this.state.placements) if (p.status === 'out') this.playsByBeat.set(p.beatId, (this.playsByBeat.get(p.beatId) ?? 0) + weekOf(p));
+      for (const p of this.state.placements) if (p.status === 'out' && p.credit === 'ok') this.playsByBeat.set(p.beatId, (this.playsByBeat.get(p.beatId) ?? 0) + weekOf(p));
     }
     return songBuzz(this.playsByBeat.get(beatId) ?? 0);
   }
@@ -126,20 +144,36 @@ export class CatalogSystem implements System {
   /** Called for every sale on your store: some buyers go on to release a song. */
   sold(beat: Beat, artistId: number | undefined, tier: SongTier, royalty: number, day: number): void {
     if (artistId === undefined) return;
-    planSong(this.state, this.sim.state.industry, { beatId: beat.id, artistId, tier, royalty }, day);
+    const artist = this.sim.industry.person(artistId);
+    const forget = artist ? CREDITS.forget[artist.trait] * (1.2 - this.sim.relations.bond(artistId) / 90) : 0;
+    planSong(this.state, this.sim.state.industry, { beatId: beat.id, artistId, tier, royalty }, day, Math.max(0, forget));
+  }
+
+  /** You let someone have a beat outside the store. */
+  gave(beat: Beat, artistId: number): void {
+    planSong(this.state, this.sim.state.industry, { beatId: beat.id, artistId, tier: 'mp3', royalty: LEASE_ROYALTY }, toCalendar(this.sim.state.clock.totalMinutes).day);
+  }
+
+  /** A song from one of your sessions came out. */
+  collabOut(collab: Collab, song: Song): void {
+    this.cameOut(addCollab(this.state, this.sim.state.industry, collab), song);
+    this.changed();
   }
 
   /** The beat of yours an artist will use for the song they're about to drop. */
   beatFor(artist: Person): YourBeat | null {
     const plan = this.planned().find((p) => p.artistId === artist.id);
     const beat = plan && this.sim.beathub.beat(plan.beatId);
-    return beat ? { talent: beat.quality.score, genre: beat.settings.genre, you: this.sim.state.player.alias } : null;
+    return beat ? { talent: beat.quality.score, genre: beat.settings.genre, you: this.sim.state.player.alias, credited: plan.credit === 'ok' } : null;
   }
 
   /** The song came out. */
   released(song: Song): void {
     const p = this.planned().find((x) => x.artistId === song.artistId);
-    if (!p) return;
+    if (p) this.cameOut(p, song);
+  }
+
+  private cameOut(p: Placement, song: Song): void {
     p.status = 'out';
     p.songId = song.id;
     p.title = song.title;
@@ -147,6 +181,7 @@ export class CatalogSystem implements System {
     const first = this.state.placements.filter((x) => x.status !== 'planned').length === 1;
     const beat = this.sim.beathub.beat(p.beatId)!;
     this.state.unseen += 1;
+    if (p.credit === 'missing') return this.leftOff(p, beat);
     this.sim.needs.change({ mood: first ? 10 : 2 });
     this.sim.events.emit('songReleased', { artist: p.artist, title: p.title, beatTitle: beat.title });
     if (first) {
@@ -155,6 +190,67 @@ export class CatalogSystem implements System {
           ? `Songs earn royalties every time they are played. Join ${BRANDS.royalties} on your phone to collect yours: we can't pay for streams from before you join.`
           : 'We are already counting the streams. Payments go out on the 1st, one to two months after the plays.'));
     }
+  }
+
+  // ---------- Missing credits ----------
+
+  private leftOff(p: Placement, beat: Beat): void {
+    this.sim.needs.change({ mood: -4 });
+    const how = `You can write to ${p.artist}, file a claim in ${BRANDS.royalties}, or say it out loud on ${BRANDS.microblog}.`;
+    if (this.state.joinedAt === null) this.sim.messages.send('Mo Lavelle', 'Is this your beat?', `I just heard "${p.title}" by ${p.artist}. That is "${beat.title}", I would know those drums anywhere. Your name is nowhere on it. ${how}`);
+    else this.sim.messages.send(BRANDS.royalties, `"${p.title}" is missing your name`, `"${p.title}" by ${p.artist} matches your beat "${beat.title}", but you are not credited. We hold your royalties until your name is on it. ${how}`);
+  }
+
+  /** Your name is on it after all: held royalties are released. */
+  fixCredit(placementId: number): void {
+    const p = this.placement(placementId);
+    if (!p || p.credit === 'ok') return;
+    p.credit = 'ok';
+    p.claimAt = null;
+    this.state.totalStreams += p.streams;
+    if (this.state.joinedAt !== null) {
+      p.earned += p.held;
+      this.accrue(monthOf(toCalendar(this.sim.state.clock.totalMinutes)), p.held);
+    } else this.state.missed += p.held;
+    p.held = 0;
+    this.sim.needs.change({ mood: 5 });
+    const artist = this.sim.industry.person(p.artistId);
+    const { relations, industry, clock, player } = this.sim.state;
+    if (artist?.active && relations.beef?.id !== artist.id) {
+      say(industry, artist, 'creditYou', clock.totalMinutes + 30, { you: player.alias, song: p.title });
+      sortChirps(industry);
+    }
+    this.sim.events.emit('notice', { text: `You are now credited on "${p.title}".`, tone: 'good' });
+    this.changed();
+  }
+
+  refuseCredit(placementId: number): void {
+    const p = this.placement(placementId);
+    if (p) p.refused = true;
+    this.changed();
+  }
+
+  claimBlocker(p: Placement): string | null {
+    if (p.credit === 'ok') return 'You are credited on this song.';
+    if (this.state.joinedAt === null) return `Join ${BRANDS.royalties} first.`;
+    return p.claimAt === null ? null : 'Your claim is being checked.';
+  }
+
+  private fileClaim(placementId: number): CommandResult {
+    const p = this.placement(placementId);
+    const blocked = p ? this.claimBlocker(p) : 'Unknown song.';
+    if (!p || blocked) return fail(blocked!);
+    if (this.sim.state.player.cash < CREDITS.claimFee) return fail(`Card declined. A claim costs ${formatMoney(CREDITS.claimFee)}.`);
+    this.sim.economy.record(-CREDITS.claimFee, `${BRANDS.royalties} claim: "${p.title}"`, 'fees');
+    const { rng } = this.sim.state.relations;
+    p.claimAt = this.sim.state.clock.totalMinutes + nextInt(rng, ...CREDITS.claimDays) * MINUTES_PER_DAY;
+    this.sim.skills.gain('business', 0.5);
+    const artist = this.sim.industry.person(p.artistId);
+    if (artist?.active) {
+      this.sim.relations.change(artist.id, BOND.claim, 'You filed a claim against them');
+      if (nextFloat(rng) < CREDITS.claimBeef[artist.trait]) this.sim.beef.provoke(artist, 'claim', 2);
+    }
+    return this.changed();
   }
 
   // ---------- Every day ----------
@@ -169,16 +265,18 @@ export class CatalogSystem implements System {
       if (song) p.counted = song.streams;
       const { total, made } = spread(p.mix, gained);
       p.streams += total;
-      this.state.totalStreams += total;
+      if (p.credit === 'missing' && p.claimAt !== null && now >= p.claimAt) this.fixCredit(p.id);
+      else if (p.credit === 'ok') this.state.totalStreams += total;
       p.recent.push(total);
       if (p.recent.length > 7) p.recent.shift();
       p.made += made;
       const share = made * p.royalty;
-      if (this.state.joinedAt !== null) {
+      if (p.credit === 'missing') p.held += share;
+      else if (this.state.joinedAt !== null) {
         p.earned += share;
         this.accrue(monthOf(yesterday), share);
       } else this.state.missed += share;
-      if (song && time.weekdayIndex === 1) this.chartNews(p, song);
+      if (song && time.weekdayIndex === 1 && p.credit === 'ok') this.chartNews(p, song);
       const limit = limitOf(p);
       if (song && limit !== null && p.streams >= limit && !p.overLimit) this.ranOut(p, song, time.day, now);
       if (p.overLimit) this.waitForAnswer(p, now);
@@ -205,6 +303,7 @@ export class CatalogSystem implements System {
     const before = p.bestRank;
     p.bestRank = Math.min(before ?? 999, rank);
     if (before === null) {
+      if (p.tier === 'collab') this.sim.relations.change(p.artistId, BOND.songCharts, `"${p.title}" is on the chart`);
       this.sim.needs.change({ mood: 6 });
       this.sim.messages.send(BRANDS.streaming, `"${p.title}" is on the chart`, `"${p.title}" by ${p.artist}, produced by ${this.sim.state.player.alias}, entered this week's Top 50 at number ${rank}.`);
     } else if (rank === 1 && before > 1) {
@@ -261,7 +360,7 @@ export class CatalogSystem implements System {
 
   /** The exclusive on a beat was sold to someone: their own song moves to that deal. */
   boughtOut(beatId: number, artistId: number | undefined, royalty: number): void {
-    for (const p of this.state.placements) if (p.beatId === beatId && p.artistId === artistId && p.status !== 'down') relicense(p, 'exclusive', royalty);
+    for (const p of this.state.placements) if (p.beatId === beatId && p.artistId === artistId && p.status !== 'down' && p.tier !== 'collab') relicense(p, 'exclusive', royalty);
     this.changed();
   }
 
@@ -285,7 +384,7 @@ export class CatalogSystem implements System {
 
   // ---------- Playtesting ----------
 
-  private debugRelease(): CommandResult {
+  private debugRelease(uncredited = false): CommandResult {
     const beat = this.sim.beathub.active().map((l) => this.sim.beathub.beat(l.beatId)!).sort((a, b) => b.quality.score - a.quality.score)[0];
     if (!beat) return fail(`List a beat on ${BRANDS.beatStore} first.`);
     const day = toCalendar(this.sim.state.clock.totalMinutes).day;
@@ -293,6 +392,7 @@ export class CatalogSystem implements System {
       const artist = this.sim.industry.buyer(beat.settings.genre, false);
       const plan = planSong(this.state, this.sim.state.industry, { beatId: beat.id, artistId: artist.id, tier: 'mp3', royalty: LEASE_ROYALTY }, day);
       if (plan?.status !== 'planned') continue;
+      if (uncredited) plan.credit = 'missing';
       this.sim.industry.releaseNow(artist);
       break;
     }

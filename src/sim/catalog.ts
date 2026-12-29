@@ -33,6 +33,14 @@ export interface Placement {
   bestRank: number | null;
   /** The lease ran out: answer before this minute. */
   overLimit: { until: number; reminded: boolean; tier: SongTier } | null;
+  /** 'missing': they left your name off, so BeeMI can't pay you. */
+  credit: 'ok' | 'missing';
+  /** Royalties waiting for the credit to be fixed (fractional cents). */
+  held: number;
+  /** They won't talk about it any more. */
+  refused: boolean;
+  /** Minute your claim at BeeMI goes through. */
+  claimAt: number | null;
 }
 
 export interface Statement {
@@ -67,12 +75,12 @@ export function emptyCatalog(): CatalogState {
 
 /** A sale may turn into a song. Uses the industry's dice, so it never changes the player's own luck. */
 export function planSong(
-  c: CatalogState, industry: IndustryState, sale: { beatId: number; artistId: number; tier: SongTier; royalty: number }, day: number,
+  c: CatalogState, industry: IndustryState, sale: { beatId: number; artistId: number; tier: SongTier; royalty: number }, day: number, forget = 0,
 ): Placement | null {
   const artist = personById(industry, sale.artistId);
   if (!artist?.active) return null;
   // Someone who buys the same beat again just gets better terms.
-  const same = c.placements.find((p) => p.beatId === sale.beatId && p.artistId === sale.artistId && p.status !== 'down');
+  const same = c.placements.find((p) => p.beatId === sale.beatId && p.artistId === sale.artistId && p.status !== 'down' && p.tier !== 'collab');
   if (same) {
     if (betterThan(sale.tier, same.tier)) relicense(same, sale.tier, sale.royalty);
     return same;
@@ -84,13 +92,15 @@ export function planSong(
     id: c.nextPlacementId++, beatId: sale.beatId, artistId: artist.id, artist: artist.name, status: 'planned', tier: sale.tier, royalty: sale.royalty,
     boughtDay: day, songId: null, title: '', day: 0, mix: mixFor(artist.fame, () => nextFloat(rng)),
     streams: 0, recent: [], counted: 0, made: 0, earned: 0, bestRank: null, overLimit: null,
+    credit: c.placements.length > 0 && sale.tier !== 'exclusive' && forget > 0 && nextFloat(rng) < forget ? 'missing' : 'ok',
+    held: 0, refused: false, claimAt: null,
   };
   c.placements.push(placement);
   artist.nextRelease = Math.min(artist.nextRelease, day + nextInt(rng, ...SONGS.readyDays));
   return placement;
 }
 
-const ORDER: SongTier[] = ['mp3', 'wav', 'trackout', 'unlimited', 'exclusive'];
+const ORDER: SongTier[] = ['mp3', 'wav', 'trackout', 'unlimited', 'exclusive', 'collab'];
 export const betterThan = (a: SongTier, b: SongTier) => ORDER.indexOf(a) > ORDER.indexOf(b);
 
 export function relicense(p: Placement, tier: SongTier, royalty: number): void {
@@ -100,7 +110,22 @@ export function relicense(p: Placement, tier: SongTier, royalty: number): void {
 }
 
 export const limitOf = (p: Placement) => STREAM_LIMITS[p.tier];
+/** A song you made in a session goes straight into the catalog when it comes out. */
+export function addCollab(c: CatalogState, industry: IndustryState, collab: { beatId: number; artistId: number; artist: string; share: number; madeDay: number }): Placement {
+  const fame = personById(industry, collab.artistId)?.fame ?? 20;
+  const p: Placement = {
+    id: c.nextPlacementId++, beatId: collab.beatId, artistId: collab.artistId, artist: collab.artist, status: 'planned', tier: 'collab', royalty: collab.share,
+    boughtDay: collab.madeDay, songId: null, title: '', day: 0, mix: mixFor(fame, () => nextFloat(industry.rng)),
+    streams: 0, recent: [], counted: 0, made: 0, earned: 0, bestRank: null, overLimit: null, credit: 'ok', held: 0, refused: false, claimAt: null,
+  };
+  c.placements.push(p);
+  return p;
+}
+
 export const weekOf = (p: Placement) => p.recent.reduce((a, b) => a + b, 0);
+
+/** Plays on all platforms for every Streamly stream, on average. */
+export const mixTotal = (fame: number) => Object.values(mixFor(fame, () => 0.5)).reduce((a, b) => a + b, 0);
 
 /** Splits Streamly streams over all platforms; `made` is what they paid, in fractional cents. */
 export function spread(mix: PlatformMix, streams: number): { plays: PlatformMix; total: number; made: number } {

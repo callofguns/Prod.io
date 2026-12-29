@@ -73,3 +73,17 @@ export const DEFAULT_LOOK_CHOICE: LookChoice = {
 };
 
 export const swatch = (list: Swatch[], id: string): Swatch => list.find((s) => s.id === id) ?? list[0]!;
+
+/** Everyone in the industry keeps the same face for the whole game: it comes from their id. */
+export function lookOf(id: number): LookChoice {
+  let s = Math.imul(id + 11, 0x9e3779b1) >>> 0;
+  const any = <T,>(list: readonly T[]): T => {
+    s = Math.imul(s ^ (s >>> 15), 0x2c1b3c6d) >>> 0;
+    s = (s ^ (s >>> 12)) >>> 0;
+    return list[s % list.length]!;
+  };
+  return {
+    skin: any(SKIN_TONES).id, hairStyle: any(HAIR_STYLES).id, hairColor: any(HAIR_COLORS).id,
+    top: any(TOP_STYLES).id, topColor: any(CLOTHING_COLORS).id, pantsColor: 'black',
+  };
+}

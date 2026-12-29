@@ -5,7 +5,7 @@ import { toCalendar } from '../core/time';
 import { INDUSTRY, labelById } from '../../content/industry';
 import type { GenreId } from '../../content/music';
 import {
-  chartShares, isArtist, personById, PLAYER_ID, release, say, songById, stepDay, type Chirp, type Person, type Song, type YourSongs,
+  chartShares, isArtist, personById, PLAYER_ID, release, say, songById, stepDay, sortChirps, type Chirp, type Person, type Song, type YourBeat, type YourSongs,
 } from '../industry';
 import { popularityOf } from '../trends';
 
@@ -42,6 +42,10 @@ export class IndustrySystem implements System {
   private readonly yours: YourSongs = {
     beatFor: (artist) => this.sim.catalog.beatFor(artist),
     released: (song) => this.sim.catalog.released(song),
+    keep: () => {
+      const { contacts, collabs, bookings } = this.sim.state.relations;
+      return [...contacts.map((c) => c.id), ...collabs.map((c) => c.artistId), ...bookings.map((b) => b.artistId)];
+    },
   };
 
   /** Playtesting: an artist's song on your beat comes out today. */
@@ -50,6 +54,16 @@ export class IndustrySystem implements System {
     const { trends, clock } = this.sim.state;
     if (beat) this.sim.catalog.released(release(this.state, artist, toCalendar(clock.totalMinutes).day, popularityOf(trends), beat));
     this.sim.events.emit('industryChanged', {});
+  }
+
+  /** A song from one of your sessions comes out today. */
+  releaseMade(artist: Person, beat: YourBeat): Song {
+    const { trends, clock } = this.sim.state;
+    const song = release(this.state, artist, toCalendar(clock.totalMinutes).day, popularityOf(trends), beat);
+    say(this.state, artist, 'releaseYours', clock.totalMinutes + 10 * 60, { song: song.title, you: beat.you });
+    sortChirps(this.state);
+    this.sim.events.emit('industryChanged', {});
+    return song;
   }
 
   /** Takes a song off every platform: it stops getting streams. */
@@ -153,6 +167,9 @@ export class IndustrySystem implements System {
     const all = this.artists();
     const pool = all.filter((p) => p.genre === genre && p.fame >= lo && p.fame <= hi);
     const list = pool.length > 0 ? pool : all.filter((p) => p.genre === genre).slice(-10);
+    // People who like you come back for more.
+    const friends = this.sim.relations.friends(genre).filter((p) => p.fame >= lo && p.fame <= hi);
+    if (friends.length > 0 && nextFloat(this.state.rng) < Math.min(0.3, 0.07 * friends.length)) return friends[Math.floor(nextFloat(this.state.rng) * friends.length)]!;
     return list[Math.floor(nextFloat(this.state.rng) * list.length)] ?? all[all.length - 1]!;
   }
 
@@ -160,7 +177,7 @@ export class IndustrySystem implements System {
   boughtFrom(person: Person): void {
     if (nextFloat(this.state.rng) > 0.2) return;
     say(this.state, person, 'boughtBeat', this.sim.state.clock.totalMinutes, { you: this.sim.state.player.alias });
-    this.state.chirps.sort((a, b) => a.minute - b.minute || a.id - b.id);
+    sortChirps(this.state);
   }
 
   /** Artists who have bought from you, by number of beats. */

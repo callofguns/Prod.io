@@ -14,7 +14,7 @@ export const DISTRICTS = {
 } as const;
 export type DistrictId = keyof typeof DISTRICTS;
 
-export type AreaId = 'apartment' | 'eastside' | 'midtown' | 'grocery' | 'gearStore' | 'cafe';
+export type AreaId = 'apartment' | 'eastside' | 'midtown' | 'grocery' | 'gearStore' | 'cafe' | 'studio';
 
 export interface AreaDef {
   name: string;
@@ -34,6 +34,7 @@ export const AREAS: Record<AreaId, AreaDef> = {
   grocery: { name: BRANDS.grocery, district: 'eastside', outdoors: false, hours: { open: 7, close: 23 }, exitTo: { area: 'eastside', spawn: 'grocery' } },
   gearStore: { name: BRANDS.gearStore, district: 'midtown', outdoors: false, hours: { open: 10, close: 20 }, exitTo: { area: 'midtown', spawn: 'gearStore' } },
   cafe: { name: BRANDS.cafe, district: 'midtown', outdoors: false, hours: { open: 7, close: 19 }, exitTo: { area: 'midtown', spawn: 'cafe' } },
+  studio: { name: BRANDS.studio, district: 'midtown', outdoors: false, hours: { open: 10, close: 24 }, exitTo: { area: 'midtown', spawn: 'studio' } },
 };
 
 /** Street doors: object id on the street → the interior it leads into. */
@@ -42,6 +43,7 @@ export const DOORS: Record<string, AreaId> = {
   groceryDoor: 'grocery',
   gearStoreDoor: 'gearStore',
   cafeDoor: 'cafe',
+  studioDoor: 'studio',
 };
 
 export const isAreaId = (v: string): v is AreaId => v in AREAS;

@@ -23,7 +23,7 @@ const dayLabel = (day: number) => {
   const t = toCalendar((day - 1) * MINUTES_PER_DAY);
   return `${t.month} ${t.date}`;
 };
-const licenseName = (p: Placement) => (p.tier === 'exclusive' ? 'Exclusive' : LEASES[p.tier].name);
+const licenseName = (p: Placement) => (p.tier === 'exclusive' ? 'Exclusive' : p.tier === 'collab' ? 'Your session' : LEASES[p.tier].name);
 const cents = (raw: number) => formatMoney(Math.floor(raw));
 
 function SongCover({ p, size }: { p: Placement; size?: number }) {
