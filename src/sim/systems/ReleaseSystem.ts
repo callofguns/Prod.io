@@ -165,7 +165,7 @@ export class ReleaseSystem implements System {
       this.sim.relations.tell(artist, 'slow', { hit: c.title });
     } else if (age >= DISTRO.leakDays) {
       c.status = 'scheduled';
-      c.day = this.friday(today);
+      c.day = this.friday(today + 1); // today's songs are already out
       c.share = Math.round((c.share / 2) * 1000) / 1000;
       this.sim.relations.change(c.artistId, BOND.slowRelease, 'They released your song without you');
       this.sim.relations.tell(artist, 'leak', { hit: c.title });
