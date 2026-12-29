@@ -1,1 +1,6 @@
-/* The studio session panel. */
+/* The studio session panel, and naming a beat. */
+
+/* Naming a beat: the name, and a button that thinks of one for you. */
+.beat-naming { display: flex; gap: 12px; align-items: stretch; }
+.beat-naming .lcd-input { flex: 1; min-width: 0; }
+.beat-naming .key.wide { flex: none; height: auto; min-height: 40px; }
