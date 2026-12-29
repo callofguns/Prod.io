@@ -9,6 +9,7 @@ import { DEFAULT_PRICES, type LeaseTier, type PlanId } from '../../content/beath
 import { initialTrends, popularityOf, type TrendState } from '../trends';
 import { createIndustry, type IndustryState } from '../industry';
 import { emptyCatalog, type CatalogState } from '../catalog';
+import { startingRelations, type RelationsState } from '../relations';
 import type { DealId } from '../../content/royalties';
 import { startingMessages } from '../../content/startingMessages';
 import { CREDIT, NEEDS, STARTING_FRIDGE, type FridgeItem } from '../../content/living';
@@ -48,6 +49,8 @@ export interface GameState {
   industry: IndustryState;
   /** Songs artists made with your beats, and your royalties. */
   catalog: CatalogState;
+  /** People you know, sessions, songs you made together, and beef. */
+  relations: RelationsState;
 }
 
 /** Mo's guided tutorial: whether it's offered/running, which step, and counts taken when the step began. */
@@ -276,6 +279,7 @@ export type Activity =
   | { kind: 'sleeping'; startedAt: number; until: number; inBed: boolean }
   | { kind: 'producing'; startedAt: number; until: number; beatTitle: string; startProductivity: number }
   | { kind: 'studying'; startedAt: number; until: number; skill: SkillId; courseId: string | null; label: string }
+  | { kind: 'session'; startedAt: number; until: number; label: string }
   | { kind: 'traveling'; startedAt: number; until: number; mode: TravelMode; to: DistrictId | 'home'; label: string };
 
 export type Debt = StartingDebt;
@@ -333,7 +337,7 @@ export interface PlayerState {
 
 export type Facing = 'up' | 'down' | 'left' | 'right';
 
-export const STATE_VERSION = 11;
+export const STATE_VERSION = 12;
 
 /** Choices made on the character creation screen. */
 export interface NewGameSetup {
@@ -354,6 +358,7 @@ export function createNewGameState(seed: number, setup: NewGameSetup = DEFAULT_S
   const bg = backgroundById(setup.background);
   const rng = createRng(seed);
   const trends = initialTrends(rng);
+  const industry = createIndustry((seed ^ 0x1d57) >>> 0, START_MINUTE, popularityOf(trends));
   return {
     version: STATE_VERSION,
     createdAt: now.toISOString(),
@@ -391,7 +396,8 @@ export function createNewGameState(seed: number, setup: NewGameSetup = DEFAULT_S
     loops: emptyLoops(),
     social: emptySocial(bg.id),
     tutorial: { status: 'offered', step: 0, baseline: {} },
-    industry: createIndustry((seed ^ 0x1d57) >>> 0, START_MINUTE, popularityOf(trends)),
+    industry,
     catalog: emptyCatalog(),
+    relations: startingRelations(seed, industry, START_MINUTE),
   };
 }

@@ -15,6 +15,7 @@ import { LOOP_RATING } from '../../content/loops';
 import type { Source } from './SocialSystem';
 import { DEALS, LEASE_ROYALTY, OVER_LIMIT, type DealId } from '../../content/royalties';
 import type { Placement } from '../catalog';
+import { BOND } from '../../content/relations';
 
 const round25 = (c: Cents) => Math.round(c / 2500) * 2500;
 
@@ -130,7 +131,7 @@ export class BeatHubSystem implements System {
   }
 
   reputation(): number {
-    return DEMAND.reputation(this.store.leaseSales) * this.sim.catalog.reputation();
+    return DEMAND.reputation(this.store.leaseSales) * this.sim.catalog.reputation() * this.sim.beef.storeFactor();
   }
 
   /** Why a beat can't be listed right now, or null. */
@@ -139,6 +140,7 @@ export class BeatHubSystem implements System {
     if (!beat) return 'Unknown beat.';
     const l = this.listing(beatId);
     if (l?.status === 'soldExclusive') return 'You sold the exclusive rights to this beat.';
+    if (this.sim.state.relations.collabs.some((c) => c.beatId === beatId)) return 'This beat is on a song you made in a session.';
     if (l?.status === 'listed') return 'Already listed.';
     if (this.active().length >= this.plan().maxListings) {
       return `The ${this.plan().name} plan lists up to ${this.plan().maxListings} beats. Unlist one or go Pro.`;
@@ -213,6 +215,22 @@ export class BeatHubSystem implements System {
     this.sim.skills.gain('marketing', SKILL_XP.listing);
     this.uniqueness = null;
     return this.changed();
+  }
+
+  /** The beat now belongs to a song you made with someone. */
+  takeOff(beatId: number): void {
+    const l = this.listing(beatId);
+    if (l?.status === 'listed') l.status = 'unlisted';
+    for (const o of this.openOffers()) if (o.beatId === beatId) o.status = 'closed';
+    this.uniqueness = null;
+    this.sim.events.emit('offersChanged', {});
+    this.changed();
+  }
+
+  /** Your best listed beat for a genre. */
+  bestFor(genre: Beat['settings']['genre']): Beat | undefined {
+    const beats = this.active().map((l) => this.beat(l.beatId)!).sort((a, b) => b.quality.score - a.quality.score);
+    return beats.find((b) => b.settings.genre === genre) ?? beats[0];
   }
 
   private unlist(beatId: number): CommandResult {
@@ -370,6 +388,7 @@ export class BeatHubSystem implements System {
     this.recordSale(listing, beat, tier, buyer, gross, time.day, via);
     this.store.leaseSales += 1;
     this.sim.industry.boughtFrom(buyer);
+    this.sim.relations.bought(buyer, beat);
     this.sim.catalog.sold(beat, buyer.id, tier, LEASE_ROYALTY, time.day);
   }
 
@@ -460,7 +479,9 @@ export class BeatHubSystem implements System {
   counterOdds(offer: Offer, counter: Cents, deal: DealId = 'balanced'): number {
     const raise = counter / this.dealAmount(offer, deal) - 1;
     const business = this.sim.state.player.skills.business;
-    return Math.max(0, Math.min(1, 1 - raise * EXCLUSIVES.counterSlope * (1 - business / 150)));
+    const bond = offer.buyerId === undefined ? BOND.start : this.sim.relations.bond(offer.buyerId);
+    const liking = Math.max(-0.25, Math.min(0.3, (bond - BOND.start - BOND.boughtMax) / 180));
+    return Math.max(0, Math.min(1, 1 - raise * EXCLUSIVES.counterSlope * (1 - business / 150) * (1 - Math.max(0, liking)) + Math.min(0, liking)));
   }
 
   /** What each deal pays up front. */

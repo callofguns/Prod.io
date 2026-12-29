@@ -24,5 +24,6 @@ export const BRANDS = {
   gearStore: 'Noise Depot',
   grocery: 'Kwik Mart',
   cafe: 'Grindhouse Café',
+  studio: 'Midtown Sound',
   daw: 'FruityBox',
 } as const;

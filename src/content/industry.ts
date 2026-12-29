@@ -190,7 +190,8 @@ type Lines = Partial<Record<Trait, string[]>> & { any: string[] };
  * {me} (the poster) and {you} (the player's alias).
  */
 export const CHIRPS: Record<
-  'release' | 'releaseYours' | 'numberOne' | 'viral' | 'signed' | 'diss' | 'dissReply' | 'peace' | 'life' | 'producerLife' | 'boughtBeat', Lines
+  'release' | 'releaseYours' | 'numberOne' | 'viral' | 'signed' | 'diss' | 'dissReply' | 'peace' | 'life' | 'producerLife' | 'boughtBeat'
+  | 'dissYou' | 'answerYou' | 'peaceYou' | 'creditYou' | 'withYou', Lines
 > = {
   release: {
     any: ['"{song}" out now. Run it up.', 'New one: "{song}". Go listen.', '"{song}" is yours now.'],
@@ -275,6 +276,36 @@ export const CHIRPS: Record<
     flashy: ['{you} made one that is almost good enough for me. Bought it.'],
     mysterious: ['{you}.'],
   },
+  dissYou: {
+    any: ['Stay away from {you}. That is all I will say.', 'Producers like {you} are why artists have trust issues.', 'Whoever told {you} those drums were good is not their friend.'],
+    hothead: ['{you} is trash and I have the messages to prove it.', 'Somebody tell {you} to keep my name out of the group chat.'],
+    joker: ['{you} makes beats like someone falling down stairs with a tambourine.', 'Asked my dog about {you}. He left the room.'],
+    flashy: ['{you} needed me. I have never needed {you}.'],
+    mysterious: ['{you} knows what they did.'],
+  },
+  answerYou: {
+    any: ['{you} is still talking? With that catalog?', 'I have songs older than the career of {you}.', 'Reading {you} on here is funnier than anything I follow.'],
+    hothead: ['Say that to my face, {you}.', '{you} got real brave behind that laptop.'],
+    joker: ['{you} types like the space bar costs money.', 'I showed my grandma what {you} wrote. She wants to fight.'],
+    flashy: ['{you} is using my name for followers. It is working, by the way.'],
+    humble: ['Not my style to argue on here, {you}, but that was low.'],
+    mysterious: ['Noise.'],
+  },
+  peaceYou: {
+    any: ['Talked to {you}. It is handled.', 'Me and {you} are good. Stop asking.'],
+    joker: ['Me and {you} hugged it out. It lasted too long.'],
+  },
+  creditYou: {
+    any: ['For the record, {you} made the beat on "{song}". Should have said so sooner.', '{you} produced "{song}". Credit where it is due.'],
+    flashy: ['Fine. {you} made the beat on "{song}". Happy?'],
+    joker: ['"{song}" was produced by {you} and not, as I claimed, by the moon.'],
+  },
+  withYou: {
+    any: ['In the studio with {you}. Do not call me.', '{you} and I just made something.', 'Session with {you} today. You will hear about it.'],
+    joker: ['Studio with {you}. We have one working chair.'],
+    mysterious: ['{you}. Tonight.'],
+    flashy: ['{you} got to work with me today. Lucky.'],
+  },
 };
 
 /** Headlines from the news account. */
@@ -288,5 +319,8 @@ export const NEWS = {
   retired: ['{artist} says goodbye to music.', '{artist} is stepping away from the industry.'],
   beef: ['{artist} and {other} are going at it on Chirp. Here is what we know.'],
   viral: ['"{song}" by {artist} is suddenly everywhere.'],
+  youBeef: ['{artist} and producer {other} are going at it on Chirp.', 'Things are getting loud between {artist} and {other}.'],
+  youWon: ['The internet has decided: {other} won that one against {artist}.', 'Tough week for {artist}. {other} walks away with this round.'],
+  youLost: ['{other} picked a fight with {artist} and it did not go well.', '{artist} ends it. {other} might want to log off for a few days.'],
   trend: ['{genre} is having a moment. Expect to hear a lot more of it.', 'Labels are looking for {genre} right now.'],
 } as const;

@@ -47,6 +47,16 @@ export interface SimEvents {
   songReleased: { artist: string; title: string; beatTitle: string };
   /** Your songs, streams or royalties changed. */
   catalogChanged: Record<string, never>;
+  /** Someone wrote to you. */
+  dmReceived: { personId: number; name: string };
+  /** Chats, feelings, sessions or beef changed. */
+  relationsChanged: Record<string, never>;
+  /** A session was planned, or someone arrived or left. */
+  sessionsChanged: Record<string, never>;
+  /** The player walked up to the artist waiting for them. */
+  sessionRequested: Record<string, never>;
+  /** It's your turn: they posted about you. */
+  beefPost: { name: string };
   tutorialChanged: Record<string, never>;
   /** The player chose a shop counter that opens a full catalog (gear store). */
   shopRequested: { shop: 'gear' };

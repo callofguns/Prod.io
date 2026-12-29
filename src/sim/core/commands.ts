@@ -7,6 +7,9 @@ import type { BeatSettings, Pattern } from '../../content/music';
 import type { SkillId } from '../../content/skills';
 import type { LeaseTier } from '../../content/beathub';
 import type { DealId } from '../../content/royalties';
+import type { ComebackId, TopicId } from '../../content/dms';
+import type { Tone } from '../../content/relations';
+import type { RoomId } from '../../content/sessions';
 import type { TravelMode } from '../../content/city';
 import type { Destination, Shop } from '../systems/CitySystem';
 
@@ -64,7 +67,26 @@ export interface SimCommands {
   uploadVideo: { beatId: number; tag: string };
   followPerson: { personId: number; follow: boolean };
   setTutorial: { status: 'offered' | 'active' | 'off'; step: number; baseline: Record<string, number>; finished?: boolean };
-  debugReleaseSong: Record<string, never>;
+  sendDm: { personId: number; topic: TopicId; tone: Tone };
+  /** Answers their open question: a tone, or one of the practical choices. */
+  answerDm: { personId: number; choice: string };
+  readDm: { personId: number };
+  sendGift: { personId: number };
+  shoutOut: { personId: number };
+  sayHi: Record<string, never>;
+  cancelSession: { bookingId: number };
+  startSession: { beatId: number; room: RoomId };
+  playMoment: { optionId: string };
+  settleSplit: { ask: 'accept' | 'more' | 'less' };
+  joinDistro: Record<string, never>;
+  /** `day` is one of the next Fridays, `promo` an index into DISTRO.promos. */
+  scheduleRelease: { collabId: number; day: number; promo: number; featId: number | null };
+  fileClaim: { placementId: number };
+  callOut: { personId: number; tone: Tone };
+  answerBeef: { move: ComebackId };
+  debugSession: Record<string, never>;
+  debugBeef: Record<string, never>;
+  debugReleaseSong: { uncredited?: boolean };
   debugBlowUp: Record<string, never>;
   debugSpawnOffer: Record<string, never>;
   debugAddAudience: { followers: number; subscribers: number };

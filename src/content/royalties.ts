@@ -33,11 +33,12 @@ export function mixFor(fame: number, roll: () => number): PlatformMix {
   };
 }
 
-export type SongTier = LeaseTier | 'exclusive';
+/** 'collab': a song you made together in a session. */
+export type SongTier = LeaseTier | 'exclusive' | 'collab';
 
 /** Streams each license covers, over all platforms. Null: no limit. */
 export const STREAM_LIMITS: Record<SongTier, number | null> = {
-  mp3: 50_000, wav: 250_000, trackout: 500_000, unlimited: null, exclusive: null,
+  mp3: 50_000, wav: 250_000, trackout: 500_000, unlimited: null, exclusive: null, collab: null,
 };
 
 /** Your share of everything a leased song earns. */
@@ -54,7 +55,7 @@ export const DEAL_IDS = Object.keys(DEALS) as DealId[];
 
 export const SONGS = {
   /** Chance that a buyer finishes a song with the beat: the more they paid, the more serious. */
-  releaseChance: { mp3: 0.18, wav: 0.28, trackout: 0.45, unlimited: 0.6, exclusive: 0.95 } as Record<SongTier, number>,
+  releaseChance: { mp3: 0.18, wav: 0.28, trackout: 0.45, unlimited: 0.6, exclusive: 0.95, collab: 1 } as Record<SongTier, number>,
   /** Artists with a following follow through more often. */
   seriousness: (fame: number) => 0.6 + fame / 35,
   /** Days from buying the beat until the song is ready (it drops that Friday). */

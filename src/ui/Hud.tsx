@@ -17,6 +17,7 @@ import { LearnPanel } from './LearnPanel';
 import { GearStore } from './GearStore';
 import { TutorialGuide } from './TutorialGuide';
 import { BeatReport } from './BeatReport';
+import { SessionPanel } from './SessionPanel';
 import { Meter } from './components/Meter';
 import { Joystick } from './Joystick';
 import { PORTRAIT_PHONE, isTouch, onMediaChange } from '../app/device';
@@ -137,9 +138,9 @@ function Hints({ innerRef, joystick, devTools }: { innerRef: { current: HTMLDivE
   );
 }
 
-type Menu = 'none' | 'pause' | 'settings' | 'daw' | 'learn' | 'report' | 'gear';
+type Menu = 'none' | 'pause' | 'settings' | 'daw' | 'learn' | 'report' | 'gear' | 'session';
 /** Full-screen panels that handle their own keys. */
-const SELF_KEYED: Menu[] = ['daw', 'learn', 'report', 'gear'];
+const SELF_KEYED: Menu[] = ['daw', 'learn', 'report', 'gear', 'session'];
 
 export function Hud({ session, onQuitToTitle }: { session: Session; onQuitToTitle: () => void }) {
   const [debugOpen, setDebugOpen] = useState(false);
@@ -156,8 +157,8 @@ export function Hud({ session, onQuitToTitle }: { session: Session; onQuitToTitl
     setPhoneApp(app);
     session.bridge.setUi({ phoneApp: app });
   };
-  useSimEvents(session.sim, ['inboxChanged']);
-  const unread = session.sim.messages.unreadCount();
+  useSimEvents(session.sim, ['inboxChanged', 'relationsChanged']);
+  const unread = session.sim.messages.unreadCount() + session.sim.relations.unread() + (session.sim.beef.yourTurn() ? 1 : 0);
   /** Whether the clock was already paused before the menu opened, so Resume restores it. */
   const wasPaused = useRef(false);
 
@@ -226,7 +227,13 @@ export function Hud({ session, onQuitToTitle }: { session: Session; onQuitToTitl
         setReportBeatId(beat.id);
         setMenu('report');
       }),
+      events.on('sessionRequested', () => {
+        setPhone(null);
+        setMenu('session');
+      }),
     ];
+    // Closed the game in the middle of a session: carry on where you were.
+    if (session.sim.state.relations.live) setMenu('session');
     return () => offs.forEach((off) => off());
   }, [session]);
   const reportBeat = session.sim.state.studio.beats.find((b) => b.id === reportBeatId) ?? null;
@@ -345,6 +352,11 @@ export function Hud({ session, onQuitToTitle }: { session: Session; onQuitToTitl
       {menu === 'gear' && (
         <div class="backdrop interactive" onClick={(e) => e.target === e.currentTarget && setMenu('none')}>
           <GearStore session={session} onClose={() => setMenu('none')} />
+        </div>
+      )}
+      {menu === 'session' && (
+        <div class="backdrop interactive">
+          <SessionPanel session={session} onClose={() => setMenu('none')} onDone={closeIntoWork} />
         </div>
       )}
       {menu === 'report' && reportBeat && (

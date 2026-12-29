@@ -1,0 +1,29 @@
+/* Releases and missing credits in BeeMI. */
+.rel-dates { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
+.rel-day { padding-inline: 0; }
+.rel-day span { white-space: nowrap; }
+.rel-dates + .app-empty { margin-top: 10px; }
+.rel-promos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+
+.rel-guests { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.rel-guest {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; border: 0; cursor: pointer; text-align: left;
+  background: var(--glass); color: var(--glass-text); box-shadow: 0 0 0 2px var(--glass-line); font-family: var(--font-body); font-size: var(--text-sm); font-weight: 600;
+}
+.rel-guest:hover { box-shadow: 0 0 0 2px var(--glass-soft); }
+.rel-guest[aria-checked='true'] { background: var(--lcd); color: var(--lcd-on); box-shadow: 0 0 0 2px var(--lcd-on); }
+.rel-guest-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rel-listeners { font-size: var(--text-xs); font-weight: 400; white-space: nowrap; }
+
+.rel-sum { grid-template-columns: 1.9fr 1fr; }
+.rel-go { margin-top: 14px; }
+button.rel-go { width: 100%; padding-block: 11px 13px; }
+
+.rel-date { color: var(--lcd-on); }
+.rel-left { font-family: var(--font-body); font-size: var(--text-xs); }
+
+.rel-missing { padding: 14px 14px 4px; background: var(--glass-low); box-shadow: 0 0 0 2px var(--bad); }
+.rel-missing .app-heading { color: var(--bad); }
+.rel-missing .rows { margin-top: 8px; border-top: 2px solid var(--glass-line); }
+.rel-claim { margin: 8px 0 0; font-size: var(--text-sm); font-weight: 600; color: var(--lcd-on); }
+.rel-closed .row-title { color: var(--glass-soft); }

@@ -1,0 +1,108 @@
+/* The studio session panel, and naming a beat. */
+.menu.sess { width: min(720px, 100%); max-height: calc(var(--app-h) - 32px); gap: 16px; }
+.sess-head { display: flex; align-items: center; gap: 16px; }
+.sess-who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.sess-facts { font-size: var(--text-sm); font-weight: 600; color: var(--ink-soft); }
+.sess-clock { font-size: 30px; padding: 8px 12px 5px; }
+.sess-clock .ghost { inset: 8px 12px 5px; }
+
+/* The part that scrolls when the screen is short. The margins keep outlines and focus rings visible. */
+.menu.sess > .sess-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; margin: 0 -8px; padding: 4px 8px; }
+.sess-body > * { flex: none; }
+.sess-part { display: flex; flex-direction: column; gap: 10px; }
+.sess-heading { margin: 0; font-family: var(--font-display); font-size: var(--px-sm); line-height: 1; }
+.sess-heading-row { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; }
+
+/* Session progress: one cell per part, the current one lit. */
+.sess-steps { list-style: none; margin: 0; padding: 0; display: flex; background: var(--key); box-shadow: var(--frame); }
+.sess-step { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 6px 10px 8px; font-family: var(--font-display); font-size: var(--px-sm); line-height: 1; white-space: nowrap; color: #b7b4aa; }
+.sess-step + .sess-step { box-shadow: -2px 0 0 var(--edge); }
+.sess-step.now { background: var(--lcd); color: var(--lcd-on); }
+.sess-up { color: var(--good); }
+.sess-down { color: var(--bad); }
+
+/* Anything you can pick: a moulded plate that lights up like an LCD when it's the chosen one. */
+.sess-option {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px 12px;
+  align-items: baseline;
+  padding: 9px 12px 10px;
+  border: 0;
+  background: var(--chassis-hi);
+  box-shadow: var(--frame), var(--raise-light);
+  text-align: left;
+  cursor: pointer;
+}
+.sess-option:hover:not(:disabled) { background: #f0eee7; }
+.sess-option:disabled { opacity: 0.5; cursor: not-allowed; }
+.sess-option-name, .sess-option-price { font-family: var(--font-display); font-size: var(--px-sm); line-height: 1.1; }
+.sess-option-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sess-option-sub { grid-column: 1 / -1; font-size: var(--text-sm); line-height: 1.35; color: var(--ink-soft); }
+.sess-option[aria-checked='true'] { background: var(--lcd); color: var(--lcd-on); box-shadow: var(--frame), inset 0 2px 0 #0f0b06; }
+.sess-option[aria-checked='true'] .sess-option-sub { color: #c9b58f; }
+.sess-rooms, .sess-asks { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sess-beats { display: flex; flex-direction: column; gap: 10px; }
+.sess-beat { display: flex; align-items: stretch; gap: 10px; }
+.sess-play { height: auto; min-width: 48px; }
+
+.sess-scene { margin: 0; font-size: 18px; line-height: 1.45; max-width: 62ch; }
+.sess-choices { display: flex; flex-direction: column; gap: 10px; }
+.sess-choice { flex: none; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 14px 9px; }
+.sess-choice-text { flex: 1; font-weight: 600; line-height: 1.35; }
+.sess-skill { flex: none; font-family: var(--font-display); font-size: var(--px-sm); line-height: 1; color: var(--ink-soft); }
+.sess-did { margin: 0; font-size: var(--text-sm); font-weight: 600; color: var(--ink-soft); }
+.sess-result { display: flex; align-items: center; gap: 16px; max-width: none; padding: 16px 18px; background: var(--lcd); box-shadow: var(--frame); color: #f0e2c8; }
+.sess-result.good .icon { color: var(--good); }
+.sess-result.bad .icon { color: var(--bad); }
+
+.sess-song { margin: 0; font-family: var(--font-display); font-size: var(--px-lg); line-height: 0.95; }
+.sess-made { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-width: 0; }
+.sess-offer { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; background: var(--lcd); box-shadow: var(--frame); color: #f0e2c8; }
+.sess-offer-line { margin: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; font-family: var(--font-display); font-size: var(--px-sm); line-height: 1; }
+.sess-offer-line strong { font-size: var(--px-md); font-weight: 400; color: var(--lcd-on); }
+.sess-offer-note { margin: 0; font-size: var(--text-sm); line-height: 1.45; color: #c9b58f; }
+
+.sess-foot { margin-top: 0; }
+.sess-foot-note { flex: 1; text-align: center; }
+
+/* Naming a beat: the name, and a button that thinks of one for you. */
+.beat-naming { display: flex; gap: 12px; align-items: stretch; }
+.beat-naming .lcd-input { flex: 1; min-width: 0; }
+.beat-naming .key.wide { flex: none; height: auto; min-height: 40px; }
+
+@media (max-height: 520px) {
+  .menu.sess { max-height: calc(var(--app-h) - 12px - var(--safe-top) - var(--safe-bottom)); padding: 12px 16px; gap: 10px; }
+  .sess-head { gap: 12px; }
+  .sess-head .ind-face { width: 40px !important; height: 40px !important; }
+  .sess-who { gap: 3px; }
+  .sess-clock { font-size: var(--text-lcd); padding: 6px 10px 4px; }
+  .sess-clock .ghost { inset: 6px 10px 4px; }
+  .menu.sess > .sess-body { gap: 12px; }
+  .sess-part > .sess-heading { display: none; } /* the rooms name themselves */
+  .sess-step { padding: 4px 8px 6px; }
+  .sess-scene { font-size: 16px; line-height: 1.4; }
+  .sess-choices { gap: 8px; }
+  .sess-choices:has(> :nth-child(4)) { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .sess-choice { min-height: 44px; padding: 5px 12px 6px; }
+  .sess-choice-text { font-size: var(--text-md); }
+  .sess-result { padding: 12px 14px; }
+  .sess-song { font-size: var(--px-md); }
+  /* The song, the offer and both answers fit without scrolling. */
+  .sess-steps.at-split { display: none; }
+  .sess-result-head { align-items: center; flex-wrap: nowrap; }
+  .sess-made { flex: 1; flex-direction: row; align-items: center; gap: 14px; }
+  .sess-made .sess-song { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sess-made .key.wide { flex: none; }
+  .sess-made .key.wide { height: 32px; }
+  .sess-offer { padding: 8px 14px 9px; gap: 3px; }
+  .sess-asks .sess-option { padding: 7px 12px 8px; }
+}
+
+/* On a phone the panel fills the screen: notices go to the empty corner next to its button. */
+@media (max-height: 520px) {
+  :root:has(.sess) .toasts { top: auto; bottom: calc(12px + var(--safe-bottom)); left: calc(24px + var(--safe-left)); max-width: 50%; transform: none; align-items: flex-start; }
+  :root:has(.sess) .toast:nth-last-child(n + 3) { display: none; }
+}

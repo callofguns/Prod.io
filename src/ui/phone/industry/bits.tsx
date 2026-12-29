@@ -1,21 +1,7 @@
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import type { Person, Song } from '../../../sim/industry';
-import { CLOTHING_COLORS, HAIR_COLORS, HAIR_STYLES, SKIN_TONES, TOP_STYLES, type LookChoice } from '../../../content/looks';
+import { lookOf, type LookChoice } from '../../../content/looks';
 import { paintCharacterSheet } from '../../../game/art/characterArt';
-
-/** Everyone keeps the same face for the whole game: it comes from their id. */
-export function lookOf(id: number): LookChoice {
-  let s = Math.imul(id + 11, 0x9e3779b1) >>> 0;
-  const any = <T,>(list: readonly T[]): T => {
-    s = Math.imul(s ^ (s >>> 15), 0x2c1b3c6d) >>> 0;
-    s = (s ^ (s >>> 12)) >>> 0;
-    return list[s % list.length]!;
-  };
-  return {
-    skin: any(SKIN_TONES).id, hairStyle: any(HAIR_STYLES).id, hairColor: any(HAIR_COLORS).id,
-    top: any(TOP_STYLES).id, topColor: any(CLOTHING_COLORS).id, pantsColor: 'black',
-  };
-}
 
 const HEAD = { x: 1, w: 14, h: 14 };
 const faces = new Map<string, string>();
@@ -75,15 +61,30 @@ export function Cover({ song, size = 40 }: { song: Pick<Song, 'id' | 'artistId'>
   );
 }
 
+/** A scroll back to the list that hasn't happened yet. */
+let returning: { frame: number; to: number } | null = null;
+
 /** Detail pages start at the top, and going back returns to where you were in the list. */
 export function useDetailScroll() {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const body = ref.current?.closest('.phone-body');
     if (!body) return;
-    const before = body.scrollTop;
+    // Coming straight from another detail page: keep the list's position, not that page's.
+    let before = body.scrollTop;
+    if (returning) {
+      cancelAnimationFrame(returning.frame);
+      before = returning.to;
+      returning = null;
+    }
     body.scrollTop = 0;
-    return () => void requestAnimationFrame(() => { body.scrollTop = before; });
+    return () => {
+      const frame = requestAnimationFrame(() => {
+        returning = null;
+        body.scrollTop = before;
+      });
+      returning = { frame, to: before };
+    };
   }, []);
   return ref;
 }

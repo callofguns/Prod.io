@@ -10,8 +10,8 @@ import { paintCanvas } from '../art/painter';
 import { darknessAt } from '../daylight';
 import { settings } from '../../app/settings';
 import { buildNavGrid, cellPoint, findPath, isWalkable, type NavGrid, type Point, type Rect } from '../pathfinding';
-import { LAYOUTS, type AreaLayout, type Interactable } from '../areas/layouts';
-import { CLOTHING_COLORS, HAIR_COLORS, HAIR_STYLES, SKIN_TONES, TOP_STYLES, type LookChoice } from '../../content/looks';
+import { LAYOUTS, type AreaLayout, type Interactable, type Spot } from '../areas/layouts';
+import { CLOTHING_COLORS, HAIR_COLORS, HAIR_STYLES, SKIN_TONES, TOP_STYLES, lookOf, type LookChoice } from '../../content/looks';
 import type { AreaId } from '../../content/city';
 
 export interface SceneDeps {
@@ -69,6 +69,8 @@ export class WorldScene extends Phaser.Scene {
   private pressAt: { x: number; y: number; t: number } | null = null;
   private walkers: Walker[] = [];
   private carClock = 0;
+  /** Artists in the room: here for a session, or hanging out in the lounge. */
+  private visitors: { key: string; sprites: Phaser.GameObjects.GameObject[]; use: Interactable }[] = [];
   private leaving = false;
   private arrow!: Phaser.GameObjects.Image;
   private arrowClock = 0;
@@ -85,6 +87,7 @@ export class WorldScene extends Phaser.Scene {
     this.pathTarget = null;
     this.nearby = null;
     this.walkers = [];
+    this.visitors = [];
     this.glows = [];
     this.sky = null;
     this.leaving = false;
@@ -133,6 +136,8 @@ export class WorldScene extends Phaser.Scene {
       if (l.tint) g.setTint(l.tint);
       return g.setDepth(10_001).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0);
     });
+
+    this.updateVisitors();
 
     const loc = sim.state.player.location;
     const spawn = loc.area === this.areaId && loc.x >= 0
@@ -184,6 +189,8 @@ export class WorldScene extends Phaser.Scene {
         bridge.setPrompt(null);
         this.time.delayedCall(0, () => this.scene.restart(this.deps));
       }),
+      sim.events.on('sessionsChanged', () => this.updateVisitors()),
+      sim.events.on('hour', () => this.updateVisitors()),
       settings.subscribe(() => this.fitCamera()),
       bridge.onLayout(() => this.fitCamera()),
     ];
@@ -230,7 +237,7 @@ export class WorldScene extends Phaser.Scene {
 
   private updateArrow(deltaMs: number): void {
     const id = this.deps.bridge.tutorialTarget;
-    const it = id ? this.layout.interactables.find((i) => i.id === id) : undefined;
+    const it = id ? this.usable().find((i) => i.id === id) : undefined;
     const area = it?.tapAreas[0];
     if (!area) {
       this.arrow.setVisible(false);
@@ -239,6 +246,42 @@ export class WorldScene extends Phaser.Scene {
     this.arrowClock += deltaMs;
     const bob = reducedMotion() ? 0 : Math.round(Math.sin(this.arrowClock / 180) * 2);
     this.arrow.setVisible(true).setPosition(Math.round(area.x + area.w / 2), Math.max(12, area.y - 2 + bob));
+  }
+
+  // ---------- Artists in the room ----------
+
+  /** Everything you can use here right now. Visitors first: they may stand in front of something. */
+  private usable(): Interactable[] {
+    return [...this.visitors.map((v) => v.use), ...this.layout.interactables];
+  }
+
+  private updateVisitors(): void {
+    if (this.leaving) return;
+    const { sim } = this.deps;
+    const wanted: { id: string; key: string; person: number; name: string; at: Spot }[] = [];
+    const guest = sim.sessions.guest();
+    if (guest && this.layout.guest) wanted.push({ id: 'guest', key: `guest-${guest.id}`, person: guest.id, name: guest.name, at: this.layout.guest });
+    const idle = this.layout.lounge ? sim.relations.lounge() : null;
+    if (idle && idle.id !== guest?.id) wanted.push({ id: 'lounge', key: `lounge-${idle.id}`, person: idle.id, name: idle.name, at: this.layout.lounge! });
+    this.visitors = this.visitors.filter((v) => {
+      if (wanted.some((w) => w.key === v.key)) return true;
+      v.sprites.forEach((s) => s.destroy());
+      return false;
+    });
+    for (const w of wanted) {
+      if (this.visitors.some((v) => v.key === w.key)) continue;
+      const { x, y, facing } = w.at;
+      registerCharacter(this, `npc-person-${w.person}`, lookOf(w.person));
+      const side = facing === 'left' || facing === 'right';
+      this.visitors.push({
+        key: w.key,
+        sprites: [
+          this.add.image(x, y, 'shadow').setOrigin(0.5, 0.6).setDepth(y - 0.5),
+          this.add.sprite(x, y, `npc-person-${w.person}`, `${side ? 'side' : facing}-0`).setOrigin(0.5, 1).setFlipX(facing === 'left').setDepth(y),
+        ],
+        use: { id: w.id, label: w.name, zone: { x: x - 22, y: y - 18, w: 44, h: 36 }, tapAreas: [{ x: x - 10, y: y - 28, w: 20, h: 32 }] },
+      });
+    }
   }
 
   // ---------- Street life (view only, not simulated) ----------
@@ -385,7 +428,7 @@ export class WorldScene extends Phaser.Scene {
     const { sim, bridge } = this.deps;
     if (sim.state.clock.paused || sim.activity.isBusy()) return;
     const world = this.cameras.main.getWorldPoint(screenX, screenY);
-    const target = this.layout.interactables.find((it) => it.tapAreas.some((r) => contains(r, world.x, world.y))) ?? null;
+    const target = this.usable().find((it) => it.tapAreas.some((r) => contains(r, world.x, world.y))) ?? null;
     const here = { x: this.player.x, y: this.player.y };
     if (target && contains(target.zone, here.x, here.y)) {
       this.path = null;
@@ -457,7 +500,7 @@ export class WorldScene extends Phaser.Scene {
     const { x, y } = this.player;
     let best: Interactable | null = null;
     let bestDist = Infinity;
-    for (const it of this.layout.interactables) {
+    for (const it of this.usable()) {
       if (!contains(it.zone, x, y)) continue;
       const cx = it.zone.x + it.zone.w / 2;
       const cy = it.zone.y + it.zone.h / 2;

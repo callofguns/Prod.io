@@ -9,7 +9,7 @@ export function SleepOverlay({ session }: { session: Session }) {
   const { sim } = session;
   useSimEvents(sim, ['minute', 'activityChanged']);
   const a = sim.state.activity;
-  if (!a) return null;
+  if (!a || a.kind === 'session') return null; // sessions have their own panel
   const now = toCalendar(sim.state.clock.totalMinutes);
   const until = toCalendar(a.until);
 

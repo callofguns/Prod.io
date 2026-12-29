@@ -41,9 +41,11 @@ function StoreTab({ sim, onOpen, run }: { sim: Simulation; onOpen: (beatId: numb
   const now = sim.state.clock.totalMinutes;
   const active = hub.active();
   const beats = sim.state.studio.beats;
+  // A beat you used in a session belongs to that song, so it can't go back in the store.
+  const used = sim.state.relations.collabs.filter((c) => hub.beat(c.beatId)).reverse();
   const listable = beats.filter((b) => {
     const l = hub.listing(b.id);
-    return !l || l.status === 'unlisted';
+    return (!l || l.status === 'unlisted') && !used.some((c) => c.beatId === b.id);
   }).reverse();
   const sold = store.listings.filter((l) => l.status === 'soldExclusive');
 
@@ -121,6 +123,23 @@ function StoreTab({ sim, onOpen, run }: { sim: Simulation; onOpen: (beatId: numb
                   ]} />
                 </span>
                 <span class="row-amount in">{formatMoney(sale.gross - sale.fee)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {used.length > 0 && (
+        <section>
+          <h3 class="app-heading">Used in your songs</h3>
+          <ul class="rows">
+            {used.map((c) => (
+              <li key={c.id} class="row">
+                <Grade beat={hub.beat(c.beatId)!} />
+                <span class="row-main">
+                  <span class="row-title">{hub.beat(c.beatId)!.title}</span>
+                  <span class="row-sub">On "{c.title}" with {c.artist}</span>
+                </span>
               </li>
             ))}
           </ul>

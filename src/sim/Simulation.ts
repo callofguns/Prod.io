@@ -22,6 +22,10 @@ import { LoopSystem } from './systems/LoopSystem';
 import { SocialSystem } from './systems/SocialSystem';
 import { IndustrySystem } from './systems/IndustrySystem';
 import { CatalogSystem } from './systems/CatalogSystem';
+import { RelationSystem } from './systems/RelationSystem';
+import { SessionSystem } from './systems/SessionSystem';
+import { ReleaseSystem } from './systems/ReleaseSystem';
+import { BeefSystem } from './systems/BeefSystem';
 
 /** A system owns one slice of the game rules. */
 export interface System {
@@ -55,6 +59,10 @@ export class Simulation {
   readonly social: SocialSystem;
   readonly industry: IndustrySystem;
   readonly catalog: CatalogSystem;
+  readonly relations: RelationSystem;
+  readonly sessions: SessionSystem;
+  readonly releases: ReleaseSystem;
+  readonly beef: BeefSystem;
 
   constructor(public state: GameState) {
     this.clock = new ClockSystem(this);
@@ -76,6 +84,10 @@ export class Simulation {
     this.social = new SocialSystem(this);
     this.industry = new IndustrySystem(this);
     this.catalog = new CatalogSystem(this); // after the industry: counts the streams it just added
+    this.relations = new RelationSystem(this);
+    this.sessions = new SessionSystem(this);
+    this.releases = new ReleaseSystem(this); // after the catalog: a new song starts counting tomorrow
+    this.beef = new BeefSystem(this);
     new DebugSystem(this);
   }
 

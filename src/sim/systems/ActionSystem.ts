@@ -4,6 +4,7 @@ import { formatMoney } from '../core/money';
 import { AREAS, DISTRICTS, DOORS, TRANSIT, type DistrictId } from '../../content/city';
 import { NEEDS } from '../../content/living';
 import { BRANDS } from '../../content/brands';
+import { SESSION, SIT_IN } from '../../content/sessions';
 import type { SleepPlan } from './ActivitySystem';
 import type { Meal } from './HomeSystem';
 
@@ -21,6 +22,9 @@ const TITLES: Record<string, string> = {
   groceryCounter: 'Checkout',
   cafeCounter: 'Counter',
   gearCounter: 'Sales counter',
+  studioDesk: 'Front desk',
+  lounge: 'Lounge',
+  guest: 'Your session',
 };
 
 export interface ActionOption {
@@ -117,7 +121,8 @@ export class ActionSystem implements System {
         return { enter: { label: 'Go home', detail: 'Your studio apartment', check: free, run: () => sim.city.enter('apartment') } };
       case 'groceryDoor':
       case 'gearStoreDoor':
-      case 'cafeDoor': {
+      case 'cafeDoor':
+      case 'studioDoor': {
         const area = DOORS[objectId]!;
         return {
           enter: {
@@ -174,6 +179,43 @@ export class ActionSystem implements System {
             },
           },
         };
+      case 'guest': {
+        const p = sim.sessions.guest();
+        const b = sim.sessions.here();
+        if (!p || !b) return {};
+        return {
+          start: {
+            label: 'Start the session',
+            detail: `With ${p.name}, about ${SESSION.hours} hours`,
+            check: () => sim.sessions.startBlocker(),
+            run: () => {
+              sim.events.emit('sessionRequested', {});
+              return { ok: true };
+            },
+          },
+          cancel: { label: 'Call it off', detail: `${p.name} won't like it`, check: free, run: () => sim.dispatch('cancelSession', { bookingId: b.id }) },
+        };
+      }
+      case 'lounge': {
+        const p = sim.relations.lounge();
+        return {
+          hi: {
+            label: p ? `Talk to ${p.name}` : 'Look around',
+            detail: p ? 'Introduce yourself, 15 min' : 'Artists come by in the afternoon',
+            check: () => free() ?? (!p ? 'Nobody is around.' : sim.relations.find(p.id)?.met ? 'You already know each other. Write to them.' : null),
+            run: () => sim.dispatch('sayHi', {}),
+          },
+        };
+      }
+      case 'studioDesk':
+        return {
+          watch: {
+            label: `Sit in on a session, ${formatMoney(SIT_IN.price)}`,
+            detail: `Watch the engineer for ${SIT_IN.minutes} min, better Vocal Engineering`,
+            check: () => free() ?? (sim.state.player.cash < SIT_IN.price ? 'Not enough money.' : sim.state.needs.energy < 15 ? 'Too tired to pay attention.' : null),
+            run: () => sim.sessions.sitIn(),
+          },
+        };
       default:
         return {};
     }
@@ -183,6 +225,8 @@ export class ActionSystem implements System {
   title(objectId: string): string {
     const area = DOORS[objectId];
     if (area) return AREAS[area].name;
+    const who = objectId === 'guest' ? this.sim.sessions.guest() : objectId === 'lounge' ? this.sim.relations.lounge() : null;
+    if (who) return who.name;
     return TITLES[objectId] ?? objectId;
   }
 }

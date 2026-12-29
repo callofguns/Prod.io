@@ -97,6 +97,24 @@ export function DebugPanel({ session, onClose, onQuitToTitle }: Props) {
             const r = sim.dispatch('debugBlowUp', {});
             if (!r.ok) bridge.toast(r.error, 'bad');
           }}>Blow up a song</button>
+          <button class="key wide" onClick={() => {
+            const r = sim.dispatch('debugReleaseSong', { uncredited: true });
+            if (!r.ok) bridge.toast(r.error, 'bad');
+          }}>Song without credit</button>
+        </div>
+      </section>
+
+      <section>
+        <p class="silk">People</p>
+        <div class="debug-row">
+          <button class="key wide" onClick={() => {
+            const r = sim.dispatch('debugSession', {});
+            if (!r.ok) bridge.toast(r.error, 'bad');
+          }}>Session now</button>
+          <button class="key wide" onClick={() => {
+            const r = sim.dispatch('debugBeef', {});
+            if (!r.ok) bridge.toast(r.error, 'bad');
+          }}>Beef</button>
         </div>
       </section>
 

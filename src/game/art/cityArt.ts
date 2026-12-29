@@ -273,15 +273,22 @@ function paintMidtown(p: Painter) {
   p.r(442, 72, 13, 24, C.glass);
   p.r(457, 72, 13, 24, C.glass);
 
-  // A recording studio (opens up in a later update).
+  // Midtown Sound, the recording studio.
   roofline(p, 512, 128, 24);
   brickWall(p, 512, 24, 128, 72, '#4a4a52', '#3c3c44');
   cornice(p, 512, 128, 24, '#2a2a30');
-  sign(p, 576, 32, 'MIDTOWN SOUND', P.red, C.white);
-  window2(p, 528, 52, 20, 16);
-  window2(p, 604, 52, 20, 16);
-  p.box(568, 64, 16, 28, '#2a2a30', P.ink);
-  p.r(574, 76, 4, 4, P.red); // "on air" light
+  sign(p, 576, 32, 'MIDTOWN SOUND', P.red, C.white, 2);
+  for (const x of [522, 600]) {
+    shopWindow(p, x, 58, 30, 26, (pp) => {
+      // A level meter in neon.
+      for (let i = 0; i < 6; i++) {
+        const h = [6, 12, 9, 16, 7, 11][x === 522 ? i : 5 - i]!;
+        pp.r(x + 4 + i * 4, 80 - h, 2, h, i % 2 ? P.amber : '#ff6a4a');
+      }
+    });
+  }
+  door(p, 568, 68, '#2a2a30', false);
+  p.box(573, 73, 6, 5, '#ff6a4a', P.ink); // the red light: recording
 
   ground(p);
   for (let y = CURB_Y + 4; y < STREET_H - 2; y += 6) p.r(16, y, 24, 3, C.white);
