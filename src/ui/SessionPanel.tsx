@@ -22,7 +22,7 @@ import { Icon } from './components/Icon';
 import { Face } from './phone/industry/bits';
 
 const ROLES = { rapper: 'rapper', singer: 'singer', producer: 'producer' } as const;
-const pct = (share: number) => `${Math.round(share * 100)}%`;
+const pct = (share: number) => `${Math.round(share * 1000) / 10}%`;
 const deal = (d: SongDeal) => (d.advance > 0 ? `${formatMoney(d.advance)} now and ${pct(d.share)}` : pct(d.share));
 
 interface Props {

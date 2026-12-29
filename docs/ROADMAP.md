@@ -36,9 +36,9 @@ Shipped as one update (owner's choice). Downtown moved to a later milestone; Eas
 - InstaSnap + ViewTube type-beat channel: posting, followers, views driving BeatHub traffic.
 - **Playtest:** a full early-game loop across the city.
 
-## Milestone 3 — The Living Industry (in progress)
+## Milestone 3 — The Living Industry ✅ done
 Three updates: 1. The industry: artists, rivals, Top 50, Chirp ✅  2. Songs on your beats: streams, credits, royalties ✅
-3. DMs, relationships, sessions at home and Midtown Sound, your own releases
+3. DMs, relationships, sessions at home and Midtown Sound, your own releases ✅
 
 - NPC artists/producers with career state machines and daily abstract simulation.
 - Trend system with charts; Chirp news feed.

@@ -14,7 +14,7 @@ export const until = (minute: number, now: number) => {
   const h = Math.max(0, Math.round((minute - now) / 60));
   return h >= 24 ? `${Math.round(h / 24)} d` : `${h} h`;
 };
-export const percent = (share: number) => `${Math.round(share * 100)}%`;
+export const percent = (share: number) => `${Math.round(share * 1000) / 10}%`;
 
 /** Pick a deal (cash against royalty), then accept, counter or decline. */
 function DealTable({ sim, offer, run, declineLabel }: { sim: Simulation; offer: Offer; run: Run; declineLabel: string | null }) {

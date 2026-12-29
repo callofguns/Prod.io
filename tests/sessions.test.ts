@@ -458,3 +458,15 @@ it('someone who keeps saying "not now" comes around', () => {
   sim.sessions.book(p, now(sim) + MINUTES_PER_DAY);
   expect(c.turnedDown).toBe(0);
 });
+
+describe('haggling over any share', () => {
+  it('always changes the deal by the step it promises, even for the smallest shares', () => {
+    const sim = newSim();
+    for (const share of [0.5, 0.3, 0.17, 0.06, 0.03, 0.02, 0.01]) {
+      const offer = { share, advance: 0 };
+      expect(sim.sessions.askFor(offer, 'more').share).toBeCloseTo(share + SPLIT.step(share), 6);
+      expect(sim.sessions.askFor(offer, 'less').share).toBeCloseTo(share - SPLIT.step(share), 6);
+      expect(sim.sessions.askFor(offer, 'less').share).toBeGreaterThan(0);
+    }
+  });
+});

@@ -213,7 +213,7 @@ quality and your name on it (Streamly, Chirp, artist pages).
   Total streams also lift your store's reputation (up to +25%).
 - Calibrated over five months for a busy producer: royalties are pocket money at first and about $550-2,200 a
   month by month five, next to roughly $7,000-10,000 from leases; the first lease blows up around day 35-70.
-- Missing credits come with update 3 (DMs, grudges and beef).
+- Some artists leave your name off (3-20% by personality, less for friends): see §7.2.
 
 ## 6. Social media and platforms (the phone)
 
@@ -273,6 +273,28 @@ the player *and* from rival producers.
 Each relationship is a 0–100 stat with history. It rises from good collabs, paying on time,
 gifts, studio hangs and shout-outs; it drops from ghosting, bad deals, broken contracts and
 beef. It gates collabs, features, placements, rates and introductions (friends of friends).
+
+**As built (Milestone 3, update 3): people, sessions, releases.** You know two people on day one: Mo Lavelle
+and Rui Midnight. Everyone else starts as a stranger.
+- **DMs** are in InstaSnap. Each line has a tone (honest, hype, funny, direct, relaxed) and each personality likes
+  some and hates others. Replies take a while. Artists up to 10 fame above you answer a cold hello about 65-78%
+  of the time, 10-20 above about half, stars almost never. Daily good talk makes someone Warm in 4-5 days and a Friend in
+  about 25; dinner, shout-outs, sessions and beats speed it up, silence fades it. About 1-6 people write to you a week.
+- **Sessions** need Warm. Small unsigned artists come to your place (3 moments); others want Midtown Sound (4 moments,
+  Room B $35 or Room A $75 an hour, 3 hours). Quality = artist's talent, your beat, the room, your Vocal Engineering, genre
+  fit and how the moments went. The beat leaves the store. Not showing up costs a lot of goodwill; they may flake too. Each
+  "not now" makes the next yes more likely. $30 to sit in with an engineer teaches Vocal Engineering.
+- **The split:** unsigned artists offer about 50% when small, 30% at fame 40, 17% at 50 and 3-6% for the famous. Signed
+  ones offer 1-2% and an advance, and their label releases the song. You can ask once for more, or give some away.
+- **Releases** are a tab in BeeMI: distribution costs $24.99 a year; pick a Friday (a week ahead gets a playlist pitch),
+  promo ($0, $60, $180, $500) and a friend as a feature (15% off the top). Artists get impatient after 30 days
+  and leak the song after 60, with half your share. Royalties still need the BeeMI membership.
+- **Missing credits:** about 1 song in 15. The money is held (if you're a member) until you fix it: a DM, a $40 claim (7-12
+  days, they won't like it) or a call-out on Chirp.
+- **Beef** lasts up to 3 rounds: clap back (win or lose big), joke, settle in private, stay quiet. It brings followers and
+  moves what people think of you, which fades again and moves store traffic by at most 20%. Your own call-outs: every 21 days.
+- Calibrated over five months: sessions add about a third to a half on top of beat sales by months 4-5 and almost nothing in
+  month 1; a nice player gets 0-2 beefs, a careless one 7-10.
 
 ### 7.3 Trends
 Each genre and subgenre has a popularity curve that moves via a seeded random walk,
@@ -348,7 +370,8 @@ Getting around: walking, bus (cheap, slow), rideshare (fast, costs money), and l
 **As built (Milestone 2):** Eastside (your building, Kwik Mart, bus stop, the road to Midtown) and
 Midtown (Noise Depot, Grindhouse Café, bus stop, closed shops for later). Shops keep hours and send you
 out at closing: Kwik Mart 7-23 (groceries cheaper than delivery, into your fridge), Noise Depot 10-20,
-Grindhouse Café 7-19 (coffee for energy, food, an hour off for mood). The phone's Maps app lists places,
+Grindhouse Café 7-19 (coffee for energy, food, an hour off for mood). Midtown Sound 10-24 (since Milestone 3, update 3:
+sessions, artists in the lounge, an engineer to learn from). The phone's Maps app lists places,
 hours and Ryda rides.
 
 ## 11. Character creation

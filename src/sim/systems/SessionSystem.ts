@@ -257,7 +257,7 @@ export class SessionSystem implements System {
   askFor(offer: SongDeal, ask: 'more' | 'less'): SongDeal {
     const dir = ask === 'more' ? 1 : -1;
     const share = offer.share + dir * SPLIT.step(offer.share);
-    return { share: Math.round(share * 100) / 100, advance: Math.round((offer.advance * (1 + dir * SPLIT.advanceStep)) / 2500) * 2500 };
+    return { share: Math.round(share * 1000) / 1000, advance: Math.round((offer.advance * (1 + dir * SPLIT.advanceStep)) / 2500) * 2500 };
   }
 
   moreOdds(p: Person): number {
