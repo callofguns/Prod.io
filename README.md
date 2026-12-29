@@ -3,7 +3,7 @@
 A 2D top-down music-industry tycoon game. Start as a bedroom producer and build
 an entertainment empire in a living city.
 
-Status: **v1-beta.11**. Milestones 0-3 done: a bedroom producer who
+Status: **v1-beta.12**. Milestones 0-3 done: a bedroom producer who
 makes beats, sells them on BeatHub, pays rent and levels up (with a guided tutorial), walks Eastside and Midtown, buys gear and
 loops, and grows an InstaSnap and ViewTube audience. Plays on desktop and iPhone (landscape). The living industry
 is in: artists, charts, songs on your beats, DMs, studio sessions, your own releases and beef. Next: Milestone 4 (Studio Owner).
