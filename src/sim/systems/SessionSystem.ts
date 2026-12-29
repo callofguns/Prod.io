@@ -87,6 +87,7 @@ export class SessionSystem implements System {
       flakes: this.state.sessions > 0 && nextFloat(this.state.rng) < SESSION.flake[p.trait] * (1.2 - bond / 100), reminded: false,
     });
     this.state.bookings.sort((a, b) => a.at - b.at);
+    this.sim.relations.contact(p.id).turnedDown = 0;
     this.changed();
     return null;
   }

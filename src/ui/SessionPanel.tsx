@@ -354,7 +354,7 @@ function Done({ made, artist, onDone }: { made: { song: Collab; advance: number;
     <>
       <div class="sess-body">
         <h3 class="sess-song">"{song.title}" is done</h3>
-        <p class="sess-scene">{good ? `${artist} plays it three more times on the way out.` : `${artist} leaves without saying much.`}</p>
+        <p class="sess-scene">{!good ? `${artist} leaves without saying much.` : song.quality >= 55 ? `${artist} plays it three more times on the way out.` : `${artist} had a good time, even if the song still sounds rough.`}</p>
         <div class="sess-offer">
           {label && out ? (
             <>

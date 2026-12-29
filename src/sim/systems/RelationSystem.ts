@@ -321,7 +321,10 @@ export class RelationSystem implements System {
       case 'work': {
         const gap = p.fame - this.standing();
         if (gap > 32 && c.bond < BOND.close && !lucky((c.bond - 40) / 90)) return say(ANSWERS.workBig, 0, '');
-        if (lucky(0.55 + (c.bond - BOND.warm) / 50 - Math.max(0, gap) / 60 + taste * 0.1)) return say(ANSWERS.workYes, Math.max(0, taste), 'You planned a session', { ask: this.makeAsk('when') });
+        // Every "not now" makes a yes more likely, so nobody keeps you waiting forever.
+        const patience = (c.turnedDown ?? 0) * 0.2;
+        c.turnedDown = (c.turnedDown ?? 0) + 1;
+        if (lucky(0.55 + (c.bond - BOND.warm) / 50 - Math.max(0, gap) / 60 + taste * 0.1 + patience)) return say(ANSWERS.workYes, Math.max(0, taste), 'You planned a session', { ask: this.makeAsk('when') });
         return say(ANSWERS.workNo, Math.min(0, taste), 'Asked at a bad time');
       }
       case 'intro': {

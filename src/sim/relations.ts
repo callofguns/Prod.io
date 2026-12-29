@@ -62,6 +62,8 @@ export interface Contact {
   wait: Partial<Record<TopicId | 'gift' | 'shoutOut' | 'freeBeat', number>>;
   /** What moved the relationship, newest last. */
   log: { day: number; delta: number; why: string }[];
+  /** Times they said "not now" to a session since the last one you planned. */
+  turnedDown?: number;
 }
 
 export interface Booking {

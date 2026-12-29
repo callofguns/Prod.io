@@ -82,7 +82,8 @@ export class ViewBridge {
 
   toast(text: string, tone: Toast['tone'] = 'info'): void {
     const toast = { id: this.nextToastId++, text, tone };
-    this.toasts = [...this.toasts.slice(-2), toast];
+    // Saying the same thing twice only moves it to the end.
+    this.toasts = [...this.toasts.filter((t) => t.text !== text).slice(-2), toast];
     this.notify();
     setTimeout(() => {
       this.toasts = this.toasts.filter((t) => t.id !== toast.id);
