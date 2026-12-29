@@ -47,10 +47,10 @@ interface Props {
 }
 
 export function Phone({ sim, app, onOpenApp, onClose, onError }: Props) {
-  useSimEvents(sim, ['minute', 'inboxChanged', 'offersChanged', 'catalogChanged']);
+  useSimEvents(sim, ['minute', 'inboxChanged', 'offersChanged', 'catalogChanged', 'relationsChanged']);
   const t = toCalendar(sim.state.clock.totalMinutes);
   const unread = sim.messages.unreadCount();
-  const badges: Partial<Record<AppId, number>> = { messages: unread, beathub: sim.beathub.waiting(), beemi: sim.state.catalog.unseen };
+  const badges: Partial<Record<AppId, number>> = { messages: unread, beathub: sim.beathub.waiting(), beemi: sim.state.catalog.unseen, instasnap: sim.relations.unread(), chirp: sim.beef.yourTurn() ? 1 : 0 };
   const current = APPS.find((a) => a.id === app);
   const [back, setBack] = useState<PhoneBack | null>(null);
 

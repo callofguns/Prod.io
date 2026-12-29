@@ -157,7 +157,7 @@ export class RelationSystem implements System {
   private waiting(c: Contact | undefined, key: keyof Contact['wait']): string | undefined {
     const left = (c?.wait[key] ?? 0) - this.now;
     if (left <= 0) return undefined;
-    return left < DAY ? 'Give it a bit of time.' : `Again in ${Math.ceil(left / DAY)} days.`;
+    return left <= DAY ? 'Give it a bit of time.' : `Again in ${Math.ceil(left / DAY)} days.`;
   }
 
   /** What you can bring up right now. */
@@ -193,7 +193,7 @@ export class RelationSystem implements System {
     if (ask.id === 'flaked') return [plain('flakedOk'), plain('flakedMad'), plain('flakedLeave')];
     const place = this.sim.sessions.placeName(this.sim.sessions.placeFor(p));
     return [
-      ...(ask.slots ?? []).filter((at) => at > this.now + 60).map((at) => ({ choice: `slot:${at}`, text: `${this.when(at)}.`, detail: place })),
+      ...(ask.slots ?? []).filter((at) => at > this.now + 60).map((at) => ({ choice: `slot:${at}`, text: `${this.when(at)}.`, detail: `At ${place}` })),
       plain('later'),
     ];
   }
@@ -261,6 +261,11 @@ export class RelationSystem implements System {
   private delay(p: Person): number {
     const [lo, hi] = p.fame > this.standing() + 25 && this.bond(p.id) < BOND.friend ? DM.bigNameDelay : DM.delay;
     return this.now + nextInt(this.state.rng, lo, hi);
+  }
+
+  /** Your message in the chat, without a topic (like settling beef from Chirp). */
+  wrote(p: Person, text: string): void {
+    this.mine(this.contact(p.id), text);
   }
 
   private mine(c: Contact, text: string): void {
@@ -367,7 +372,7 @@ export class RelationSystem implements System {
       if (a.peace) this.madePeace(p, c);
       else if (a.bond !== 0) this.change(c.id, a.bond, a.why);
       if (a.ask) this.refreshAsk(a.ask, p);
-      this.hear(p, a.text, a.ask ?? null, a.bond >= 3 ? 'up' : a.bond < 0 ? 'down' : undefined);
+      this.hear(p, a.text, a.ask ?? null, a.bond >= 3 ? 'up' : a.bond <= -2 ? 'down' : undefined);
       if (a.credit?.agreed) this.sim.catalog.fixCredit(a.credit.placementId);
       else if (a.credit) this.sim.catalog.refuseCredit(a.credit.placementId);
       if (a.skill) {
@@ -379,7 +384,7 @@ export class RelationSystem implements System {
   }
 
   private madePeace(p: Person, c: Contact): void {
-    if (this.state.beef?.id === p.id) this.sim.beef.settled();
+    if (this.state.beef?.id === p.id) return this.sim.beef.settled();
     c.bond = Math.max(c.bond, 24);
     c.log.push({ day: toCalendar(this.now).day, delta: 0, why: 'You made peace' });
   }
@@ -404,6 +409,9 @@ export class RelationSystem implements System {
     const option = this.answers(personId).find((o) => o.choice === choice);
     if (!option) return fail('That is no longer possible.');
     const beat = ask.beatId !== undefined ? this.sim.beathub.beat(ask.beatId) : undefined;
+    const at = choice.startsWith('slot:') ? Number(choice.slice(5)) : null;
+    const clash = at === null ? null : this.sim.sessions.book(p, at);
+    if (clash) return fail(clash);
     c.ask = null;
     this.mine(c, option.text);
     const reply = (lines: Lines, bond: number, why: string, extra: Record<string, string> = {}) => {
@@ -414,10 +422,7 @@ export class RelationSystem implements System {
       const taste = TASTE[p.trait][tone];
       reply(this.reaction(p, taste), talkEffect(p.trait, tone, c.bond), taste > 0 ? 'A good answer' : taste < 0 ? 'Not the answer they wanted' : 'You talked');
       if (ask.id === 'copied' && taste < 0) this.sim.beef.provoke(p, 'copied');
-    } else if (choice.startsWith('slot:')) {
-      const at = Number(choice.slice(5));
-      const blocked = this.sim.sessions.book(p, at);
-      if (blocked) return fail(blocked);
+    } else if (at !== null) {
       const t = this.when(at);
       reply(PLAIN_ANSWERS.booked, 1, 'You planned a session', { time: t.charAt(0).toUpperCase() + t.slice(1), place: this.sim.sessions.placeName(this.sim.sessions.placeFor(p)) });
     } else if (choice === 'later') reply(ANSWERS.cancel, -1, 'You put them off');

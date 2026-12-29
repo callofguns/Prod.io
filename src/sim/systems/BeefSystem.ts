@@ -76,7 +76,8 @@ export class BeefSystem implements System {
   callOutBlocker(p: Person): string | null {
     if (this.state.beef) return this.state.beef.id === p.id ? 'It is already going.' : 'One fight at a time.';
     const left = this.state.callOutAt - this.now;
-    return left > 0 ? `People are tired of it. Again in ${Math.ceil(left / MINUTES_PER_DAY)} days.` : null;
+    const days = Math.ceil(left / MINUTES_PER_DAY);
+    return left > 0 ? `People are tired of it. Again in ${days === 1 ? 'a day' : `${days} days`}.` : null;
   }
 
   /** The posts you could call them out with. */
@@ -193,6 +194,7 @@ export class BeefSystem implements System {
       return ok;
     }
     if (move === 'settle') {
+      this.sim.relations.wrote(p, this.comebacks().find((c) => c.id === move)!.text);
       if (this.roll() < this.settleOdds(p)) {
         this.sim.relations.tell(p, 'peaceYes');
         this.settled();
@@ -234,6 +236,7 @@ export class BeefSystem implements System {
     if (!p) return;
     const c = this.sim.relations.contact(p.id);
     c.bond = Math.max(c.bond, BEEF.settled);
+    c.log.push({ day: toCalendar(this.now).day, delta: 0, why: 'You made peace' });
     say(this.sim.state.industry, p, 'peaceYou', this.now + 45, { you: this.sim.state.player.alias });
     sortChirps(this.sim.state.industry);
     this.end('settled');
