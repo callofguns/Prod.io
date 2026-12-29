@@ -1,3 +1,4 @@
+import { useState } from 'preact/hooks';
 import type { Simulation } from '../../../sim/Simulation';
 import { PLAYER_ID, short, type Person, type Song } from '../../../sim/industry';
 import { INDUSTRY, LANDMARKS, STAGE_NAMES, TRAIT_NAMES } from '../../../content/industry';
@@ -8,6 +9,10 @@ import { ChirpCard } from './ChirpCard';
 import { Facts } from '../../components/Facts';
 import { Icon } from '../../components/Icon';
 import { usePhoneBack } from '../back';
+import { Chat } from '../social/Chat';
+import { CallOut } from '../social/CallOut';
+import { Bond, BondHistory } from '../social/bits';
+import { BRANDS } from '../../../content/brands';
 
 const ROLE_NAMES = { rapper: 'Rapper', singer: 'Singer', producer: 'Producer' } as const;
 
@@ -24,15 +29,31 @@ function songRole(song: Song, p: Person, sim: Simulation): string {
   return song.featId === p.id ? `Featured on ${lead}` : `Produced for ${lead}`;
 }
 
-/** Everything public about an artist or producer. Shared by Streamly and Chirp. */
-export function PersonPage({ sim, personId, backTo, onBack, onOpen }: {
+interface PageProps {
   sim: Simulation; personId: number; backTo: string; onBack: () => void; onOpen: (id: number) => void;
-}) {
-  useSimEvents(sim, ['industryChanged', 'hour', 'beatSold']);
+}
+
+/** Everything public about an artist or producer, and the way to reach them. Shared by every app that lists people. */
+export function PersonPage(props: PageProps) {
+  const [view, setView] = useState<'page' | 'chat' | 'callOut'>('page');
   const top = useDetailScroll();
+  const { sim, personId } = props;
+  const p = sim.industry.person(personId);
+  const back = () => setView('page');
+  return (
+    <div class="dm-fill" ref={top}>
+      {view === 'chat' && p ? <Chat sim={sim} personId={personId} backTo={p.name} onBack={back} />
+        : view === 'callOut' && p ? <CallOut sim={sim} person={p} onBack={back} />
+          : <Profile {...props} onChat={() => setView('chat')} onCallOut={() => setView('callOut')} />}
+    </div>
+  );
+}
+
+function Profile({ sim, personId, backTo, onBack, onOpen, onChat, onCallOut }: PageProps & { onChat: () => void; onCallOut: () => void }) {
+  useSimEvents(sim, ['industryChanged', 'hour', 'beatSold', 'relationsChanged']);
   usePhoneBack(backTo, onBack);
   const p = sim.industry.person(personId);
-  if (!p) return <div class="app" ref={top}><p class="app-empty">This account is gone.</p></div>;
+  if (!p) return <div class="app"><p class="app-empty">This account is gone.</p></div>;
 
   const follows = sim.industry.follows(p.id);
   const songs = sim.industry.songsOf(p.id);
@@ -43,7 +64,7 @@ export function PersonPage({ sim, personId, backTo, onBack, onOpen }: {
   const change = monthChange(p);
 
   return (
-    <div class="app" ref={top}>
+    <div class="app">
       <section class="ind-hero">
         <Face person={p} size={64} />
         <div class="ind-hero-text">
@@ -51,14 +72,24 @@ export function PersonPage({ sim, personId, backTo, onBack, onOpen }: {
           <Facts class="ind-meta" items={[`${GENRES[p.genre].name} ${ROLE_NAMES[p.role].toLowerCase()}`, TRAIT_NAMES[p.trait]]} />
           <p class="ind-meta"><span class={`ind-stage ${p.stage}`}>{STAGE_NAMES[p.stage]}</span> {p.active ? sim.industry.labelName(p) : 'Retired'}</p>
         </div>
-        <button class={follows ? 'ghost-button' : 'order'} aria-pressed={follows}
+        <button class={follows ? 'ghost-button' : 'order quiet'} aria-pressed={follows}
           onClick={() => sim.dispatch('followPerson', { personId: p.id, follow: !follows })}>{follows ? 'Following' : 'Follow'}</button>
       </section>
+
+      {p.active && (
+        <section class="dm-reach">
+          <Bond sim={sim} personId={p.id} />
+          <button class="order" onClick={onChat}>Message</button>
+        </section>
+      )}
 
       <p class="ind-listeners"><strong>{short(sim.industry.listeners(p))}</strong> monthly listeners{change !== null && <span class={`ind-move ${change > 0 ? 'up' : 'down'}`} aria-label={`${change > 0 ? 'Up' : 'Down'} ${Math.abs(change)} percent this month`}><Icon name={change > 0 ? 'up' : 'down'} scale={1} />{Math.abs(change)}%</span>}</p>
       {bio && <p class="ind-bio">{bio}</p>}
       {bought > 0 && <p class="ind-note">Bought {bought} beat{bought === 1 ? '' : 's'} from you.</p>}
+      {sim.state.relations.beef?.id === p.id && <p class="ind-note feud">Beef with you.</p>}
       {feud && <p class="ind-note feud">Beef with <button class="link-button" onClick={() => onOpen(feud.id)}>{feud.name}</button></p>}
+
+      <BondHistory sim={sim} personId={p.id} name={p.name} />
 
       <section>
         <h3 class="app-heading">{p.role === 'producer' ? 'Produced lately' : 'Songs'}</h3>
@@ -84,6 +115,8 @@ export function PersonPage({ sim, personId, backTo, onBack, onOpen }: {
           <ul class="chirp-feed">{posts.map((c) => <ChirpCard key={c.id} sim={sim} chirp={c} />)}</ul>
         </section>
       )}
+
+      {p.active && sim.state.relations.beef?.id !== p.id && <button class="link-button danger-link" onClick={onCallOut}>Call out on {BRANDS.microblog}</button>}
     </div>
   );
 }

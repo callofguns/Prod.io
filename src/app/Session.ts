@@ -39,6 +39,8 @@ export class Session {
     this.sim.events.on('songReleased', ({ artist, title, beatTitle }) => {
       this.bridge.toast(`${artist} released "${title}" on your beat "${beatTitle}".`, 'good');
     });
+    this.sim.events.on('dmReceived', ({ name }) => this.bridge.toast(`DM from ${name}.`));
+    this.sim.events.on('beefPost', ({ name }) => this.bridge.toast(`${name} posted about you on ${BRANDS.microblog}.`, 'bad'));
     this.sim.events.on('messageReceived', ({ message }) => this.bridge.toast(`New message from ${message.from}.`));
   }
 

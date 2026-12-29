@@ -4,6 +4,7 @@ import { BRANDS } from '../../../content/brands';
 import { useSimEvents } from '../../hooks/useSim';
 import { ChirpCard } from './ChirpCard';
 import { PersonPage } from './PersonPage';
+import { BeefCard } from '../social/BeefCard';
 
 /** Chirp: what the industry is talking about. */
 export function ChirpApp({ sim }: { sim: Simulation }) {
@@ -18,6 +19,7 @@ export function ChirpApp({ sim }: { sim: Simulation }) {
         <button role="tab" aria-selected={tab === 'all'} class="tab" onClick={() => setTab('all')}>For you</button>
         <button role="tab" aria-selected={tab === 'following'} class="tab" onClick={() => setTab('following')}>Following</button>
       </div>
+      <BeefCard sim={sim} onOpen={setPerson} />
       {feed.length === 0 ? (
         <p class="app-empty">{sim.state.industry.following.length === 0
           ? 'Tap someone\'s post and follow them to see their posts here.'

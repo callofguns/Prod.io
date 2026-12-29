@@ -3,20 +3,16 @@ import type { Simulation } from '../../sim/Simulation';
 import type { SocialPost } from '../../sim/core/state';
 import { INSTASNAP } from '../../content/social';
 import { formatMoney } from '../../sim/core/money';
-import { MINUTES_PER_DAY, MINUTES_PER_HOUR } from '../../sim/core/time';
 import { useSimEvents } from '../hooks/useSim';
 import { Facts } from '../components/Facts';
+import { ago } from './format';
 import { PlayerFace } from './industry/bits';
+import { PersonPage } from './industry/PersonPage';
+import { Chat } from './social/Chat';
+import { DmList } from './social/DmList';
 
 export const compact = (n: number) =>
   n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1).replace('.0', '')}M` : n >= 10_000 ? `${(n / 1000).toFixed(1).replace('.0', '')}K` : n.toLocaleString('en-US');
-
-export const ago = (minute: number, now: number) => {
-  const m = now - minute;
-  if (m < MINUTES_PER_HOUR) return `${Math.max(1, m)} min ago`;
-  if (m < MINUTES_PER_DAY) return `${Math.floor(m / MINUTES_PER_HOUR)} h ago`;
-  return `${Math.floor(m / MINUTES_PER_DAY)} d ago`;
-};
 
 type Run = (r: { ok: true } | { ok: false; error: string }) => boolean;
 
@@ -52,8 +48,36 @@ function PostCard({ sim, post, run }: { sim: Simulation; post: SocialPost; run: 
   );
 }
 
-/** InstaSnap: post beat snippets, watch them spread, pay to boost them. */
+type Open = { kind: 'chat' | 'person'; id: number };
+
+/** InstaSnap: your posts, and your DMs with everyone in the industry. */
 export function InstaSnapApp({ sim, onError }: { sim: Simulation; onError: (msg: string) => void }) {
+  useSimEvents(sim, ['relationsChanged', 'sessionsChanged', 'hour']);
+  const [tab, setTab] = useState<'posts' | 'dms'>('posts');
+  const [open, setOpen] = useState<Open | null>(null);
+  const chat = (id: number) => setOpen({ kind: 'chat', id });
+
+  if (open?.kind === 'chat') {
+    return <Chat key={open.id} sim={sim} personId={open.id} backTo="DMs" onBack={() => setOpen(null)} onProfile={() => setOpen({ kind: 'person', id: open.id })} />;
+  }
+  if (open) return <PersonPage key={open.id} sim={sim} personId={open.id} backTo="chat" onBack={() => chat(open.id)} onOpen={(id) => setOpen({ kind: 'person', id })} />;
+
+  const unread = sim.relations.unread();
+  return (
+    <div class="app">
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected={tab === 'posts'} class="tab" onClick={() => setTab('posts')}>Posts</button>
+        <button role="tab" aria-selected={tab === 'dms'} class="tab" onClick={() => setTab('dms')}>
+          DMs{unread > 0 && <span class="dm-count">{unread}<span class="visually-hidden"> unread</span></span>}
+        </button>
+      </div>
+      {tab === 'posts' ? <Posts sim={sim} onError={onError} /> : <DmList sim={sim} onOpen={chat} />}
+    </div>
+  );
+}
+
+/** Post beat snippets, watch them spread, pay to boost them. */
+function Posts({ sim, onError }: { sim: Simulation; onError: (msg: string) => void }) {
   useSimEvents(sim, ['socialChanged', 'cashChanged', 'beatFinished', 'hour']);
   const [picking, setPicking] = useState(false);
   const { insta } = sim.state.social;
@@ -66,7 +90,7 @@ export function InstaSnapApp({ sim, onError }: { sim: Simulation; onError: (msg:
   const alias = sim.state.player.alias;
 
   return (
-    <div class="app">
+    <>
       <section class="snap-profile">
         <PlayerFace look={sim.state.player.look} size={56} />
         <div>
@@ -104,6 +128,6 @@ export function InstaSnapApp({ sim, onError }: { sim: Simulation; onError: (msg:
           <ul class="snap-feed">{posts.slice(0, 20).map((p) => <PostCard key={p.id} sim={sim} post={p} run={run} />)}</ul>
         )}
       </section>
-    </div>
+    </>
   );
 }
