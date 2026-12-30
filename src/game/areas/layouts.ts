@@ -6,6 +6,9 @@ import type { Rect } from '../pathfinding';
 import { registerApartmentArt, ROOM_H, ROOM_W, TILE, DOOR_X, DOOR_W } from '../art/apartmentArt';
 import { registerCityArt, CURB_Y, FACADE_BOTTOM, STREET_H, STREET_W } from '../art/cityArt';
 import { registerInteriorArt } from '../art/interiorArt';
+import { registerOwnStudioArt } from '../art/ownStudioArt';
+import { brickhouse, dock, foundry } from './ownStudios';
+import type { EquipmentSlot, SiteId } from '../../content/business';
 
 /**
  * Everything the world scene needs to build one area: its art, solid
@@ -34,6 +37,8 @@ export interface PropDef {
   /** Defaults to the sprite's bottom edge (y-sorting). */
   depth?: number;
   flipX?: boolean;
+  /** The texture is `key-level`, following this part of your studio's equipment. */
+  equipment?: EquipmentSlot;
 }
 
 export interface NpcDef {
@@ -67,6 +72,11 @@ export interface AreaLayout {
   /** Where an artist stands when they're here for a session, and who is hanging out. */
   guest?: Spot;
   lounge?: Spot;
+  /** Your own studio: where people stand in each bookable room, and where your manager works. */
+  rooms?: { client: Spot; engineer: Spot }[];
+  manager?: Spot;
+  /** The board above the door of a building you can rent (centre x, top y). */
+  siteSigns?: { site: SiteId; x: number; y: number }[];
   /** Streets only: traffic lanes (car y) and the sidewalk band pedestrians use. */
   street?: { lanes: number[]; walkY: [number, number] };
 }
@@ -217,7 +227,7 @@ const eastside: AreaLayout = {
   street: { lanes: LANES, walkY: [WALK_TOP + 4, WALK_BOTTOM - 4] },
 };
 
-const midLamps = [100, 260, 460, 600];
+const midLamps = [100, 260, 460, 558];
 const midtown: AreaLayout = {
   width: STREET_W,
   height: STREET_H,
@@ -227,6 +237,7 @@ const midtown: AreaLayout = {
     ...midLamps.map(lamp),
     ...busProps(BUS_X_MID),
     { key: 'sign-to-eastside', x: 12, y: WALK_TOP - 4 },
+    { key: 'sign-to-arts', x: 592, y: WALK_TOP - 4 },
     { key: 'bench', x: 200, y: WALK_TOP + 2 },
     { key: 'tree', x: 336, y: WALK_BOTTOM - 40 },
     { key: 'tree', x: 528, y: WALK_BOTTOM - 40 },
@@ -246,6 +257,7 @@ const midtown: AreaLayout = {
     streetDoor('studioDoor', 'Midtown Sound', 568),
     busStop(BUS_X_MID),
     { id: 'toEastside', label: 'Walk to Eastside', zone: { x: 0, y: WALK_TOP, w: 44, h: WALK_BOTTOM - WALK_TOP }, tapAreas: [{ x: 0, y: WALK_TOP - 4, w: 56, h: 40 }] },
+    { id: 'toArts', label: 'Walk to the Arts District', zone: { x: 598, y: WALK_TOP, w: 42, h: WALK_BOTTOM - WALK_TOP }, tapAreas: [{ x: 590, y: WALK_TOP - 4, w: 50, h: 40 }] },
   ],
   spawns: {
     gearStore: doorSpawn(144),
@@ -254,11 +266,67 @@ const midtown: AreaLayout = {
     busStop: { x: BUS_X_MID + 50, y: WALK_TOP + 22, facing: 'left' },
     curb: { x: 300, y: WALK_BOTTOM - 4, facing: 'up' },
     edge: { x: 60, y: WALK_TOP + 20, facing: 'right' },
+    edgeEast: { x: 586, y: WALK_TOP + 26, facing: 'left' },
   },
   defaultSpawn: 'busStop',
   lighting: 'street',
   lights: midLamps.map(lampLight),
   npcs: [],
+  street: { lanes: LANES, walkY: [WALK_TOP + 4, WALK_BOTTOM - 4] },
+};
+
+const BUS_X_ARTS = 402;
+const artsLamps = [64, 214, 380, 504, 616];
+const arts: AreaLayout = {
+  width: STREET_W,
+  height: STREET_H,
+  register: registerCityArt,
+  background: 'street-arts',
+  props: [
+    ...artsLamps.map(lamp),
+    ...busProps(BUS_X_ARTS),
+    { key: 'sign-to-midtown-west', x: 12, y: WALK_TOP - 4 },
+    { key: 'bench', x: 268, y: WALK_TOP + 2 },
+    { key: 'tree', x: 160, y: WALK_BOTTOM - 40 },
+    { key: 'tree', x: 570, y: WALK_BOTTOM - 40 },
+    { key: 'trash', x: 360, y: WALK_BOTTOM - 14 },
+    { key: 'hydrant', x: 250, y: WALK_BOTTOM - 10 },
+  ],
+  colliders: streetColliders([
+    ...artsLamps.map(lampCollider),
+    ...busColliders(BUS_X_ARTS),
+    { x: 268, y: WALK_TOP + 6, w: 28, h: 8 },
+    { x: 166, y: WALK_BOTTOM - 6, w: 16, h: 6 },
+    { x: 576, y: WALK_BOTTOM - 6, w: 16, h: 6 },
+    { x: 360, y: WALK_BOTTOM - 5, w: 10, h: 5 },
+    { x: 250, y: WALK_BOTTOM - 4, w: 8, h: 4 },
+  ]),
+  interactables: [
+    streetDoor('realtyDoor', 'Keystone Realty', 128),
+    streetDoor('dockDoor', 'The Loading Dock', 232),
+    streetDoor('brickhouseDoor', 'The Brickhouse', 316),
+    streetDoor('foundryDoor', 'The Foundry', 536),
+    busStop(BUS_X_ARTS),
+    { id: 'toMidtown', label: 'Walk to Midtown', zone: { x: 0, y: WALK_TOP, w: 44, h: WALK_BOTTOM - WALK_TOP }, tapAreas: [{ x: 0, y: WALK_TOP - 4, w: 56, h: 40 }] },
+  ],
+  spawns: {
+    realty: doorSpawn(128),
+    dock: doorSpawn(232),
+    brickhouse: doorSpawn(316),
+    foundry: doorSpawn(536),
+    busStop: { x: BUS_X_ARTS + 50, y: WALK_TOP + 22, facing: 'left' },
+    curb: { x: 330, y: WALK_BOTTOM - 4, facing: 'up' },
+    edge: { x: 60, y: WALK_TOP + 20, facing: 'right' },
+  },
+  defaultSpawn: 'busStop',
+  lighting: 'street',
+  lights: [
+    ...artsLamps.map(lampLight),
+    { x: 214, y: 58, scale: 1.1, tint: 0xffc88a }, { x: 420, y: 60, scale: 1.1, tint: 0xffe0b0 }, // string lights
+    { x: 544, y: 64, scale: 0.9, tint: 0xffc060 },
+  ],
+  npcs: [],
+  siteSigns: [{ site: 'dock', x: 214, y: 48 }, { site: 'brickhouse', x: 324, y: 57 }, { site: 'foundry', x: 544, y: 48 }],
   street: { lanes: LANES, walkY: [WALK_TOP + 4, WALK_BOTTOM - 4] },
 };
 
@@ -398,4 +466,38 @@ const studio: AreaLayout = {
   lounge: { x: 90, y: 142, facing: 'right' },
 };
 
-export const LAYOUTS: Record<AreaId, AreaLayout> = { apartment, eastside, midtown, grocery, gearStore, cafe, studio, arts: midtown, realty: studio, dock: studio, brickhouse: studio, foundry: studio };
+const realty: AreaLayout = {
+  width: ROOM_W,
+  height: ROOM_H,
+  register: registerOwnStudioArt,
+  background: 'room-realty',
+  props: [
+    { key: 'realty-desk', x: 106, y: 76 },
+    { key: 'model-table', x: 28, y: 96 },
+    { key: 'plant', x: 20, y: 36 },
+    { key: 'plant', x: 254, y: 36 },
+    { key: 'bench', x: 226, y: 112 },
+  ],
+  colliders: [
+    ...roomWalls(),
+    { x: 106, y: 84, w: 76, h: 20 },
+    { x: 116, y: 52, w: 56, h: 32 }, // behind the desk
+    { x: 28, y: 104, w: 52, h: 18 },
+    { x: 22, y: 54, w: 10, h: 6 },
+    { x: 256, y: 54, w: 10, h: 6 },
+    { x: 226, y: 116, w: 28, h: 8 },
+  ],
+  interactables: [
+    roomDoor('exit', 'Go outside'),
+    { id: 'realtyCounter', label: 'See studios', zone: { x: 98, y: 102, w: 92, h: 22 }, tapAreas: [{ x: 106, y: 54, w: 76, h: 50 }, { x: 28, y: 96, w: 52, h: 28 }] },
+  ],
+  spawns: { door: DOOR_SPAWN },
+  defaultSpawn: 'door',
+  lighting: 'shop',
+  lights: [],
+  npcs: [clerk('npc-realtor', 144, 85, { skin: 'tone2', hairStyle: 'short', hairColor: 'blonde', top: 'hoodie', topColor: 'olive', pantsColor: 'black' })],
+};
+
+export const LAYOUTS: Record<AreaId, AreaLayout> = {
+  apartment, eastside, midtown, grocery, gearStore, cafe, studio, arts, realty, dock, brickhouse, foundry,
+};

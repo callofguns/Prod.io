@@ -2,7 +2,7 @@ import type { Simulation, System } from '../Simulation';
 import { fail, type CommandResult } from '../core/commands';
 import { formatMoney } from '../core/money';
 import { formatClock, toCalendar } from '../core/time';
-import { AREAS, DISTRICTS, DISTRICT_ORDER, DOORS, TRANSIT, type DistrictId } from '../../content/city';
+import { AREAS, DISTRICTS, DISTRICT_ORDER, DOORS, districtInText, TRANSIT, type DistrictId } from '../../content/city';
 import { SITES, type SiteId } from '../../content/business';
 import { NEEDS } from '../../content/living';
 import { BRANDS } from '../../content/brands';
@@ -159,7 +159,7 @@ export class ActionSystem implements System {
         return Object.fromEntries(DISTRICT_ORDER.filter((d) => d !== sim.city.district()).map((to) => {
           const q = sim.city.quote(to, 'bus');
           return [to, {
-            label: `Bus to ${DISTRICTS[to].name}`,
+            label: `Bus to ${districtInText(to)}`,
             detail: 'error' in q ? undefined : `${formatMoney(q.price)}, next bus in ${sim.city.nextBus()} min, about ${q.minutes} min total`,
             check: () => ('error' in q ? q.error : null),
             run: () => sim.dispatch('travel', { to, mode: 'bus' }),
@@ -171,7 +171,7 @@ export class ActionSystem implements System {
         const to: DistrictId = objectId === 'toMidtown' ? 'midtown' : objectId === 'toArts' ? 'arts' : 'eastside';
         return {
           walk: {
-            label: `Walk to ${DISTRICTS[to].name}`,
+            label: `Walk to ${districtInText(to)}`,
             detail: `${TRANSIT.walk.minutes} min, free, a little tiring`,
             check: () => free() ?? (sim.state.needs.energy < 10 ? 'Too tired to walk that far.' : null),
             run: () => sim.dispatch('travel', { to, mode: 'walk' }),

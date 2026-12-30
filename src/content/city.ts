@@ -15,6 +15,9 @@ export const DISTRICTS = {
 } as const;
 export type DistrictId = keyof typeof DISTRICTS;
 
+/** A district's name inside a sentence. */
+export const districtInText = (d: DistrictId) => (d === 'arts' ? 'the ' : '') + DISTRICTS[d].name;
+
 /** The districts from west to east: you can walk to the one next door. */
 export const DISTRICT_ORDER: DistrictId[] = ['eastside', 'midtown', 'arts'];
 export const districtsApart = (a: DistrictId, b: DistrictId) => Math.abs(DISTRICT_ORDER.indexOf(a) - DISTRICT_ORDER.indexOf(b));
