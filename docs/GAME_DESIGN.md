@@ -365,7 +365,8 @@ Numbers live in `src/content/business.ts`, packs in `src/content/packs.ts`.
 | The Foundry | 3 | $2,400 | $340,000 | many |
 
 - **Terms**: renting takes two weeks' deposit, back when you leave. Buying is cash or a mortgage (25% down, 15 years,
-  credit score 640+). Selling costs 6%. Three missed rents end the lease; the equipment stays yours.
+  credit score 640+). Selling costs 6%. Three missed rents end the lease; the equipment stays yours. Without a studio
+  the team leaves with their last pay; moving straight to another one brings them along.
 - **Sound** (0-100) is the building plus four things you upgrade in three steps each: microphones, desk, acoustics,
   lounge. It decides who comes, what they'll pay, your reviews, how good your own sessions get (up to +10) and gives
   your beats up to +5% when you make them there. Upgraded things break now and then and need a repair.

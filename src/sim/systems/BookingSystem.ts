@@ -386,6 +386,21 @@ export class BookingSystem implements System {
     return Math.round((w.wage * Math.min(7, today - w.paidDay)) / 7);
   }
 
+  /** What these people still get if they go today. */
+  lastPay(workers: Worker[]): Cents {
+    const today = toCalendar(this.now).day;
+    return workers.reduce((sum, w) => sum + this.owed(w, today), 0);
+  }
+
+  /** You gave up the studio: everyone gets what they're owed (if there's anything to pay with) and leaves. */
+  disband(paid: boolean): void {
+    const today = toCalendar(this.now).day;
+    for (const w of [...this.state.staff]) {
+      if (paid) this.payWorker(w, this.owed(w, today), 'Last pay');
+      this.gone(w);
+    }
+  }
+
   private payWorker(w: Worker, amount: Cents, what: string): void {
     if (amount <= 0) return;
     this.sim.economy.record(-amount, `${what}: ${w.name}, ${ROLES[w.role].name.toLowerCase()}`, 'studio');

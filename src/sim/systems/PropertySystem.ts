@@ -122,7 +122,7 @@ export class PropertySystem implements System {
     if (this.sim.activity.isBusy()) return 'You are busy.';
     if (this.sim.bookings.running().length > 0) return 'Wait until the sessions in your studio are done.';
     if (how === 'mortgage' && this.sim.state.finance.credit < PROPERTY.mortgage.minCredit) return `${BRANDS.bank} wants a credit score of ${PROPERTY.mortgage.minCredit}. Yours is ${this.sim.state.finance.credit}.`;
-    const need = this.terms(site, how).now - this.payout();
+    const need = this.terms(site, how).now - this.payout() + this.sim.bookings.lastPay(this.sim.bookings.tooMany(SITES[site].rooms));
     if (this.sim.state.player.cash < need) return `You need ${formatMoney(need)} on your account.`;
     return null;
   }
@@ -181,7 +181,7 @@ export class PropertySystem implements System {
     this.sim.events.emit('debtsChanged', { debts: this.sim.state.finance.debts, credit: this.sim.state.finance.credit });
   }
 
-  /** Clears out the current place. Staff, equipment and reviews stay with you. */
+  /** Clears out the current place. Equipment and reviews stay with you. */
   private close(): void {
     const here = this.inside();
     this.sim.bookings.closed();
@@ -190,12 +190,20 @@ export class PropertySystem implements System {
     this.sim.sessions.moved();
   }
 
+  /** Why you can't give up your studio right now, or null. */
+  leaveBlocker(): string | null {
+    if (this.sim.bookings.running().length > 0) return 'Wait until the sessions in your studio are done.';
+    const left = this.sim.state.player.cash + this.payout() - this.sim.bookings.lastPay(this.state.staff);
+    return left < 0 ? `You are ${formatMoney(-left)} short of what you still owe.` : null;
+  }
+
   private leave(): CommandResult {
     if (!this.state.lease) return fail('You have no studio.');
     if (this.sim.city.area() !== 'realty') return fail(`Come by ${BRANDS.realty} in the Arts District.`);
-    if (this.sim.bookings.running().length > 0) return fail('Wait until the sessions in your studio are done.');
-    if (this.sim.state.player.cash + this.payout() < 0) return fail('Selling would not cover your mortgage.');
+    const blocked = this.leaveBlocker();
+    if (blocked) return fail(blocked);
     this.settle();
+    this.sim.bookings.disband(true);
     this.close();
     return this.changed();
   }
@@ -217,7 +225,8 @@ export class PropertySystem implements System {
     this.sim.bookings.cost(rent);
     lease.missed = paid ? 0 : lease.missed + 1;
     if (lease.missed < PROPERTY.maxMissed) return;
-    this.sim.messages.send(BRANDS.realty, `Your lease on ${s.name} has ended`, `We didn't get rent for ${PROPERTY.maxMissed} weeks, so we had to give ${s.name} to someone else and keep the deposit. Your equipment is in storage until you find a new place.`);
+    this.sim.messages.send(BRANDS.realty, `Your lease on ${s.name} has ended`, `We didn't get rent for ${PROPERTY.maxMissed} weeks, so we had to give ${s.name} to someone else and keep the deposit. Your team has gone home, and your equipment is in storage until you find a new place.`);
+    this.sim.bookings.disband(false);
     this.close();
     this.changed();
   }

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { newSim, nextDay, today } from './helpers/people';
+import { newSim, nextDay, skip, today } from './helpers/people';
 import { dollars } from '../src/sim/core/money';
 
 it('names the engineers who do not fit in a smaller studio, and pays only them', () => {
@@ -21,4 +21,38 @@ it('names the engineers who do not fit in a smaller studio, and pays only them',
   expect(sim.dispatch('takeSite', { site: 'dock', how: 'rent' }).ok).toBe(true);
   expect(sim.state.player.cash).toBe(expected);
   expect(sim.bookings.engineers().some((w) => w.id === extra[0]!.id)).toBe(false);
+});
+
+it('pays the team and lets them go when you give the studio up', () => {
+  const sim = newSim(3);
+  sim.economy.record(dollars(20_000), 'Gift', 'income');
+  sim.city.moveTo('realty', 'door');
+  sim.dispatch('takeSite', { site: 'dock', how: 'rent' });
+  for (const w of [...sim.state.business.applicants]) sim.dispatch('hire', { workerId: w.id });
+  nextDay(sim, 2);
+  skip(sim, 13 * 60);
+  sim.state.business.bookings = [];
+  sim.city.moveTo('realty', 'door');
+  const expected = sim.state.player.cash + sim.property.payout() - sim.bookings.lastPay(sim.state.business.staff);
+  expect(sim.dispatch('leaveSite', {})).toEqual({ ok: true });
+  expect(sim.state.player.cash).toBe(expected);
+  expect(sim.state.business.staff).toHaveLength(0);
+  expect(sim.bookings.weeklyCosts()).toBe(0);
+});
+
+it('never lets a move leave you below zero', () => {
+  const sim = newSim(3);
+  sim.economy.record(dollars(60_000), 'Gift', 'income');
+  sim.city.moveTo('realty', 'door');
+  sim.dispatch('takeSite', { site: 'brickhouse', how: 'rent' });
+  for (const w of [...sim.state.business.applicants]) sim.dispatch('hire', { workerId: w.id });
+  nextDay(sim, 5);
+  sim.state.business.bookings = [];
+  sim.city.moveTo('realty', 'door');
+  const need = sim.property.terms('dock', 'rent').now - sim.property.payout() + sim.bookings.lastPay(sim.bookings.tooMany(1));
+  sim.state.player.cash = Math.max(0, need) - 1;
+  if (need > 0) expect(sim.dispatch('takeSite', { site: 'dock', how: 'rent' }).ok).toBe(false);
+  sim.state.player.cash = Math.max(0, need);
+  expect(sim.dispatch('takeSite', { site: 'dock', how: 'rent' }).ok).toBe(true);
+  expect(sim.state.player.cash).toBeGreaterThanOrEqual(0);
 });

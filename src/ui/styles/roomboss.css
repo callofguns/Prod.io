@@ -95,3 +95,8 @@
   .realty-bill { padding: 9px 14px; gap: 5px; }
   .realty-total { padding-top: 7px; }
 }
+
+/* The small text buttons above charts: big enough to tap. */
+@media (pointer: coarse) {
+  .chart-toggle { min-height: 36px; padding-inline: 10px; }
+}

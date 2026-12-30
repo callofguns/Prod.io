@@ -5,7 +5,6 @@ import { BRANDS } from '../content/brands';
 import { PROPERTY, SITES, SITE_IDS, STAFF, type SiteId } from '../content/business';
 import type { Tenure } from '../sim/systems/PropertySystem';
 import type { Cents } from '../sim/core/money';
-import { toCalendar } from '../sim/core/time';
 import { useSimEvents } from './hooks/useSim';
 import { Facts } from './components/Facts';
 import { count, money } from './phone/roomboss/parts';
@@ -106,16 +105,16 @@ function Confirm({ sim, plan, onBack, onSign }: { sim: Simulation; plan: Plan; o
     const extra = bookings.tooMany(s.rooms);
     if (extra.length > 0) {
       then.push(`There is only space for ${count(s.rooms * STAFF.engineersPerRoom, 'engineer')}, so ${extra.map((w) => w.name).join(' and ')} ${extra.length === 1 ? 'has' : 'have'} to go.`);
-      const today = toCalendar(sim.state.clock.totalMinutes).day;
-      const pay = extra.reduce((sum, w) => sum + bookings.owed(w, today), 0);
+      const pay = bookings.lastPay(extra);
       if (pay > 0) lines.push({ what: `Last pay for ${count(extra.length, 'engineer')}`, amount: -pay });
     }
   } else if (old) {
     title = lease!.tenure === 'own' ? `Sell ${old.name}` : `Leave ${old.name}`;
     then.push('Bookings are cancelled. Your equipment goes into storage until you find a new place.');
-    if (sim.state.business.staff.length > 0) then.push('Your team waits until you open the next place.');
-    if (bookings.running().length > 0) blocked = 'Wait until the sessions in your studio are done.';
-    else if (sim.state.player.cash + property.payout() < 0) blocked = 'Selling would not cover your mortgage.';
+    const { staff } = sim.state.business;
+    if (staff.length > 0) then.push('Your team gets their last pay and leaves. If you move straight to another studio, they come along.');
+    if (bookings.lastPay(staff) > 0) lines.push({ what: 'Last pay for your team', amount: -bookings.lastPay(staff) });
+    blocked = property.leaveBlocker();
   }
   if (old && lease) {
     if (lease.tenure === 'rent') {

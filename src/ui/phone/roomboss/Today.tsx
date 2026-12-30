@@ -28,8 +28,8 @@ export function TodayTab({ sim, run, onStarted }: TabProps & { onStarted: () => 
     <>
       <section>
         <div class="tiles rb-tiles" role="group" aria-label="Last 7 days">
-          <Tile label="Earned" value={money(week.income)} />
-          <Tile label="Costs" value={money(week.costs)} />
+          <Tile label="Earned" value={money(Math.round(week.income / 100) * 100)} />
+          <Tile label="Costs" value={money(Math.round(week.costs / 100) * 100)} />
           <Tile label="Rating" value={b.reviews.length ? bookings.stars().toFixed(1) : 'New'} />
         </div>
         <p class="app-empty tiles-note">
