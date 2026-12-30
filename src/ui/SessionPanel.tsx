@@ -204,7 +204,7 @@ function Setup({ session, person: p, onClose, onStart }: {
       </div>
       <div class="menu-actions sess-foot">
         <button class="key wide light" onClick={onClose}>Not yet <span class="cap key-only">Esc</span></button>
-        <p class="menu-note sess-foot-note">{blocked ?? `About ${SESSION.hours} hours. The beat you pick comes off ${BRANDS.beatStore}.`}</p>
+        <p class="menu-note sess-foot-note">{blocked ?? `${place === 'own' ? 'Free in your own studio. ' : ''}About ${SESSION.hours} hours. The beat you pick comes off ${BRANDS.beatStore}.`}</p>
         <button class="key wide" disabled={!!blocked || beatId === null} onClick={() => onStart(beatId!, room)}>
           {price > 0 ? `Start for ${formatMoney(price)}` : 'Start'}
         </button>

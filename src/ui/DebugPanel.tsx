@@ -5,6 +5,7 @@ import { MINUTES_PER_DAY, START_MINUTE, formatClock, toCalendar } from '../sim/c
 import { deleteSave } from '../save/SaveStore';
 import { useSimEvents } from './hooks/useSim';
 import { backgroundById } from '../content/backgrounds';
+import { SITES, SITE_IDS } from '../content/business';
 
 function savedAgo(ts: number | null): string {
   if (ts === null) return 'Not this session';
@@ -115,6 +116,22 @@ export function DebugPanel({ session, onClose, onQuitToTitle }: Props) {
             const r = sim.dispatch('debugBeef', {});
             if (!r.ok) bridge.toast(r.error, 'bad');
           }}>Beef</button>
+        </div>
+      </section>
+
+      <section>
+        <p class="silk">Studio</p>
+        <div class="debug-row">
+          {SITE_IDS.map((site) => (
+            <button key={site} class="key wide" onClick={() => {
+              const r = sim.dispatch('debugStudio', { site });
+              if (r.ok) sim.dispatch('debugGoTo', { area: site });
+            }}>{SITES[site].name.replace('The ', '')}</button>
+          ))}
+          <button class="key wide" onClick={() => {
+            const r = sim.dispatch('debugClients', {});
+            if (!r.ok) bridge.toast(r.error, 'bad');
+          }}>Client now</button>
         </div>
       </section>
 

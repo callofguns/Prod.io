@@ -11,8 +11,9 @@ import { GEAR_SLOTS, GEAR_SLOT_NAMES } from '../../content/gear';
 
 /** Who you are: background, skills (with progress to the next level) and courses. */
 export function ProfileApp({ sim }: { sim: Simulation }) {
-  useSimEvents(sim, ['skillsChanged', 'learningChanged', 'beatFinished', 'gearChanged', 'socialChanged']);
+  useSimEvents(sim, ['skillsChanged', 'learningChanged', 'beatFinished', 'gearChanged', 'socialChanged', 'businessChanged']);
   const setup = sim.gear.setup();
+  const site = sim.property.site();
   const { player, learning, studio } = sim.state;
   const best = studio.beats.reduce<number | null>((m, b) => (m === null || b.quality.score > m ? b.quality.score : m), null);
 
@@ -35,8 +36,15 @@ export function ProfileApp({ sim }: { sim: Simulation }) {
         </p>
       </section>
 
+      {site && (
+        <section>
+          <h3 class="app-heading">{sim.state.business.name}</h3>
+          <Facts class="row-sub" items={[site.name, `Sound ${sim.property.sound()}`, sim.state.business.reviews.length > 0 && `${sim.bookings.stars().toFixed(1)} stars`, sim.state.business.staff.length > 0 && `Team of ${sim.state.business.staff.length}`]} />
+        </section>
+      )}
+
       <section>
-        <h3 class="app-heading">Studio gear</h3>
+        <h3 class="app-heading">Your gear</h3>
         <Facts class="row-sub" items={[`Beat quality ×${sim.gear.qualityFactor().toFixed(2)}`, `${Math.round(sim.gear.speedFactor() * 100)}% time per beat`]} />
         <ul class="rows">
           {GEAR_SLOTS.map((slot) => {

@@ -6,7 +6,7 @@ import { Icon } from './components/Icon';
 export function ActionMenu({ session }: { session: Session }) {
   const { sim, bridge } = session;
   useBridge(bridge);
-  useSimEvents(sim, ['fridgeChanged', 'needsChanged', 'hour', 'cashChanged', 'sessionsChanged', 'relationsChanged']);
+  useSimEvents(sim, ['fridgeChanged', 'needsChanged', 'hour', 'cashChanged', 'sessionsChanged', 'relationsChanged', 'businessChanged']);
   const objectId = bridge.actionsFor;
   if (!objectId) return null;
   const options = sim.actions.list(objectId);

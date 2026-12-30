@@ -87,6 +87,11 @@ export class BookingSystem implements System {
     return this.state.bookings.filter((b) => b.status !== 'booked');
   }
 
+  /** Artists standing in your studio because you said you'd run their session. */
+  waitingForYou(): number {
+    return this.state.bookings.filter((b) => b.status === 'waiting').length;
+  }
+
   /** Everything still to come, soonest first. */
   upcoming(): ClientBooking[] {
     return [...this.state.bookings].sort((a, b) => a.start - b.start || a.room - b.room);
@@ -370,6 +375,12 @@ export class BookingSystem implements System {
     return this.changed();
   }
 
+  /** The engineers who don't fit in a place with this many rooms: the least skilled go first. */
+  tooMany(rooms: number): Worker[] {
+    const all = this.engineers().sort((a, b) => a.skill - b.skill);
+    return all.slice(0, Math.max(0, all.length - rooms * STAFF.engineersPerRoom));
+  }
+
   /** Pay for the days since the last payday. */
   owed(w: Worker, today: number): Cents {
     return Math.round((w.wage * Math.min(7, today - w.paidDay)) / 7);
@@ -444,9 +455,7 @@ export class BookingSystem implements System {
 
   /** You have the keys: people can apply, and tomorrow fills up tonight. */
   opened(): void {
-    const seats = (this.sim.property.site()?.rooms ?? 1) * STAFF.engineersPerRoom;
-    const extra = this.engineers().sort((a, b) => a.skill - b.skill).slice(0, Math.max(0, this.engineers().length - seats));
-    for (const w of extra) {
+    for (const w of this.tooMany(this.sim.property.site()?.rooms ?? 1)) {
       this.payWorker(w, this.owed(w, toCalendar(this.now).day), 'Last pay');
       this.gone(w);
       this.sim.messages.send(w.name, 'Good luck in the new place', 'There is no room for me in the smaller studio, so I took another job. It was good working with you.');
