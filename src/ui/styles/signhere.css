@@ -1,0 +1,76 @@
+/* SignHere: your record label. */
+.sh-good { color: var(--good); }
+.sh-bad, .sh-alert { color: var(--bad); }
+.sh-alert, .sh-new { font-weight: 600; }
+.sh-new { color: var(--lcd-on); }
+.sh-small { font-family: var(--font-body); font-size: 11px; }
+.sh-block { color: var(--lcd-on); font-weight: 600; }
+.sh-go { width: 100%; margin-top: 14px; padding-block: 11px 13px; }
+.sh-dry { margin-top: 12px; }
+
+.sh-tiles { grid-template-columns: 1.1fr 1fr 1.1fr; margin-top: 12px; }
+.sh-tiles:has(> :nth-child(2):last-child) { grid-template-columns: 1fr 1.2fr; margin-top: 0; }
+.sh-tiles .tile { min-width: 0; }
+.sh-sum:has(> :nth-child(2):last-child) { grid-template-columns: 1.9fr 1fr; }
+
+.sh-two, .sh-three, .sh-slots, .sh-budgets { display: grid; gap: 8px; margin-top: 10px; }
+.sh-two { grid-template-columns: 1fr 1fr; }
+.sh-three, .sh-slots { grid-template-columns: repeat(3, 1fr); }
+.sh-budgets { grid-template-columns: repeat(4, 1fr); }
+.sh-two .deal-option, .sh-budgets .deal-option { min-height: 40px; justify-content: center; }
+.sh-two .deal-option:disabled, .sh-three .deal-option:disabled, .sh-budgets .deal-option:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: 0 0 0 2px var(--glass-line); }
+
+.sh-listeners { display: flex; flex-direction: column; align-items: flex-end; gap: 0; }
+.sh-split-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sh-split-head .sh-listeners { flex-direction: row; align-items: center; gap: 8px; }
+.sh-split-head .ind-move { margin: 0; }
+
+.sh-potential { display: inline-flex; align-items: center; gap: 8px; }
+.sh-pips { display: inline-flex; gap: 3px; }
+.sh-pips span { width: 8px; height: 8px; background: var(--glass-low); box-shadow: inset 0 0 0 1px var(--glass-soft); }
+.sh-pips .sh-pip-on { background: var(--lcd-on); box-shadow: none; }
+.sh-potential-line { margin: 0; font-size: var(--text-sm); font-weight: 600; }
+.sh-potential-line .sh-pips span { width: 12px; height: 12px; }
+.sh-bond { margin-top: 4px; }
+
+.sh-history { margin: 0; }
+.sh-bars { display: flex; align-items: flex-end; gap: 3px; height: 52px; padding: 6px; background: var(--glass-low); box-shadow: 0 0 0 2px var(--glass-line); }
+.sh-bars span { flex: 1; background: #7d6a4c; }
+.sh-bars span:last-child { background: var(--lcd-on); }
+.sh-history figcaption { display: flex; justify-content: space-between; margin-top: 8px; font-size: var(--text-xs); color: var(--glass-soft); }
+
+.sh-line { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.sh-line .app-empty { margin: 0; }
+.sh-offer { align-items: flex-start; }
+.sh-offer-end { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.sh-offer-end .row-sub { font-weight: 600; }
+.sh-deal { margin-top: 6px; }
+
+.sh-card { padding: 14px; background: var(--glass-low); box-shadow: 0 0 0 2px var(--glass-line); }
+.sh-card-alert { box-shadow: 0 0 0 2px var(--lcd-on); }
+.sh-card-bad { margin-top: 10px; box-shadow: 0 0 0 2px var(--bad); }
+.sh-card-title { margin: 0; font-family: var(--font-display); font-size: var(--px-sm); line-height: 1; color: var(--lcd-on); }
+.sh-card-bad .sh-card-title { color: var(--bad); }
+.sh-card-alert .dm-lines { margin-top: 12px; }
+section > .sh-card { margin-top: 10px; }
+.sh-quote { margin: 10px 0 0; font-size: var(--text-sm); line-height: 1.45; }
+.sh-cancel { padding: 10px 0 0; }
+
+.sh-genres { margin-top: 10px; }
+.sh-list-head { display: flex; align-items: center; justify-content: space-between; margin: 8px 0 2px; }
+.sh-list-head .app-empty { margin: 0; font-size: var(--text-xs); }
+
+.sh-left { margin-left: 6px; color: var(--bad); }
+.sh-fit { margin-left: 6px; font-size: var(--text-xs); font-weight: 600; color: var(--glass-soft); }
+.sh-fit.sh-good { color: var(--good); }
+.sh-fit.sh-bad { color: var(--bad); }
+.sh-part { min-width: 44px; }
+.sh-channel .step { width: 34px; height: 34px; }
+
+.sh-amounts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+.sh-books { margin-top: 6px; }
+.sh-total .row-title { font-weight: 700; }
+.sh-total { border-top: 2px solid var(--glass-soft); }
+.sh-have { flex: none; }
+.sh-card-alert .dm-line { align-self: stretch; max-width: none; text-align: left; }
+.sh-out .ind-sub { white-space: normal; }

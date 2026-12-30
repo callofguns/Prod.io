@@ -10,6 +10,7 @@ import './ui/styles/social.css';
 import './ui/styles/session.css';
 import './ui/styles/releases.css';
 import './ui/styles/roomboss.css';
+import './ui/styles/signhere.css';
 import './ui/styles/mobile.css';
 import { App } from './ui/App';
 import { applyMotionSetting, settings } from './app/settings';
