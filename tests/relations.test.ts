@@ -66,7 +66,7 @@ describe('what you can say', () => {
   });
 
   it('keeps every written line inside the placeholders that exist', () => {
-    const known = ['you', 'song', 'genre', 'beat', 'other', 'time', 'place', 'hit'];
+    const known = ['label', 'you', 'song', 'genre', 'beat', 'other', 'time', 'place', 'hit'];
     const texts: string[] = [];
     const walk = (v: unknown): void => {
       if (typeof v === 'string') texts.push(v);

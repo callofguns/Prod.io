@@ -134,6 +134,18 @@ means editing data, not code. Parody brand names live in one file.
   use the place `own` and take up a room (`bookings.roomFor`). A mortgage is a normal `Debt`.
 - Artists in your rooms are the world objects `client0` to `client2`, one per room, spawned from `bookings.inRooms()`.
 
+## Your label (Milestone 5)
+- State: `GameState.label` (account, books, contracts, songs, staff, tips; its own random stream), types in `src/sim/label.ts`.
+- `ScoutSystem` covers everything before a signature (who would come, reports, tips, the meeting), `LabelSystem` everything
+  after it (recording, campaigns, releases, monthly statements, moods, staff).
+- Your label has the id `yours` (`YOUR_LABEL`) next to the content labels. Always look labels up with `labelOf(state, id)` or
+  `industry.labelName(person)`, never `labelById`, or your own label comes back empty.
+- Released songs are normal industry songs with `yours` set, so charts, Streamly and trends treat them like any other. NPC release
+  and contract rules skip your artists.
+- The label has its own cash. Only `moveLabelMoney`, `foundLabel` and your producer share cross over to `player.cash`.
+- A meeting is a `Booking` with `meeting: true`: the artist shows up as the usual guest, takes no room, and the talk
+  runs in `MeetingPanel` from `label.meeting`, so it survives a reload.
+
 ## Tutorial
 
 - Steps live in `src/app/tutorialSteps.ts`: Mo's text, CSS selectors to highlight (elements carry

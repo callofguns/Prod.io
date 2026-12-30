@@ -1,5 +1,6 @@
 import type { EquipmentSlot, HoursId, SiteId } from '../../content/business';
 import type { PackKind } from '../../content/packs';
+import type { CampaignSplit, LabelDealId } from '../../content/label';
 import type { Cents } from './money';
 import type { Facing } from './state';
 import type { Speed } from './time';
@@ -101,6 +102,24 @@ export interface SimCommands {
   makePack: { kind: PackKind; beatIds: number[]; title: string };
   setPackPrice: { packId: number; price: Cents };
   listPack: { packId: number; on: boolean };
+  foundLabel: { name: string; money: Cents };
+  renameLabel: { name: string };
+  /** Your money into the label (positive) or out of it (negative). */
+  moveLabelMoney: { amount: Cents };
+  orderReport: { personId: number };
+  inviteArtist: { personId: number; at: number };
+  startMeeting: Record<string, never>;
+  offerDeal: { kind: LabelDealId };
+  pushDeal: { what: 'advance' | 'share' };
+  signDeal: Record<string, never>;
+  leaveMeeting: Record<string, never>;
+  /** `split` is percent of the budget per channel, in steps of CAMPAIGN.step. */
+  planLabelRelease: { songId: number; day: number; budget: Cents; split: CampaignSplit };
+  scrapLabelSong: { songId: number };
+  answerIssue: { contractId: number; answer: string };
+  hireForLabel: { workerId: number };
+  fireFromLabel: { workerId: number };
+  debugLabel: Record<string, never>;
   debugStudio: { site: SiteId };
   debugClients: Record<string, never>;
   debugSession: Record<string, never>;

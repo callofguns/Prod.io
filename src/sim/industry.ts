@@ -4,6 +4,7 @@ import {
   SINGER_FIRST, SINGER_LAST, TRAITS, labelById, songTitle, stageOf, type Role, type Stage, type Trait,
 } from '../content/industry';
 import { SONGS } from '../content/royalties';
+import { YOUR_LABEL } from '../content/label';
 import { createRng, nextFloat, nextInt, pick, type RngState } from './core/rng';
 import { MINUTES_PER_DAY, MINUTES_PER_HOUR, toCalendar } from './core/time';
 
@@ -56,6 +57,8 @@ export interface Song {
   weekStreams: number;
   bestRank: number | null;
   chartWeeks: number;
+  /** Released by your label. */
+  yours?: true;
 }
 
 export interface ChartEntry {
@@ -95,6 +98,13 @@ export interface IndustryState {
   nextChirpId: number;
   beefs: Beef[];
   following: number[];
+  /** Your record label, once you have one: its artists carry `YOUR_LABEL`. */
+  yourLabel: { name: string; prestige: number } | null;
+}
+
+/** The label behind an id, yours included. */
+export function labelOf(s: IndustryState, id: string | null): { name: string; prestige: number } | undefined {
+  return id === YOUR_LABEL ? s.yourLabel ?? undefined : labelById(id);
 }
 
 /** Producer id on songs made with the player's beats. */
@@ -108,8 +118,17 @@ export interface YourBeat {
   you: string;
   /** False when they're about to leave your name off. */
   credited: boolean;
-  /** Made in a session: the song already exists. `push` is points of fame from the release plan. */
-  song?: { title: string; quality: number; featId: number | null; push: number };
+  /** Made in a session: the song already exists. */
+  song?: MadeSong;
+}
+
+/** A finished song waiting for its release day. `push` is points of fame from the release plan. */
+export interface MadeSong {
+  title: string;
+  quality: number;
+  featId: number | null;
+  push: number;
+  genre?: GenreId;
 }
 
 /** Lets the player's beats into the release schedule. */
@@ -181,6 +200,15 @@ function addPerson(s: IndustryState, day: number, role: 'artist' | 'producer', n
   return person;
 }
 
+/** Somebody nobody has heard of yet, with at least this much talent. */
+export function discover(s: IndustryState, day: number, minTalent: number): Person {
+  const p = addPerson(s, day, 'artist', true);
+  // Mostly good, now and then special.
+  p.talent = Math.max(p.talent, Math.round(clamp(minTalent + Math.abs(bell(s.rng)) * 7, 0, 92)));
+  p.history = [p.fame];
+  return p;
+}
+
 /** The fame someone's talent supports at this point in their career. */
 function anchor(p: Person): number {
   const rise = Math.min(1, 0.35 + (0.65 * p.careerWeeks) / INDUSTRY.career.riseWeeks);
@@ -208,18 +236,17 @@ export function appealOf(
   const cfg = INDUSTRY.song;
   const { feat } = song;
   return artist.fame + (song.quality - 60) * 0.22 + (popularity[song.genre] - 1) * cfg.trendPush
-    + (labelById(artist.label)?.prestige ?? 0) * cfg.labelPush + (feat ? Math.max(0, feat.fame - artist.fame) * 0.35 + 1 : 0)
+    + (labelOf(s, artist.label)?.prestige ?? 0) * cfg.labelPush + (feat ? Math.max(0, feat.fame - artist.fame) * 0.35 + 1 : 0)
     + (currentBeefs(s, artist.id, day).length > 0 ? cfg.beefPush : 0) + song.push;
 }
 
-export function release(s: IndustryState, artist: Person, day: number, popularity: Popularity, yours: YourBeat | null = null): Song {
+export function release(s: IndustryState, artist: Person, day: number, popularity: Popularity, yours: YourBeat | null = null, made: MadeSong | undefined = yours?.song): Song {
   const { rng } = s;
   const cfg = INDUSTRY.song;
   const producer = yours ? { id: PLAYER_ID, talent: yours.talent } : chooseProducer(s, artist);
-  const genre = yours?.genre ?? artist.genre;
+  const genre = yours?.genre ?? made?.genre ?? artist.genre;
   const partners = s.people.filter((p) => p.active && isArtist(p) && p.id !== artist.id && Math.abs(p.fame - artist.fame) < 22
     && !currentBeefs(s, artist.id, day).some((b) => b.a === p.id || b.b === p.id));
-  const made = yours?.song;
   const rolled = partners.length > 0 && nextFloat(rng) < cfg.featChance ? pick(rng, partners) : null;
   const feat = made ? (made.featId === null ? null : personById(s, made.featId) ?? null) : rolled;
   const quality = made?.quality ?? Math.round(clamp(0.6 * artist.talent + 0.3 * producer.talent + (feat ? 0.1 * feat.talent : 6) + bell(rng) * 8, 10, 99));
@@ -313,7 +340,7 @@ export function stepDay(s: IndustryState, day: number, popularity: Popularity, c
   if (weekday === 1) stepWeek(s, day, popularity, careers, yours?.keep() ?? []);
   if (weekday === 5) {
     for (const p of s.people) {
-      if (!p.active || !isArtist(p) || p.nextRelease > day) continue;
+      if (!p.active || !isArtist(p) || p.nextRelease > day || p.label === YOUR_LABEL) continue; // you plan those
       const beat = yours?.beatFor(p) ?? null;
       const song = release(s, p, day, popularity, beat);
       if (beat) yours!.released(song);
@@ -384,7 +411,7 @@ function stepWeek(s: IndustryState, day: number, popularity: Popularity, careers
 
   // Forget old songs that no longer chart, and people who are gone for good.
   const charting = new Set(s.chart.map((e) => e.songId));
-  s.songs = s.songs.filter((x) => day - x.day <= (x.producerId === PLAYER_ID ? SONGS.earnDays : INDUSTRY.song.keepDays) || charting.has(x.id));
+  s.songs = s.songs.filter((x) => day - x.day <= (x.producerId === PLAYER_ID || x.yours ? SONGS.earnDays : INDUSTRY.song.keepDays) || charting.has(x.id));
   for (const x of s.songs) x.weekStreams = 0;
   const needed = new Set([...s.songs.flatMap((x) => [x.artistId, x.featId, x.producerId]), ...s.chirps.map((c) => c.by), ...s.following, ...keep]);
   s.people = s.people.filter((p) => p.active || needed.has(p.id));
@@ -423,7 +450,7 @@ function stepCareers(s: IndustryState, day: number, popularity: Popularity): voi
     const vars = { artist: p.name, genre: GENRES[p.genre].name, listeners: short(INDUSTRY.listeners(p.fame)) };
 
     // Labels.
-    if (isArtist(p)) {
+    if (isArtist(p) && p.label !== YOUR_LABEL) {
       if (p.label && p.contractUntil !== null && day >= p.contractUntil) {
         const label = labelById(p.label)!;
         if (p.fame >= 45 + label.prestige * 10) p.contractUntil = day + 7 * nextInt(rng, ...cfg.contractWeeks);
@@ -452,7 +479,7 @@ function stepCareers(s: IndustryState, day: number, popularity: Popularity): voi
     }
 
     // Some careers end, and someone new shows up.
-    if (!p.landmark && p.careerWeeks > p.primeWeeks && p.fame < cfg.quitBelow && nextFloat(rng) < cfg.quitChance) {
+    if (!p.landmark && p.label !== YOUR_LABEL && p.careerWeeks > p.primeWeeks && p.fame < cfg.quitBelow && nextFloat(rng) < cfg.quitChance) {
       p.active = false;
       p.label = null;
       if (p.peakFame > 45) report(s, 'retired', later(s, day, 9, 18), vars);
@@ -504,7 +531,7 @@ export function short(n: number): string {
 export function createIndustry(seed: number, minute: number, popularity: Popularity): IndustryState {
   const s: IndustryState = {
     rng: createRng(seed), people: [], nextPersonId: 1, songs: [], nextSongId: 1, chart: [], chartDay: 1,
-    chirps: [], nextChirpId: 1, beefs: [], following: [],
+    chirps: [], nextChirpId: 1, beefs: [], following: [], yourLabel: null,
   };
   const today = toCalendar(minute).day;
   const start = today - 7 * INDUSTRY.historyWeeks;

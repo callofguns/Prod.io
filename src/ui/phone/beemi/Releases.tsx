@@ -5,7 +5,7 @@ import { short } from '../../../sim/industry';
 import { formatMoney, type Cents } from '../../../sim/core/money';
 import { toCalendar } from '../../../sim/core/time';
 import { BRANDS } from '../../../content/brands';
-import { labelById } from '../../../content/industry';
+import { labelOf } from '../../../sim/industry';
 import { gradeFor } from '../../../content/quality';
 import { DISTRO } from '../../../content/sessions';
 import { Icon } from '../../components/Icon';
@@ -19,7 +19,7 @@ const todayOf = (sim: Simulation) => toCalendar(sim.state.clock.totalMinutes).da
 const inDays = (n: number) => (n <= 0 ? 'Today' : n === 1 ? 'Tomorrow' : `${n} days`);
 
 /** A burned disc: the song has no cover until it comes out. */
-function Demo({ id, size = 40 }: { id: number; size?: number }) {
+export function Demo({ id, size = 40 }: { id: number; size?: number }) {
   return (
     <svg class="ind-cover" width={size} height={size} viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">
       <rect width="10" height="10" fill="#3a3c44" />
@@ -30,7 +30,7 @@ function Demo({ id, size = 40 }: { id: number; size?: number }) {
   );
 }
 
-function SongGrade({ quality }: { quality: number }) {
+export function SongGrade({ quality }: { quality: number }) {
   const { grade, label } = gradeFor(quality);
   return <span class={`grade grade-${grade} mini`} title={label} aria-label={`Song grade ${grade}, ${label}`}>{grade}</span>;
 }
@@ -50,7 +50,7 @@ export function ReleasesTab({ sim, run, onOpen }: { sim: Simulation; run: Run; o
   const today = todayOf(sim);
   const active = sim.releases.active();
   const waiting = sim.releases.waiting();
-  const ready = waiting.filter((c) => c.status === 'ready');
+  const ready = waiting.filter((c) => c.status === 'ready' && c.label === null);
   const planned = waiting.filter((c) => c.status === 'scheduled').sort((a, b) => a.day! - b.day!);
   const until = sim.state.relations.distroUntil;
   const renews = until === null ? null : toCalendar(until);
@@ -99,7 +99,7 @@ export function ReleasesTab({ sim, run, onOpen }: { sim: Simulation; run: Run; o
                 <span class="ind-main">
                   <span class="ind-title">{c.title}</span>
                   <span class="ind-sub">{credits(sim, c)}</span>
-                  {c.label && <span class="ind-sub">Released by {labelById(c.label)?.name ?? 'their label'}</span>}
+                  {c.label && <span class="ind-sub">Released by {labelOf(sim.state.industry, c.label)?.name ?? 'their label'}</span>}
                 </span>
                 <span class="ind-end"><span class="rel-date">{dayLabel(c.day!)}</span><span class="rel-left">{inDays(c.day! - today)}</span></span>
               </li>

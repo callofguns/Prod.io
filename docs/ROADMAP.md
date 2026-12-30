@@ -55,11 +55,13 @@ Three updates: 1. The industry: artists, rivals, Top 50, Chirp ✅  2. Songs on 
 - ✅ Hiring employees and wages (no morale, owner's choice); a manager as the first automation.
 - ✅ Sample packs and drum kits, sold on BeatHub.
 
-## Milestone 5 — Record Label
-- Register companies; company bank accounts and P&L.
-- A&R scouting, signing artists, contract negotiation (advances, royalty rates, 360 deals).
-- Release planning, marketing campaigns, music videos, playlist pitching.
-- Recoupment and royalty statements.
+## Milestone 5 — Record Label ✅ (v1-beta.12)
+- ✅ Register a label with its own account and books (profit and loss by month).
+- ✅ Scouting, tips, meetings and three kinds of record deals (traditional, 50/50, 360).
+- ✅ Artists who record by themselves or with you, and who can get unhappy and leave.
+- ✅ Release campaigns: music video, playlist pitching, ads and radio.
+- ✅ Recoupment and monthly royalty statements.
+- ✅ Label staff: talent scout, marketer, artist manager.
 
 ## Milestone 6 — Distribution and Empire
 - Own distribution company and publishing administration; sync licensing.

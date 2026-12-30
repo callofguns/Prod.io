@@ -5,8 +5,19 @@ the beta, then semantic versioning (`v1.0.0`, `v1.1.0`, ...) from the first full
 
 ## v1-beta.12
 
-People, and a studio of your own: DMs, sessions, your own releases and beef (the end of Milestone 3), plus running a
-studio, staff and sample packs (Milestone 4).
+People, a studio and a label of your own: DMs, sessions, your own releases and beef (the end of Milestone 3), running a
+studio, staff and sample packs (Milestone 4), and your own record label (Milestone 5).
+
+- Your own record label: register it from your studio and give it a starting budget. It has its own account, and you move
+  money in and out whenever you like.
+- SignHere, a new app: your artists, scouting, songs, the label's money and your team. The desk in your studio opens it too.
+- Scouting: browse artists without a label, order a report, or get tips from friends about people nobody knows yet.
+- Meetings: invite an artist to your studio, offer one of three deals (traditional, 50/50 or 360) and push once.
+- Your artists record on their own, or in a session with you for a better song and a producer share.
+- Campaigns: pick a Friday and split a budget between music video, playlists, ads and radio.
+- Royalty statements every month, once an artist has paid back their advance.
+- Moods: artists want releases, attention and fair money. Ignored ones complain, slow down and leave.
+- Label staff: a talent scout, a marketer and an artist manager. Each makes room for one more artist, up to eight.
 
 - The Arts District: a third street after Midtown, with Keystone Realty and three studio buildings. Rent or buy one, with
   cash or a mortgage, and move up later. Your equipment, staff and reviews come along.

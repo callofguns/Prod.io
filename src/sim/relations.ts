@@ -74,6 +74,8 @@ export interface Booking {
   /** They won't turn up. */
   flakes: boolean;
   reminded: boolean;
+  /** They come to talk about a contract, not to record. */
+  meeting?: true;
 }
 
 export interface MomentResult {
