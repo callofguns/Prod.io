@@ -226,6 +226,7 @@ export function Hud({ session, onQuitToTitle }: { session: Session; onQuitToTitl
         setMenu(shop);
       }),
       events.on('studioAppRequested', () => setPhone('roomboss')),
+      events.on('labelAppRequested', () => setPhone('signhere')),
       events.on('beatFinished', ({ beat }) => {
         setReportBeatId(beat.id);
         setMenu('report');

@@ -19,7 +19,7 @@ const todayOf = (sim: Simulation) => toCalendar(sim.state.clock.totalMinutes).da
 const inDays = (n: number) => (n <= 0 ? 'Today' : n === 1 ? 'Tomorrow' : `${n} days`);
 
 /** A burned disc: the song has no cover until it comes out. */
-function Demo({ id, size = 40 }: { id: number; size?: number }) {
+export function Demo({ id, size = 40 }: { id: number; size?: number }) {
   return (
     <svg class="ind-cover" width={size} height={size} viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">
       <rect width="10" height="10" fill="#3a3c44" />
@@ -30,7 +30,7 @@ function Demo({ id, size = 40 }: { id: number; size?: number }) {
   );
 }
 
-function SongGrade({ quality }: { quality: number }) {
+export function SongGrade({ quality }: { quality: number }) {
   const { grade, label } = gradeFor(quality);
   return <span class={`grade grade-${grade} mini`} title={label} aria-label={`Song grade ${grade}, ${label}`}>{grade}</span>;
 }
