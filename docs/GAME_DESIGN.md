@@ -90,6 +90,15 @@ Pillars:
 | Sample packs | **[LOCKED]** Cut from your own finished beats in an afternoon; quality comes from the beats and Sound Design. |
 | Selling packs | **[LOCKED]** A Packs tab in your BeatHub store: you set the price and keep the money minus the usual fee. |
 | Milestone 4 shipping | **[LOCKED]** One update, together with Milestone 3's last one, as v1-beta.12. |
+| Where your label is | **[LOCKED]** In your own studio: you need one to start a label. You run it from the desk there and from a phone app, SignHere. |
+| Signing artists | **[LOCKED]** Scout, then meet: browse artists and numbers or get tips from people you know, then sit down with them. Relationships help. |
+| Record deals | **[LOCKED]** Pick one of three (traditional, 50/50 split, 360) and push once, on the advance or the share. |
+| Songs on your label | **[LOCKED]** Both ways: artists record on their own, and you can produce for them in a session (better song plus your producer share). |
+| Roster size | **[LOCKED]** Two artists at first, up to about eight with staff and Management skill. |
+| Label releases | **[LOCKED]** Plan a campaign: a Friday and a budget, split between music video, playlist pitching, ads and radio. What works depends on the song and the artist. |
+| Your artists' feelings | **[LOCKED]** They can be unhappy: they want releases, attention and fair money. Ignored artists complain, slow down or leave when the contract ends. No bigger drama. |
+| Label money | **[LOCKED]** A company account you put money into and take out of yourself. The label pays its own bills; if it runs dry, releases stop but you don't go broke. |
+| Milestone 5 shipping | **[LOCKED]** One update, also inside v1-beta.12. |
 | World generation | **[LOCKED]** Mixed: a fixed cast of landmark NPCs/businesses plus seeded random NPCs and companies. |
 
 ## 3. Player
@@ -381,6 +390,38 @@ Numbers live in `src/content/business.ts`, packs in `src/content/packs.ts`.
 - **Packs**: 3-8 beats, four hours. A beat can go into one drum kit and one sample pack. Sales fade over weeks; a few good
   packs bring in hundreds of dollars a month, a big catalog of great ones a few thousand.
 
+### Your label, as built (Milestone 5)
+Numbers live in `src/content/label.ts`.
+
+- **Starting**: $350 to register plus $1,000 to $10,000 of your own money. Losing the studio stops new meetings and makes
+  recording cost more; the label itself goes on.
+- **Scouting**: every artist without a label, with their listeners. How good they could get is a guess (1-5) until you pay
+  for a report ($90), work with them or know them well. Friends and your talent scout give tips, sometimes about someone
+  nobody has heard of yet. Who comes to a meeting depends on your label's name, your studio, Business and how you get along.
+- **Deals**
+
+| Deal | Artist's share of songs | Your part of shows | Advance | Length |
+|---|---|---|---|---|
+| Traditional | 18% | none | normal | 2 years |
+| 50/50 split | 50%, after all costs | none | about a third | 1 year |
+| 360 | 20% | 20% | almost double | 1.5 years |
+
+  A normal advance is about $250 for a newcomer and $3,500 at 100K listeners. Personalities prefer different deals. Two
+  refusals, or a failed push on a shaky deal, end the meeting. The advance, recording and half of a campaign (all of it in
+  a 50/50) come back out of the artist's share first.
+- **Songs**: an artist finishes one every few weeks ($80 in your studio) and stops when three are waiting. In a session you
+  make it together: your beat, your choices, and 5% for you as the producer through BeeMI. The label owns every song and
+  keeps it after the artist leaves.
+- **Campaigns**: $0 to $10,000 over four channels. Each shows how well it fits and why. Small artists need little money for a
+  full campaign, big ones a lot. The forecast is a range that gets tighter with Marketing and a marketer.
+- **Money**: streams pay on the 1st. BeeMI keeps 15% for distribution, then artists get their share on a statement.
+- **Moods**: no release for 6-12 weeks, no word from you for 4 weeks, or outgrowing their deal makes them complain. You have
+  a week to answer. Unhappy artists don't renew, then record at half speed, then stop.
+- **Team**: a talent scout, a marketer and an artist manager, one each. Every hire is room for one more artist.
+- **Pace** (headless runs, careful play): about even after 3-6 months, $25-65K made after a year with three or four
+  artists. A full team of eight can make a few hundred thousand in the first year and over a million by month 18. Signing people
+  and then ignoring them earns next to nothing.
+
 ### Contract realism (examples)
 - Producer deals: flat fee + 2–5 "points" on the master + a publishing split.
 - Record deals: advance recouped from artist royalty (traditional 15–20%, or 50/50 net profit deals), 360 deals, term/album commitments.
@@ -388,7 +429,7 @@ Numbers live in `src/content/business.ts`, packs in `src/content/packs.ts`.
 
 ## 9. Parody names (draft)
 InstaSnap (Instagram), Chirp (X), ViewTube (YouTube), Streamly (Spotify),
-Pear Music (Apple Music), CloudSound (SoundCloud), BeatHub (BeatStars), LoopVault (Splice), BeeMI (BMI).
+Pear Music (Apple Music), CloudSound (SoundCloud), BeatHub (BeatStars), LoopVault (Splice), BeeMI (BMI), RoomBoss (your studio), SignHere (your label).
 All names live in a single content file so they can be changed in one place.
 
 ## 10. City (draft)
