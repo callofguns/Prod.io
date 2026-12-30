@@ -1,0 +1,97 @@
+/* Five tabs share the width by the length of their names. */
+.tabs-five .tab { position: relative; flex: 1 1 auto; padding-inline: 3px; }
+.tab-alert { position: absolute; top: 3px; right: 0; width: 6px; height: 6px; background: var(--record); }
+.ghost-button.danger-link { color: var(--bad); }
+
+/* RoomBoss (your studio), text fields on the phone, packs on BeatHub, and the agency. */
+.phone-field { margin-bottom: 10px; display: flex; align-items: stretch; gap: 12px; }
+.phone-input {
+  flex: 1; min-width: 0; min-height: 36px; padding: 6px 10px; border: 0; background: var(--lcd); color: var(--lcd-on);
+  box-shadow: 0 0 0 2px var(--glass-line), inset 0 2px 0 #0f0b06; caret-color: var(--lcd-on); font-family: var(--font-body); font-size: 16px; font-weight: 600;
+}
+.phone-input:focus-visible { outline: 2px solid var(--lcd-on); outline-offset: 2px; }
+
+.rb-intro { padding: 16px; background: var(--glass-low); box-shadow: 0 0 0 2px var(--glass-line); }
+.rb-tiles { grid-template-columns: 1.3fr 1.1fr 0.9fr; }
+.rb-alert { margin: 0; padding: 10px 12px; background: var(--glass-low); box-shadow: 0 0 0 2px var(--bad); font-size: var(--text-sm); line-height: 1.45; font-weight: 600; color: var(--bad); }
+.rb-run { display: flex; align-items: center; gap: 12px; padding: 0 0 14px 48px; }
+.rows > li:has(> .rb-run) > .row { border-bottom: 0; }
+.rows > li:has(> .rb-run) + li { border-top: 2px solid var(--glass-line); }
+.rb-who { flex: none; max-width: 40%; text-align: right; font-size: var(--text-xs); color: var(--glass-soft); }
+.rb-you { font-weight: 700; color: var(--lcd-on); }
+
+.rb-price { display: flex; align-items: center; gap: 16px; margin-top: 10px; }
+.rb-price .price-value { min-width: 96px; font-size: var(--px-md); }
+.rb-price .step { width: 40px; height: 40px; }
+.rb-word { font-family: var(--font-display); font-size: var(--px-sm); line-height: 1; color: var(--lcd-on); }
+.rb-good { color: var(--good); }
+.rb-bad { color: var(--bad); }
+.rb-switch { min-height: 44px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.rb-switch:last-child { border-bottom: 0; }
+.rb-switch:disabled { cursor: not-allowed; opacity: 0.55; }
+.rb-lamp { flex: none; width: 48px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-family: var(--font-display); font-size: var(--px-sm); line-height: 1; color: var(--glass-soft); }
+.rb-switch[aria-checked='true'] .rb-lamp { color: var(--lcd-on); }
+
+.rb-ask { padding: 0 0 16px; }
+.rows > li:has(> .rb-ask) > .row { border-bottom: 0; }
+.rb-person + .rb-person:has(.rb-ask), .rb-person:has(.rb-ask) + .rb-person { border-top: 2px solid var(--glass-line); }
+
+.rb-name { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; }
+.rb-name .detail-title { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.rb-name .link-button { align-self: center; flex: none; padding: 10px 0; }
+.rb-sound { display: flex; align-items: flex-end; justify-content: space-between; }
+.rb-sound .app-heading { margin: 0; }
+.rb-gear { padding: 12px 0; border-bottom: 2px solid var(--glass-line); }
+.rb-gear:last-child { border-bottom: 0; }
+.rb-gear-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.rb-pips { display: flex; gap: 4px; }
+.rb-pips span { width: 14px; height: 6px; background: var(--glass-low); box-shadow: 0 0 0 2px var(--glass-line); }
+.rb-pips .rb-pip-on { background: var(--lcd-on); }
+.rb-pips .rb-pip-broken { background: var(--record); }
+.rb-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.rb-next { font-size: var(--text-sm); }
+.rb-broken { font-size: var(--text-xs); font-weight: 600; line-height: 1.4; color: var(--bad); }
+
+.rb-rating { display: flex; align-items: center; gap: 14px; }
+.rb-score { font-family: var(--font-display); font-size: 56px; line-height: 0.8; color: var(--lcd-on); }
+.rb-stars { display: inline-flex; gap: 3px; margin: 3px 0; color: var(--glass-line); }
+.rb-stars .rb-star-on { color: var(--lcd-on); }
+.rb-reviews .row { align-items: flex-start; }
+.rb-review { font-size: var(--text-sm); line-height: 1.4; }
+
+/* ---------- Packs ---------- */
+.pack-lead { margin: 0 0 12px; }
+.pack { padding: 12px 0; border-bottom: 2px solid var(--glass-line); }
+.pack:last-child { border-bottom: 0; }
+.pack-head { display: flex; align-items: center; gap: 10px; }
+.pack-tools { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+.pack-tools .step { width: 34px; height: 34px; }
+.pack-toggle { align-self: center; padding: 8px 0; }
+.pack-kinds { grid-template-columns: 1fr 1fr; }
+.pack-kinds .deal-option { padding: 10px 8px; }
+.pack-beat:disabled { opacity: 0.4; cursor: not-allowed; }
+.pack-box { flex: none; display: grid; place-items: center; width: 24px; height: 24px; background: var(--glass-low); box-shadow: 0 0 0 2px var(--glass-line); color: var(--lcd-on); }
+.pack-beat[aria-checked='true'] .pack-box { background: var(--lcd); box-shadow: 0 0 0 2px var(--lcd-on); }
+.pack-beat[aria-checked='true'] .row-title { color: var(--lcd-on); }
+.pack-dice { display: grid; place-items: center; min-width: 44px; padding: 0; }
+.pack-quality { display: flex; align-items: flex-end; justify-content: space-between; margin: 0; font-family: var(--font-display); font-size: var(--px-sm); line-height: 1; }
+.pack-go { width: 100%; margin-top: 14px; padding-block: 11px 13px; }
+
+/* ---------- The agency ---------- */
+.realty-site { flex-direction: column; align-items: stretch; gap: 12px; }
+.realty-ways { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.realty-ways .course-done { margin-right: auto; }
+.realty-end { display: flex; gap: 14px; }
+.realty-bill { margin: 0; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; background: var(--lcd); color: #f0e2c8; box-shadow: var(--frame); }
+.realty-bill > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.realty-bill dt { font-size: var(--text-sm); }
+.realty-bill dd { margin: 0; font-family: var(--font-display); font-size: var(--px-sm); line-height: 1; white-space: nowrap; }
+.realty-total { padding-top: 10px; border-top: 2px solid #4a3a2a; }
+.realty-total dt { font-weight: 700; }
+.realty-total dd { font-size: var(--px-md); color: var(--lcd-on); }
+.realty-why { flex: 1; text-align: center; }
+@media (max-height: 520px) {
+  .realty:has(.realty-bill) { gap: 9px; }
+  .realty-bill { padding: 9px 14px; gap: 5px; }
+  .realty-total { padding-top: 7px; }
+}

@@ -175,8 +175,8 @@ button.prompt { border: 0; font: inherit; color: var(--ink); cursor: pointer; }
   .phone-status { padding: 6px 14px 2px; }
   .phone-bar { min-height: 34px; padding: 0 12px 4px; }
   .phone-body { padding: 12px 12px 14px; }
-  .home-grid { gap: 9px 6px; padding: 0; }
-  .app-icon { gap: 5px; line-height: 1.2; }
+  .home-grid { grid-template-columns: repeat(5, 1fr); gap: 12px 0; padding: 0; } /* thirteen apps in three rows */
+  .app-icon { gap: 5px; line-height: 1.2; font-size: 11px; }
   .app { gap: 18px; }
   .phone-home { height: 10px; margin: 6px 0 2px; }
   .phone ~ .phone-button,

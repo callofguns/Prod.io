@@ -13,8 +13,9 @@ import { LimitCard, OfferCard, type Run, until } from './OfferCard';
 import { Facts } from '../../components/Facts';
 import { Icon } from '../../components/Icon';
 import { usePhoneBack } from '../back';
+import { PackMaker, PacksTab } from './PacksTab';
 
-type Tab = 'store' | 'offers' | 'trends' | 'account';
+type Tab = 'store' | 'packs' | 'offers' | 'trends' | 'account';
 
 const compact = (n: number) => (n >= 10_000 ? `${(n / 1000).toFixed(1).replace('.0', '')}K` : n.toLocaleString('en-US'));
 
@@ -384,10 +385,11 @@ function AccountTab({ sim, run }: { sim: Simulation; run: Run }) {
 
 // ---------- App ----------
 
-export function BeatHubApp({ sim, onError }: { sim: Simulation; onError: (message: string) => void }) {
-  useSimEvents(sim, ['beathubChanged', 'beatSold', 'offersChanged', 'beatFinished', 'cashChanged', 'hour']);
+export function BeatHubApp({ sim, onError, onClose }: { sim: Simulation; onError: (message: string) => void; onClose: () => void }) {
+  useSimEvents(sim, ['packsChanged', 'activityChanged', 'beathubChanged', 'beatSold', 'offersChanged', 'beatFinished', 'cashChanged', 'hour']);
   const [tab, setTab] = useState<Tab>('store');
   const [detail, setDetail] = useState<number | null>(null);
+  const [packing, setPacking] = useState(false);
   const openOffers = sim.beathub.waiting();
   const run: Run = (r) => {
     if (!r.ok) onError(r.error);
@@ -398,20 +400,24 @@ export function BeatHubApp({ sim, onError }: { sim: Simulation; onError: (messag
     return <ListingDetail sim={sim} beatId={detail} onBack={() => setDetail(null)} run={run} />;
   }
 
+  if (packing) return <PackMaker sim={sim} run={run} onBack={() => setPacking(false)} onStarted={onClose} />;
+
   const tabs: { id: Tab; name: string }[] = [
     { id: 'store', name: 'Store' },
+    { id: 'packs', name: 'Packs' },
     { id: 'offers', name: openOffers ? `Offers (${openOffers})` : 'Offers' },
     { id: 'trends', name: 'Trends' },
     { id: 'account', name: 'Account' },
   ];
   return (
     <div class="app">
-      <div class="tabs" role="tablist">
+      <div class="tabs tabs-five" role="tablist">
         {tabs.map((t) => (
           <button key={t.id} role="tab" aria-selected={tab === t.id} class="tab" onClick={() => setTab(t.id)}>{t.name}</button>
         ))}
       </div>
       {tab === 'store' && <StoreTab sim={sim} onOpen={setDetail} run={run} />}
+      {tab === 'packs' && <PacksTab sim={sim} run={run} onNew={() => setPacking(true)} />}
       {tab === 'offers' && <OffersTab sim={sim} run={run} />}
       {tab === 'trends' && <TrendsTab sim={sim} />}
       {tab === 'account' && <AccountTab sim={sim} run={run} />}
