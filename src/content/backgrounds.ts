@@ -1,7 +1,7 @@
 import { dollars, type Cents } from '../sim/core/money';
 import { zeroSkills, type Skills } from './skills';
 
-export type DebtKind = 'student' | 'personal' | 'overdue';
+export type DebtKind = 'student' | 'personal' | 'mortgage' | 'overdue';
 
 export interface StartingDebt {
   id: string;

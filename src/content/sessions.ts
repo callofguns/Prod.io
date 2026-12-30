@@ -8,18 +8,22 @@ import type { Trait } from './industry';
  * song gets, and how you split it. See docs/GAME_DESIGN.md §7.2 and §8.
  */
 
-export type Place = 'home' | 'studio';
-export type RoomId = 'home' | 'roomB' | 'roomA';
+export type Place = 'home' | 'studio' | 'own';
+export type RoomId = 'home' | 'roomB' | 'roomA' | 'own';
 
 export const ROOMS: Record<RoomId, { name: string; detail: string; hourly: Cents; quality: number }> = {
   home: { name: 'Your apartment', detail: 'Free, and it sounds like it', hourly: 0, quality: -2 },
   roomB: { name: 'Room B', detail: 'Small, clean, good microphone', hourly: dollars(35), quality: 2 },
   roomA: { name: 'Room A', detail: 'The big desk and the vintage microphone', hourly: dollars(75), quality: 6 },
+  /** Your own studio: plus up to SOUND.sessionBonus for how it sounds. */
+  own: { name: 'Your studio', detail: 'Free, and nobody rushes you', hourly: 0, quality: 0 },
 };
 
 export const SESSION = {
   /** Artists above this fame won't come to an apartment on Eastside. */
   homeMaxFame: 38,
+  /** They come to your own studio up to this fame, plus this much for each point of sound. */
+  ownFame: { base: 34, perSound: 0.7 },
   hours: 3,
   /** You can start this many minutes early, and this late before it counts as not showing up. */
   early: 30,

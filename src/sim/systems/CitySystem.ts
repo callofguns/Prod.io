@@ -5,11 +5,12 @@ import { nextInt } from '../core/rng';
 import { MINUTES_PER_DAY, pad2, toCalendar } from '../core/time';
 import type { Facing } from '../core/state';
 import {
-  AREAS, ARRIVAL_SPAWN, CAFE_ITEMS, DISTRICTS, GROCERY_ITEMS, TRANSIT, TRAVEL_MODE_NAMES, isAreaId,
+  AREAS, ARRIVAL_SPAWN, CAFE_ITEMS, DISTRICTS, DISTRICT_ORDER, districtsApart, GROCERY_ITEMS, TRANSIT, TRAVEL_MODE_NAMES, isAreaId,
   type AreaId, type DistrictId, type ShopItem, type TravelMode,
 } from '../../content/city';
 import { BRANDS } from '../../content/brands';
 import type { FridgeItem } from '../../content/living';
+import { SITE_IDS } from '../../content/business';
 
 export type Destination = DistrictId | 'home';
 export type Shop = 'grocery' | 'cafe';
@@ -66,6 +67,7 @@ export class CitySystem implements System {
 
   /** Why you can't go into a building right now, or null. */
   enterBlocker(area: AreaId): string | null {
+    if ((SITE_IDS as readonly string[]).includes(area) && !this.sim.property.isMine(area)) return `Not yours. Ask at ${BRANDS.realty}.`;
     if (this.isOpen(area)) return null;
     return `Closed. Open ${this.hoursLabel(area)}.`;
   }
@@ -117,7 +119,9 @@ export class CitySystem implements System {
     if (to === 'home' && here === 'apartment') return { error: "You're already home." };
     if (to !== 'home' && this.district() === to && AREAS[here].outdoors) return { error: `You're already in ${DISTRICTS[to].name}.` };
     const target: DistrictId = to === 'home' ? 'eastside' : to;
-    const crossTown = target !== this.district();
+    const apart = districtsApart(target, this.district());
+    const crossTown = apart > 0;
+    const further = Math.max(0, apart - 1);
     if (mode === 'bus' || mode === 'walk') {
       if (!AREAS[here].outdoors) return { error: 'Head outside first.' };
       if (!crossTown) return { error: 'You are already in this district.' };
@@ -125,10 +129,10 @@ export class CitySystem implements System {
     if (mode === 'bus') {
       const wait = this.nextBus();
       if (wait === null) return { error: 'No buses right now.' };
-      return { price: TRANSIT.bus.fare, minutes: wait + TRANSIT.bus.rideMinutes };
+      return { price: TRANSIT.bus.fare, minutes: wait + TRANSIT.bus.rideMinutes + further * TRANSIT.bus.extraMinutes };
     }
-    if (mode === 'walk') return { price: 0, minutes: TRANSIT.walk.minutes };
-    const ride = crossTown ? TRANSIT.ride.rideMinutes : 4;
+    if (mode === 'walk') return { price: 0, minutes: TRANSIT.walk.minutes * apart };
+    const ride = crossTown ? TRANSIT.ride.rideMinutes + further * TRANSIT.ride.extraMinutes : 4;
     return { price: this.rideFare(), minutes: Math.round((TRANSIT.ride.pickupMinutes.min + TRANSIT.ride.pickupMinutes.max) / 2) + ride };
   }
 
@@ -143,7 +147,7 @@ export class CitySystem implements System {
     }
     const where = to === 'home' ? 'home' : DISTRICTS[to].name;
     if (q.price > 0) this.sim.economy.record(-q.price, `${mode === 'bus' ? BRANDS.transit : BRANDS.rideshare}: trip to ${where}`, 'transport');
-    if (mode === 'walk') this.sim.needs.change({ energy: -TRANSIT.walk.energy });
+    if (mode === 'walk') this.sim.needs.change({ energy: -TRANSIT.walk.energy * districtsApart(to === 'home' ? 'eastside' : to, this.district()) });
     const now = this.sim.state.clock.totalMinutes;
     const label = mode === 'walk' ? `Walking to ${where}` : mode === 'bus' ? `Bus to ${where}` : `${TRAVEL_MODE_NAMES.ride} to ${where}`;
     this.sim.state.activity = { kind: 'traveling', startedAt: now, until: now + minutes, mode, to, label };
@@ -155,6 +159,7 @@ export class CitySystem implements System {
   private arrive(): void {
     const a = this.sim.state.activity;
     if (a?.kind !== 'traveling') return;
+    const from = this.district();
     this.sim.state.activity = null;
     this.sim.events.emit('activityChanged', { activity: null });
     if (a.to === 'home') {
@@ -162,7 +167,9 @@ export class CitySystem implements System {
       if (a.mode === 'ride') this.moveTo('apartment', 'door', 'up');
       else this.moveTo('eastside', ARRIVAL_SPAWN[a.mode]);
     } else {
-      this.moveTo(a.to, ARRIVAL_SPAWN[a.mode]);
+      // On foot you come in on the side you walked from.
+      const fromEast = a.mode === 'walk' && DISTRICT_ORDER.indexOf(from) > DISTRICT_ORDER.indexOf(a.to) && a.to !== 'eastside';
+      this.moveTo(a.to, fromEast ? 'edgeEast' : ARRIVAL_SPAWN[a.mode], fromEast ? 'left' : 'down');
     }
   }
 

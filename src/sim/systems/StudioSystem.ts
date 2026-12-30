@@ -77,7 +77,7 @@ export class StudioSystem implements System {
     // Rated with the skills you had while making it, and how you felt from start to finish.
     const productivity = (a.startProductivity + this.sim.needs.productivity()) / 2;
     const variance = nextInt(this.sim.state.rng, -VARIANCE, VARIANCE);
-    const quality = rateBeat(settings, pattern, this.sim.state.player.skills, productivity, variance, this.sim.gear.qualityFactor());
+    const quality = rateBeat(settings, pattern, this.sim.state.player.skills, productivity, variance, this.sim.gear.qualityFactor() * this.sim.property.beatFactor());
     const xp = this.sim.skills.practice(pattern, settings.genre);
     const beat: Beat = {
       id: studio.nextBeatId++,

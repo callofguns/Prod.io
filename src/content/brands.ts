@@ -25,5 +25,7 @@ export const BRANDS = {
   grocery: 'Kwik Mart',
   cafe: 'Grindhouse Café',
   studio: 'Midtown Sound',
+  realty: 'Keystone Realty',
+  studioApp: 'RoomBoss',
   daw: 'FruityBox',
 } as const;

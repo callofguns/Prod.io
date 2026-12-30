@@ -2,6 +2,8 @@ import type { Simulation, System } from '../Simulation';
 import { NEEDS } from '../../content/living';
 import { PRODUCTION } from '../../content/production';
 import { TUTORIAL } from '../../content/learning';
+import { PACKS } from '../../content/packs';
+import { BOOKINGS } from '../../content/business';
 import type { NeedsState } from '../core/state';
 
 const clamp = (v: number) => Math.max(0, Math.min(100, v));
@@ -53,7 +55,7 @@ export class NeedsSystem implements System {
       n.food = clamp(n.food - NEEDS.foodDrainAsleep);
     } else {
       const kind = this.sim.state.activity?.kind;
-      const work = kind === 'producing' ? PRODUCTION.energyFactor : kind === 'studying' ? TUTORIAL.energyFactor : 1;
+      const work = kind === 'producing' ? PRODUCTION.energyFactor : kind === 'studying' ? TUTORIAL.energyFactor : kind === 'packing' ? PACKS.energyFactor : kind === 'engineering' ? BOOKINGS.energyFactor : 1;
       const factor = (n.food <= 0 ? NEEDS.starvingEnergyFactor : 1) * work;
       n.energy = clamp(n.energy - NEEDS.energyDrainAwake * factor);
       n.food = clamp(n.food - NEEDS.foodDrainAwake);

@@ -51,11 +51,11 @@ export class BillsSystem implements System {
     for (const debt of [...this.finance.debts]) this.monthlyDebt(debt, time);
   }
 
-  /** Pays a bill in full or turns it (plus a late fee) into overdue debt. */
-  private pay(label: string, amount: Cents, lateFee: Cents, from: string, category: 'rent' | 'other'): void {
+  /** Pays a bill in full (true) or turns it, plus a late fee, into overdue debt. */
+  pay(label: string, amount: Cents, lateFee: Cents, from: string, category: 'rent' | 'studio' | 'other'): boolean {
     if (this.sim.state.player.cash >= amount) {
       this.sim.economy.record(-amount, label, category);
-      return;
+      return true;
     }
     this.addOverdue(amount + lateFee);
     this.hitCredit();
@@ -66,6 +66,7 @@ export class BillsSystem implements System {
       `Your payment of ${formatMoney(amount)} didn't go through. A ${formatMoney(lateFee)} late fee was added and the total moved to your overdue bills. The bank will collect it automatically once your balance can cover it.`,
     );
     this.sim.events.emit('notice', { text: `Missed payment: ${label}. It's now overdue debt.`, tone: 'bad' });
+    return false;
   }
 
   private monthlyDebt(debt: Debt, time: CalendarTime): void {
@@ -180,7 +181,11 @@ export class BillsSystem implements System {
       const t = toCalendar(m);
       return t.weekdayIndex === 1 && t.day > 1;
     });
-    if (rentDue !== null) bills.push({ label: 'Rent', amount: RENT.weekly, due: rentDue });
+    if (rentDue !== null) {
+      bills.push({ label: 'Rent', amount: RENT.weekly, due: rentDue });
+      const studio = this.sim.bookings.weeklyCosts();
+      if (studio > 0) bills.push({ label: 'Studio rent and pay', amount: studio, due: rentDue });
+    }
     const firstOfMonth = nextAt((m) => toCalendar(m).date === 1);
     if (firstOfMonth !== null) {
       for (const b of MONTHLY_BILLS) bills.push({ label: b.label, amount: b.amount, due: firstOfMonth });

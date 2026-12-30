@@ -45,13 +45,24 @@ export class SessionSystem implements System {
 
   // ---------- Planning ----------
 
-  /** Signed and bigger artists want a real studio. */
+  /** Signed and bigger artists want a real studio: yours, if it's good enough for them. */
   placeFor(p: Person): Place {
+    const { base, perSound } = SESSION.ownFame;
+    if (this.sim.property.site() && p.fame <= base + this.sim.property.sound() * perSound) return 'own';
     return p.fame > SESSION.homeMaxFame || p.label ? 'studio' : 'home';
   }
 
   placeName(place: Place): string {
-    return place === 'home' ? 'your place' : BRANDS.studio;
+    return place === 'home' ? 'your place' : place === 'own' ? this.sim.state.business.name : BRANDS.studio;
+  }
+
+  /** You moved: sessions planned at your studio go wherever they'd want to meet now. */
+  moved(): void {
+    for (const b of this.state.bookings) {
+      const p = this.sim.industry.person(b.artistId);
+      if (b.place === 'own' && p) b.place = this.placeFor(p);
+    }
+    this.changed();
   }
 
   booking(artistId: number): Booking | undefined {
@@ -78,7 +89,7 @@ export class SessionSystem implements System {
   slots(p: Person): number[] {
     const day = this.now - (this.now % MINUTES_PER_DAY);
     const free = SESSION.slots.map(([d, h]) => day + d * MINUTES_PER_DAY + h * MINUTES_PER_HOUR)
-      .filter((at) => at >= this.now + SESSION.notice && !this.clashes(at));
+      .filter((at) => at >= this.now + SESSION.notice && !this.clashes(at) && (this.placeFor(p) !== 'own' || this.sim.bookings.roomFor(at)));
     const skip = free.length > 3 ? p.id % (free.length - 2) : 0;
     return free.slice(skip, skip + 3);
   }
@@ -145,7 +156,7 @@ export class SessionSystem implements System {
   /** The session waiting where you are right now. */
   here(): Booking | null {
     const area = this.sim.city.area();
-    const place: Place | null = area === 'apartment' ? 'home' : area === 'studio' ? 'studio' : null;
+    const place: Place | null = area === 'apartment' ? 'home' : area === 'studio' ? 'studio' : this.sim.property.inside() ? 'own' : null;
     if (!place) return null;
     return this.state.bookings.find((b) => b.place === place && !b.flakes && this.now >= b.at - SESSION.early) ?? null;
   }
@@ -157,7 +168,7 @@ export class SessionSystem implements System {
   }
 
   rooms(place: Place): RoomId[] {
-    return place === 'home' ? ['home'] : ['roomB', 'roomA'];
+    return place === 'home' ? ['home'] : place === 'own' ? ['own'] : ['roomB', 'roomA'];
   }
 
   roomPrice(room: RoomId): number {
@@ -243,7 +254,7 @@ export class SessionSystem implements System {
     const day = clamp((live.points / live.moments.length) * cfg.perPoint, cfg.min, cfg.max);
     const quality = Math.round(clamp(
       cfg.talent * p.talent + cfg.beat * beat.quality.score + cfg.base + cfg.vocal * this.sim.state.player.skills.vocalEngineering
-      + ROOMS[live.room].quality + (beat.settings.genre === p.genre ? 0 : cfg.offGenre) + day + (nextFloat(rng) * 2 - 1) * cfg.luck, 10, 99));
+      + ROOMS[live.room].quality + (live.room === 'own' ? this.sim.property.sessionQuality() : 0) + (beat.settings.genre === p.genre ? 0 : cfg.offGenre) + day + (nextFloat(rng) * 2 - 1) * cfg.luck, 10, 99));
     live.song = { title: songTitle(beat.settings.genre, () => nextFloat(rng)), quality, offer: this.firstOffer(p), answered: null };
   }
 
@@ -331,9 +342,9 @@ export class SessionSystem implements System {
 
   private debugSession(): CommandResult {
     const area = this.sim.city.area();
-    if (area !== 'apartment' && area !== 'studio') return fail(`Go home or to ${AREAS.studio.name} first.`);
-    const place: Place = area === 'studio' ? 'studio' : 'home';
-    const pool = this.sim.industry.artists().filter((p) => this.placeFor(p) === place && !this.booking(p.id) && this.state.beef?.id !== p.id);
+    const place: Place | null = area === 'studio' ? 'studio' : area === 'apartment' ? 'home' : this.sim.property.inside() ? 'own' : null;
+    if (!place) return fail(`Go home, to ${AREAS.studio.name} or to your studio first.`);
+    const pool = this.sim.industry.artists().filter((p) => (this.placeFor(p) === place || (place === 'home' && this.placeFor(p) === 'own')) && !this.booking(p.id) && this.state.beef?.id !== p.id);
     const p = pick(this.state.rng, pool);
     this.sim.relations.change(p.id, 25, 'Playtesting');
     this.state.bookings.unshift({ id: this.state.nextBookingId++, artistId: p.id, place, at: this.now, flakes: false, reminded: true });

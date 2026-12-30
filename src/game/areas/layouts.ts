@@ -398,4 +398,4 @@ const studio: AreaLayout = {
   lounge: { x: 90, y: 142, facing: 'right' },
 };
 
-export const LAYOUTS: Record<AreaId, AreaLayout> = { apartment, eastside, midtown, grocery, gearStore, cafe, studio };
+export const LAYOUTS: Record<AreaId, AreaLayout> = { apartment, eastside, midtown, grocery, gearStore, cafe, studio, arts: midtown, realty: studio, dock: studio, brickhouse: studio, foundry: studio };
