@@ -5,7 +5,7 @@ import { nextInt } from '../core/rng';
 import { MINUTES_PER_DAY, pad2, toCalendar } from '../core/time';
 import type { Facing } from '../core/state';
 import {
-  AREAS, ARRIVAL_SPAWN, CAFE_ITEMS, DISTRICTS, DISTRICT_ORDER, districtsApart, GROCERY_ITEMS, TRANSIT, TRAVEL_MODE_NAMES, isAreaId,
+  AREAS, ARRIVAL_SPAWN, CAFE_ITEMS, DISTRICT_ORDER, districtInText, districtsApart, GROCERY_ITEMS, TRANSIT, TRAVEL_MODE_NAMES, isAreaId,
   type AreaId, type DistrictId, type ShopItem, type TravelMode,
 } from '../../content/city';
 import { BRANDS } from '../../content/brands';
@@ -117,7 +117,7 @@ export class CitySystem implements System {
     const here = this.area();
     if (this.sim.activity.isBusy()) return { error: 'You are busy.' };
     if (to === 'home' && here === 'apartment') return { error: "You're already home." };
-    if (to !== 'home' && this.district() === to && AREAS[here].outdoors) return { error: `You're already in ${DISTRICTS[to].name}.` };
+    if (to !== 'home' && this.district() === to && AREAS[here].outdoors) return { error: `You're already in ${districtInText(to)}.` };
     const target: DistrictId = to === 'home' ? 'eastside' : to;
     const apart = districtsApart(target, this.district());
     const crossTown = apart > 0;
@@ -145,7 +145,7 @@ export class CitySystem implements System {
       const { min, max } = TRANSIT.ride.pickupMinutes;
       minutes = minutes - Math.round((min + max) / 2) + nextInt(this.sim.state.rng, min, max);
     }
-    const where = to === 'home' ? 'home' : DISTRICTS[to].name;
+    const where = to === 'home' ? 'home' : districtInText(to);
     if (q.price > 0) this.sim.economy.record(-q.price, `${mode === 'bus' ? BRANDS.transit : BRANDS.rideshare}: trip to ${where}`, 'transport');
     if (mode === 'walk') this.sim.needs.change({ energy: -TRANSIT.walk.energy * districtsApart(to === 'home' ? 'eastside' : to, this.district()) });
     const now = this.sim.state.clock.totalMinutes;

@@ -5,7 +5,7 @@ import { toCalendar } from '../../sim/core/time';
 import type { ViewBridge } from '../../app/ViewBridge';
 import { registerApartmentArt } from '../art/apartmentArt';
 import { registerCharacter } from '../art/characterArt';
-import { CAR_KEYS } from '../art/cityArt';
+import { CAR_KEYS, siteSign } from '../art/cityArt';
 import { paintCanvas } from '../art/painter';
 import { darknessAt } from '../daylight';
 import { settings } from '../../app/settings';
@@ -13,6 +13,7 @@ import { buildNavGrid, cellPoint, findPath, isWalkable, type NavGrid, type Point
 import { LAYOUTS, type AreaLayout, type Interactable, type Spot } from '../areas/layouts';
 import { CLOTHING_COLORS, HAIR_COLORS, HAIR_STYLES, SKIN_TONES, TOP_STYLES, lookOf, type LookChoice } from '../../content/looks';
 import type { AreaId } from '../../content/city';
+import type { EquipmentSlot } from '../../content/business';
 
 export interface SceneDeps {
   sim: Simulation;
@@ -30,6 +31,8 @@ const STICK_DEAD = 0.2;
 /** The camera shows at most this much of a big area (world px), like the apartment. */
 const VIEW_W = 288;
 const VIEW_H = 192;
+/** Your staff get looks from their own range of numbers, away from the artists. */
+const STAFF_LOOKS = 50_000;
 
 const overlaps = (a: Rect, b: Rect) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 const contains = (r: Rect, x: number, y: number) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
@@ -70,7 +73,9 @@ export class WorldScene extends Phaser.Scene {
   private walkers: Walker[] = [];
   private carClock = 0;
   /** Artists in the room: here for a session, or hanging out in the lounge. */
-  private visitors: { key: string; sprites: Phaser.GameObjects.GameObject[]; use: Interactable }[] = [];
+  private visitors: { key: string; sprites: Phaser.GameObjects.GameObject[]; use: Interactable | null }[] = [];
+  /** Furniture that changes with your studio's equipment. */
+  private equipped: { img: Phaser.GameObjects.Image; key: string; slot: EquipmentSlot }[] = [];
   private leaving = false;
   private arrow!: Phaser.GameObjects.Image;
   private arrowClock = 0;
@@ -88,6 +93,7 @@ export class WorldScene extends Phaser.Scene {
     this.nearby = null;
     this.walkers = [];
     this.visitors = [];
+    this.equipped = [];
     this.glows = [];
     this.sky = null;
     this.leaving = false;
@@ -108,13 +114,23 @@ export class WorldScene extends Phaser.Scene {
       this.add.image(60, 5, 'window-frame').setOrigin(0, 0).setDepth(-1);
     }
     for (const prop of L.props) {
-      const img = this.add.image(prop.x, prop.y, prop.key).setOrigin(0, 0).setFlipX(!!prop.flipX);
+      const key = prop.equipment ? `${prop.key}-${sim.state.business.equipment[prop.equipment]}` : prop.key;
+      const img = this.add.image(prop.x, prop.y, key).setOrigin(0, 0).setFlipX(!!prop.flipX);
       img.setDepth(prop.depth ?? prop.y + img.height);
+      if (prop.equipment) this.equipped.push({ img, key: prop.key, slot: prop.equipment });
     }
     for (const npc of L.npcs) {
       registerCharacter(this, npc.key, npc.look);
       this.add.image(npc.x, npc.y, 'shadow').setOrigin(0.5, 0.6).setDepth(npc.y - 0.5);
       this.add.sprite(npc.x, npc.y, npc.key, `${npc.facing === 'left' || npc.facing === 'right' ? 'side' : npc.facing}-0`).setOrigin(0.5, 1).setDepth(npc.y);
+    }
+    for (const { site, x, y } of L.siteSigns ?? []) {
+      const mine = sim.property.isMine(site);
+      const text = mine ? sim.state.business.name : 'FOR RENT';
+      const key = `site-sign-${text}-${mine}`;
+      if (!this.textures.exists(key)) this.textures.addCanvas(key, siteSign(text, mine));
+      const board = this.add.image(0, y, key).setOrigin(0, 0).setDepth(-2);
+      board.setX(Math.round(x - board.width / 2));
     }
     if (L.street) this.spawnWalkers(L.street.walkY);
 
@@ -148,6 +164,7 @@ export class WorldScene extends Phaser.Scene {
     this.player = this.add.sprite(spawn.x, spawn.y, 'player', this.frameFor(0)).setOrigin(0.5, 1);
     this.player.setFlipX(this.facing === 'left');
     this.setWalking(false, 0);
+    if (sim.state.activity?.kind === 'engineering') this.sitAtConsole(sim.state.activity.bookingId);
     this.reportLocation();
 
     const kb = this.input.keyboard;
@@ -174,6 +191,15 @@ export class WorldScene extends Phaser.Scene {
     });
 
     const offs = [
+      sim.events.on('businessChanged', () => {
+        for (const e of this.equipped) e.img.setTexture(`${e.key}-${sim.state.business.equipment[e.slot]}`);
+        this.updateVisitors();
+      }),
+      // Running a session: you sit down at the console.
+      sim.events.on('activityChanged', ({ activity }) => {
+        if (activity?.kind === 'engineering') this.sitAtConsole(activity.bookingId);
+        if (L.rooms) this.updateVisitors();
+      }),
       // After sleeping in bed, get up beside it.
       sim.events.on('activityChanged', ({ woke }) => {
         if (!woke?.inBed || !L.spawns.bed) return;
@@ -252,17 +278,32 @@ export class WorldScene extends Phaser.Scene {
 
   /** Everything you can use here right now. Visitors first: they may stand in front of something. */
   private usable(): Interactable[] {
-    return [...this.visitors.map((v) => v.use), ...this.layout.interactables];
+    return [...this.visitors.flatMap((v) => (v.use ? [v.use] : [])), ...this.layout.interactables];
   }
 
   private updateVisitors(): void {
     if (this.leaving) return;
     const { sim } = this.deps;
-    const wanted: { id: string; key: string; person: number; name: string; at: Spot }[] = [];
+    const wanted: { id: string | null; key: string; person: number; name: string; at: Spot }[] = [];
     const guest = sim.sessions.guest();
     if (guest && this.layout.guest) wanted.push({ id: 'guest', key: `guest-${guest.id}`, person: guest.id, name: guest.name, at: this.layout.guest });
     const idle = this.layout.lounge ? sim.relations.lounge() : null;
     if (idle && idle.id !== guest?.id) wanted.push({ id: 'lounge', key: `lounge-${idle.id}`, person: idle.id, name: idle.name, at: this.layout.lounge! });
+    if (this.layout.rooms && sim.property.isMine(this.areaId)) {
+      const busy = sim.state.activity;
+      for (const { booking: b, person } of sim.bookings.inRooms()) {
+        const room = this.layout.rooms[b.room];
+        if (!room) continue;
+        wanted.push({ id: `client${b.room}`, key: `client-${b.id}`, person: person.id, name: person.name, at: room.client });
+        const worker = sim.bookings.worker(b.workerId);
+        const yours = busy?.kind === 'engineering' && busy.bookingId === b.id;
+        if (worker && b.status === 'running' && !yours) wanted.push({ id: null, key: `engineer-${b.id}`, person: STAFF_LOOKS + worker.id, name: worker.name, at: room.engineer });
+      }
+      const manager = sim.bookings.manager();
+      const { open, close } = sim.bookings.hoursOpen();
+      const { hour } = toCalendar(sim.state.clock.totalMinutes);
+      if (manager && this.layout.manager && hour >= open && hour < close) wanted.push({ id: null, key: `manager-${manager.id}`, person: STAFF_LOOKS + manager.id, name: manager.name, at: this.layout.manager });
+    }
     this.visitors = this.visitors.filter((v) => {
       if (wanted.some((w) => w.key === v.key)) return true;
       v.sprites.forEach((s) => s.destroy());
@@ -279,9 +320,21 @@ export class WorldScene extends Phaser.Scene {
           this.add.image(x, y, 'shadow').setOrigin(0.5, 0.6).setDepth(y - 0.5),
           this.add.sprite(x, y, `npc-person-${w.person}`, `${side ? 'side' : facing}-0`).setOrigin(0.5, 1).setFlipX(facing === 'left').setDepth(y),
         ],
-        use: { id: w.id, label: w.name, zone: { x: x - 22, y: y - 18, w: 44, h: 36 }, tapAreas: [{ x: x - 10, y: y - 28, w: 20, h: 32 }] },
+        use: w.id === null ? null : { id: w.id, label: w.name, zone: { x: x - 22, y: y - 18, w: 44, h: 36 }, tapAreas: [{ x: x - 10, y: y - 28, w: 20, h: 32 }] },
       });
     }
+  }
+
+  /** Puts you at the console of the room this booking is in. */
+  private sitAtConsole(bookingId: number): void {
+    const room = this.deps.sim.state.business.bookings.find((b) => b.id === bookingId)?.room;
+    const at = room === undefined ? undefined : this.layout.rooms?.[room]?.engineer;
+    if (!at) return;
+    this.path = null;
+    this.facing = at.facing;
+    this.player.setPosition(at.x, at.y);
+    this.setWalking(false, 0);
+    this.reportLocation();
   }
 
   // ---------- Street life (view only, not simulated) ----------
@@ -299,7 +352,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private spawnWalkers(walkY: [number, number]): void {
-    const count = this.areaId === 'midtown' ? 4 : 3;
+    const count = this.areaId === 'eastside' ? 3 : 4;
     for (let i = 0; i < count; i++) {
       const key = `npc-walker-${i}`;
       registerCharacter(this, key, this.randomLook());
