@@ -7,9 +7,10 @@ import { createNewGameState } from '../src/sim/core/state';
 import { migrate } from '../src/save/migrations';
 import type { Simulation } from '../src/sim/Simulation';
 import type { Person } from '../src/sim/industry';
+import { TRAITS } from '../src/content/industry';
 import type { Contract, LabelSong } from '../src/sim/label';
 import {
-  ANSWER, CAMPAIGN, CHANNEL_IDS, LABEL, LABEL_DEALS, MOOD, RECORDING, ROSTER, SCOUT, SIGNING, TABLE, YOUR_LABEL, type CampaignSplit, type LabelDealId,
+  ANSWER, CAMPAIGN, CHANNEL_IDS, LABEL, LABEL_DEAL_IDS, LABEL_DEALS, MOOD, RECORDING, ROSTER, SCOUT, SIGNING, TABLE, YOUR_LABEL, type CampaignSplit, type LabelDealId,
 } from '../src/content/label';
 
 /** A label with money, in a rented studio. */
@@ -119,7 +120,7 @@ describe('scouting', () => {
     sim.dispatch('inviteArtist', { personId: p.id, at: sim.scouting.slots(p)[0]! });
     expect(sim.sessions.booking(p.id)).toBeUndefined();
     expect(sim.scouting.inviteBlocker(p)).toMatch(/Ask again in/);
-    const q = artist(sim, { fame: 42 });
+    const q = artist(sim, { fame: 50 });
     expect(sim.scouting.prospect(q).chance).not.toBe('yes');
     sim.relations.change(q.id, 60, 'test');
     expect(sim.scouting.prospect(q).chance).toBe('yes');
@@ -163,6 +164,20 @@ describe('signing', () => {
     expect(s(sim).meeting!.offer!.royalty).toBeLessThan(first.royalty);
     expect(sim.dispatch('pushDeal', { what: 'advance' }).ok).toBe(false);
     expect(sim.dispatch('offerDeal', { kind: 'classic' }).ok).toBe(false);
+  });
+
+  it('always has a deal for someone who came', () => {
+    const sim = label();
+    for (const trait of TRAITS) {
+      const p = artist(sim, { fame: 34, trait });
+      const at = sim.scouting.slots(p)[0]!;
+      sim.sessions.bookMeeting(p, at);
+      skip(sim, at - now(sim));
+      sim.city.moveTo('dock', 'door');
+      sim.dispatch('startMeeting', {});
+      expect(Math.max(...LABEL_DEAL_IDS.map((k) => sim.scouting.interest(p, k)))).toBeGreaterThanOrEqual(SIGNING.sign);
+      sim.dispatch('leaveMeeting', {});
+    }
   });
 
   it('ends when they turn down two deals', () => {

@@ -157,6 +157,8 @@ export interface Meeting {
   /** Deals they turned down. */
   refused: LabelDealId[];
   offer: DealTerms | null;
+  /** They came, so at least one of your deals is worth signing to them: added to how they feel about each. */
+  boost: number;
   interest: number;
   pushed: 'advance' | 'share' | null;
   /** How your push went. */

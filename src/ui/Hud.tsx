@@ -18,6 +18,7 @@ import { GearStore } from './GearStore';
 import { RealtyPanel } from './RealtyPanel';
 import { TutorialGuide } from './TutorialGuide';
 import { BeatReport } from './BeatReport';
+import { MeetingPanel } from './MeetingPanel';
 import { SessionPanel } from './SessionPanel';
 import { Meter } from './components/Meter';
 import { Joystick } from './Joystick';
@@ -139,9 +140,9 @@ function Hints({ innerRef, joystick, devTools }: { innerRef: { current: HTMLDivE
   );
 }
 
-type Menu = 'none' | 'pause' | 'settings' | 'daw' | 'learn' | 'report' | 'gear' | 'realty' | 'session';
+type Menu = 'none' | 'pause' | 'settings' | 'daw' | 'learn' | 'report' | 'gear' | 'realty' | 'session' | 'meeting';
 /** Full-screen panels that handle their own keys. */
-const SELF_KEYED: Menu[] = ['daw', 'learn', 'report', 'gear', 'realty', 'session'];
+const SELF_KEYED: Menu[] = ['daw', 'learn', 'report', 'gear', 'realty', 'session', 'meeting'];
 
 export function Hud({ session, onQuitToTitle }: { session: Session; onQuitToTitle: () => void }) {
   const [debugOpen, setDebugOpen] = useState(false);
@@ -234,6 +235,11 @@ export function Hud({ session, onQuitToTitle }: { session: Session; onQuitToTitl
         setMenu('session');
       }),
     ];
+    offs.push(events.on('meetingRequested', () => {
+      setPhone(null);
+      if (session.sim.dispatch('startMeeting', {}).ok) setMenu('meeting');
+    }));
+    if (session.sim.state.label.meeting) setMenu('meeting');
     // Closed the game in the middle of a session: carry on where you were.
     if (session.sim.state.relations.live) setMenu('session');
     return () => offs.forEach((off) => off());
@@ -364,6 +370,11 @@ export function Hud({ session, onQuitToTitle }: { session: Session; onQuitToTitl
       {menu === 'session' && (
         <div class="backdrop interactive">
           <SessionPanel session={session} onClose={() => setMenu('none')} onDone={closeIntoWork} />
+        </div>
+      )}
+      {menu === 'meeting' && (
+        <div class="backdrop interactive">
+          <MeetingPanel session={session} onClose={() => setMenu('none')} />
         </div>
       )}
       {menu === 'report' && reportBeat && (

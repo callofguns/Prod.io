@@ -99,8 +99,8 @@ export const SIGNING = {
   interest: { base: 57, gap: 1.6, gapMax: 30, bond: 0.45, bondFrom: 30, renewBond: 1.1, renewFrom: 45 },
   sign: 50,
   /** They come to a meeting with at least this much interest in your best deal. */
-  meet: 46,
-  maybe: 34,
+  meet: 52,
+  maybe: 38,
   /** Pushing once: a smaller advance, or fewer points for them. */
   push: { advance: 0.7, royalty: 0.03, splitRoyalty: 0.05, base: 0.42, interest: 1 / 70, business: 1 / 240, cost: 12, bond: -4 },
   /** Offers they turn down before they get up and leave. */

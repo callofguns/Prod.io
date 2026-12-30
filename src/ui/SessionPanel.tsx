@@ -4,7 +4,8 @@ import { settings as prefs } from '../app/settings';
 import { BeatEngine } from '../audio/BeatEngine';
 import { GENRES, defaultSettings, emptyPattern } from '../content/music';
 import { gradeFor } from '../content/quality';
-import { labelById, TRAIT_NAMES } from '../content/industry';
+import { YOUR_LABEL } from '../content/label';
+import { TRAIT_NAMES } from '../content/industry';
 import { LEVEL_NAMES } from '../content/relations';
 import { ROOMS, SESSION, STAGES, type RoomId } from '../content/sessions';
 import { SKILLS } from '../content/skills';
@@ -75,7 +76,7 @@ export function SessionPanel({ session, onClose, onDone }: Props) {
   };
 
   let body;
-  if (made) body = <Done key="done" made={made} artist={p.name} onDone={onDone} />;
+  if (made) body = <Done key="done" made={made} artist={p.name} label={sim.industry.labelName(p)} onDone={onDone} />;
   else if (!live) {
     body = <Setup key="setup" session={session} person={p} onClose={onClose}
       onStart={(beatId, room) => send(sim.dispatch('startSession', { beatId, room })) && setRead(0)} />;
@@ -90,7 +91,7 @@ export function SessionPanel({ session, onClose, onDone }: Props) {
         <div class="sess-who">
           <h2 id="sess-title" class="menu-title">{p.name}</h2>
           <Facts class="sess-facts" items={[
-            `${GENRES[p.genre].name} ${ROLES[p.role]}`, TRAIT_NAMES[p.trait], LEVEL_NAMES[sim.relations.level(p.id)], p.label && labelById(p.label)?.name,
+            `${GENRES[p.genre].name} ${ROLES[p.role]}`, TRAIT_NAMES[p.trait], LEVEL_NAMES[sim.relations.level(p.id)], p.label && sim.industry.labelName(p),
           ]} />
         </div>
         <Lcd text={formatClock(toCalendar(sim.state.clock.totalMinutes))} label="Time" class="sess-clock" />
@@ -293,14 +294,15 @@ function Split({ session, live, person: p, onAccept, onAsk }: {
   const beat = sim.beathub.beat(live.beatId);
   const grade = gradeFor(song.quality);
   const signed = offer.advance > 0;
-  const label = labelById(p.label)?.name;
+  const mine = p.label === YOUR_LABEL;
+  const label = sim.industry.labelName(p);
   const more = sim.sessions.askFor(offer, 'more');
   const less = sim.sessions.askFor(offer, 'less');
   const canGive = less.share > 0;
   const line = answered === 'more' ? `"Fine. You earned it." ${p.name} says yes.`
     : answered === 'refused' ? `"No. That's my offer." ${p.name} did not like that.`
       : answered === 'less' ? `"For real? I won't forget that." ${p.name} is happy.`
-        : signed ? `${label} pays you once, and you keep a small share of what the song earns.` : 'Your share of everything the song earns.';
+        : mine ? `Your label owns the song. This is your own cut for the beat, on top of what ${label} makes.` : signed ? `${label} pays you once, and you keep a small share of what the song earns.` : 'Your share of everything the song earns.';
 
   return (
     <>
@@ -320,10 +322,10 @@ function Split({ session, live, person: p, onAccept, onAsk }: {
           </div>
         </div>
         <div class="sess-offer" aria-live="polite">
-          <p class="sess-offer-line">{answered ? 'Your deal' : `${p.name} offers`}<strong>{deal(offer)}</strong></p>
+          <p class="sess-offer-line">{mine ? 'Your share as the producer' : answered ? 'Your deal' : `${p.name} offers`}<strong>{deal(offer)}</strong></p>
           <p class="sess-offer-note">{line}</p>
         </div>
-        {!answered && (
+        {!answered && !mine && (
           <div class="sess-asks">
             <button class="sess-option" onClick={() => onAsk('more')}>
               <span class="sess-option-name">Ask for more</span>
@@ -340,15 +342,15 @@ function Split({ session, live, person: p, onAccept, onAsk }: {
       </div>
       <div class="menu-actions sess-foot">
         <span />
-        <NextButton key={answered ?? 'open'} label={answered ? 'Shake on it' : 'Accept'} onClick={onAccept} />
+        <NextButton key={answered ?? 'open'} label={mine ? 'Keep the song' : answered ? 'Shake on it' : 'Accept'} onClick={onAccept} />
       </div>
     </>
   );
 }
 
-function Done({ made, artist, onDone }: { made: { song: Collab; advance: number; good: boolean }; artist: string; onDone: () => void }) {
+function Done({ made, artist, label, onDone }: { made: { song: Collab; advance: number; good: boolean }; artist: string; label: string; onDone: () => void }) {
   const { song, advance, good } = made;
-  const label = labelById(song.label)?.name;
+  const mine = song.label === YOUR_LABEL;
   const out = song.day === null ? null : toCalendar((song.day - 1) * MINUTES_PER_DAY);
   return (
     <>
@@ -356,7 +358,12 @@ function Done({ made, artist, onDone }: { made: { song: Collab; advance: number;
         <h3 class="sess-song">"{song.title}" is done</h3>
         <p class="sess-scene">{!good ? `${artist} leaves without saying much.` : song.quality >= 55 ? `${artist} plays it three more times on the way out.` : `${artist} had a good time, even if the song still sounds rough.`}</p>
         <div class="sess-offer">
-          {label && out ? (
+          {mine ? (
+            <>
+              <p class="sess-offer-line">Belongs to<strong>{label}</strong></p>
+              <p class="sess-offer-note">Plan the release under Songs in {BRANDS.labelApp}. Your {pct(song.share)} as the producer comes in through {BRANDS.royalties}.</p>
+            </>
+          ) : song.label && out ? (
             <>
               <p class="sess-offer-line">Out on Friday<strong>{out.month} {out.date}</strong></p>
               <p class="sess-offer-note">{label} releases it. {formatMoney(advance)} is in your account, and your {pct(song.share)} comes in through {BRANDS.royalties}.</p>

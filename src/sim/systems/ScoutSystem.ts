@@ -106,7 +106,7 @@ export class ScoutSystem implements System {
     const deal = LABEL_DEALS[kind];
     const bond = this.sim.relations.bond(p.id);
     const gap = this.reach() - p.fame;
-    const taste = deal.appeal + deal.taste[p.trait];
+    const taste = deal.appeal + deal.taste[p.trait] + (this.state.meeting?.artistId === p.id ? this.state.meeting.boost : 0);
     if (p.label === YOUR_LABEL) return clamp(cfg.base + (bond - cfg.renewFrom) * cfg.renewBond + Math.min(0, gap) * 0.4 + taste, 0, 100);
     return clamp(cfg.base + clamp(gap, -cfg.gapMax, cfg.gapMax) * cfg.gap + (bond - cfg.bondFrom) * cfg.bond + taste, 0, 100);
   }
@@ -239,7 +239,7 @@ export class ScoutSystem implements System {
     this.sim.sessions.meetingStarted(b);
     const contract = this.sim.label.contractWith(p.id);
     this.state.meeting = {
-      artistId: p.id, contractId: contract?.id ?? null, refused: [], offer: null, interest: 0, pushed: null, pushOk: null, said: this.line(p, contract ? 'renew' : 'open'),
+      artistId: p.id, contractId: contract?.id ?? null, refused: [], offer: null, boost: Math.max(0, SIGNING.meet - this.bestInterest(p)), interest: 0, pushed: null, pushOk: null, said: this.line(p, contract ? 'renew' : 'open'),
     };
     if (!this.state.reports.includes(p.id)) this.state.reports.push(p.id); // you hear them sing
     this.sim.clock.skip(SIGNING.minutes / 2);

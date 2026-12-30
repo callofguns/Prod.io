@@ -5,7 +5,7 @@ import { short } from '../../../sim/industry';
 import { formatMoney, type Cents } from '../../../sim/core/money';
 import { toCalendar } from '../../../sim/core/time';
 import { BRANDS } from '../../../content/brands';
-import { labelById } from '../../../content/industry';
+import { labelOf } from '../../../sim/industry';
 import { gradeFor } from '../../../content/quality';
 import { DISTRO } from '../../../content/sessions';
 import { Icon } from '../../components/Icon';
@@ -50,7 +50,7 @@ export function ReleasesTab({ sim, run, onOpen }: { sim: Simulation; run: Run; o
   const today = todayOf(sim);
   const active = sim.releases.active();
   const waiting = sim.releases.waiting();
-  const ready = waiting.filter((c) => c.status === 'ready');
+  const ready = waiting.filter((c) => c.status === 'ready' && c.label === null);
   const planned = waiting.filter((c) => c.status === 'scheduled').sort((a, b) => a.day! - b.day!);
   const until = sim.state.relations.distroUntil;
   const renews = until === null ? null : toCalendar(until);
@@ -99,7 +99,7 @@ export function ReleasesTab({ sim, run, onOpen }: { sim: Simulation; run: Run; o
                 <span class="ind-main">
                   <span class="ind-title">{c.title}</span>
                   <span class="ind-sub">{credits(sim, c)}</span>
-                  {c.label && <span class="ind-sub">Released by {labelById(c.label)?.name ?? 'their label'}</span>}
+                  {c.label && <span class="ind-sub">Released by {labelOf(sim.state.industry, c.label)?.name ?? 'their label'}</span>}
                 </span>
                 <span class="ind-end"><span class="rel-date">{dayLabel(c.day!)}</span><span class="rel-left">{inDays(c.day! - today)}</span></span>
               </li>
