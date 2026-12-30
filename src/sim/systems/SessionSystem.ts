@@ -9,6 +9,7 @@ import type { Beat } from '../core/state';
 import { BOND, TASTE } from '../../content/relations';
 import { ROOMS, SESSION, SIT_IN, SPLIT, STAGES, type Moment, type MomentOption, type Place, type RoomId } from '../../content/sessions';
 import { labelById, songTitle } from '../../content/industry';
+import { LABEL, YOUR_LABEL } from '../../content/label';
 import { BRANDS } from '../../content/brands';
 import { AREAS } from '../../content/city';
 
@@ -47,6 +48,7 @@ export class SessionSystem implements System {
 
   /** Signed and bigger artists want a real studio: yours, if it's good enough for them. */
   placeFor(p: Person): Place {
+    if (p.label === YOUR_LABEL && this.sim.property.site()) return 'own';
     const { base, perSound } = SESSION.ownFame;
     if (this.sim.property.site() && p.fame <= base + this.sim.property.sound() * perSound) return 'own';
     return p.fame > SESSION.homeMaxFame || p.label ? 'studio' : 'home';
@@ -58,6 +60,8 @@ export class SessionSystem implements System {
 
   /** You moved: sessions planned at your studio go wherever they'd want to meet now. */
   moved(): void {
+    // Without a studio there is no table to sit at.
+    if (!this.sim.property.site()) this.state.bookings = this.state.bookings.filter((b) => !b.meeting);
     for (const b of this.state.bookings) {
       const p = this.sim.industry.person(b.artistId);
       if (b.place === 'own' && p) b.place = this.placeFor(p);
@@ -71,7 +75,7 @@ export class SessionSystem implements System {
 
   /** Why you can't ask someone for a session, or null. */
   askBlocker(p: Person): string | null {
-    if (this.sim.relations.bond(p.id) < SESSION.minBond) return 'Get to know each other first.';
+    if (p.label !== YOUR_LABEL && this.sim.relations.bond(p.id) < SESSION.minBond) return 'Get to know each other first.';
     if (this.booking(p.id)) return 'You already planned one.';
     if (this.state.bookings.length >= SESSION.maxBooked) return 'You have enough sessions planned.';
     const last = this.state.collabs.filter((c) => c.artistId === p.id).at(-1);
@@ -100,12 +104,25 @@ export class SessionSystem implements System {
     const bond = this.sim.relations.bond(p.id);
     this.state.bookings.push({
       id: this.state.nextBookingId++, artistId: p.id, place: this.placeFor(p), at,
-      flakes: this.state.sessions > 0 && nextFloat(this.state.rng) < SESSION.flake[p.trait] * (1.2 - bond / 100), reminded: false,
+      flakes: this.state.sessions > 0 && p.label !== YOUR_LABEL && nextFloat(this.state.rng) < SESSION.flake[p.trait] * (1.2 - bond / 100), reminded: false,
     });
     this.state.bookings.sort((a, b) => a.at - b.at);
     this.sim.relations.contact(p.id).turnedDown = 0;
     this.changed();
     return null;
+  }
+
+  /** They come by to talk about a contract. */
+  bookMeeting(p: Person, at: number): void {
+    this.state.bookings.push({ id: this.state.nextBookingId++, artistId: p.id, place: 'own', at, flakes: false, reminded: false, meeting: true });
+    this.state.bookings.sort((a, b) => a.at - b.at);
+    this.sim.relations.contact(p.id).known = true;
+    this.changed();
+  }
+
+  /** You sat down with them. */
+  meetingStarted(b: Booking): void {
+    this.drop(b);
   }
 
   private cancel(bookingId: number): CommandResult {
@@ -115,7 +132,7 @@ export class SessionSystem implements System {
     this.drop(b);
     if (p) {
       const late = b.at - this.now < 4 * MINUTES_PER_HOUR;
-      this.sim.relations.change(p.id, late ? BOND.lateCancel : BOND.cancel, late ? 'You cancelled last minute' : 'You cancelled a session');
+      this.sim.relations.change(p.id, late ? BOND.lateCancel : BOND.cancel, late ? 'You cancelled last minute' : b.meeting ? 'You cancelled a meeting' : 'You cancelled a session');
       this.sim.relations.tell(p, 'cancel');
     }
     return ok;
@@ -136,7 +153,7 @@ export class SessionSystem implements System {
       }
       if (!b.reminded && now >= b.at - SESSION.remindBefore) {
         b.reminded = true;
-        this.sim.relations.tell(p, 'remind', { time: formatClock(toCalendar(b.at)), place: this.placeName(b.place) });
+        this.sim.relations.tell(p, b.meeting ? 'remindMeet' : 'remind', { time: formatClock(toCalendar(b.at)), place: this.placeName(b.place) });
       }
       if (b.flakes && now >= b.at + 25) {
         this.drop(b);
@@ -145,7 +162,7 @@ export class SessionSystem implements System {
       } else if (!b.flakes && now >= b.at + SESSION.late) {
         this.drop(b);
         this.sim.relations.change(p.id, BOND.youNoShow, 'You never showed up');
-        this.sim.relations.tell(p, 'noShow');
+        this.sim.relations.tell(p, b.meeting ? 'noShowMeet' : 'noShow');
         this.sim.beef.provoke(p, 'noShow');
       } else if (now === b.at - SESSION.early) this.changed(); // they arrive
     }
@@ -183,6 +200,7 @@ export class SessionSystem implements System {
   startBlocker(): string | null {
     if (this.sim.activity.isBusy()) return 'You are busy.';
     if (!this.here()) return 'Nobody is waiting for you here.';
+    if (this.here()!.meeting) return 'They came to talk, not to record.';
     if (this.beats().length === 0) return 'You need a beat first.';
     if (this.sim.state.needs.energy < SESSION.minEnergy) return 'You are too tired to run a session.';
     return null;
@@ -261,6 +279,7 @@ export class SessionSystem implements System {
   // ---------- The split ----------
 
   private firstOffer(p: Person): SongDeal {
+    if (p.label === YOUR_LABEL) return { share: LABEL.yourPoints, advance: 0 }; // your label owns the rest
     return p.label ? { share: SPLIT.signedShare(p.fame), advance: SPLIT.advance(p.fame) } : { share: SPLIT.share(p.fame), advance: 0 };
   }
 
@@ -282,6 +301,7 @@ export class SessionSystem implements System {
     if (!live?.song || !p) return fail('There is no song to split.');
     const { song } = live;
     if (ask === 'accept') return this.wrapUp(live, p);
+    if (p.label === YOUR_LABEL) return fail('Your label owns this one. Your points are fixed.');
     if (song.answered) return fail('You already talked about it.');
     if (ask === 'more') {
       this.sim.skills.gain('business', 0.6);
@@ -314,7 +334,8 @@ export class SessionSystem implements System {
     };
     this.state.collabs.push(collab);
     if (song.offer.advance > 0) this.sim.economy.record(song.offer.advance, `${labelById(p.label)?.name ?? p.name}: advance for "${song.title}"`, 'income');
-    if (p.label) this.sim.releases.labelPlans(collab);
+    if (p.label === YOUR_LABEL) this.sim.label.fromSession(collab, p);
+    else if (p.label) this.sim.releases.labelPlans(collab);
     this.sim.beathub.takeOff(live.beatId);
     this.sim.relations.change(p.id, Math.round(clamp(5 + mood * 2.4, -5, 11)), mood >= 0 ? 'You made a song together' : 'A rough session');
     this.sim.needs.change({ mood: clamp(4 + mood * 2, -4, 9) });

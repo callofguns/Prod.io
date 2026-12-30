@@ -177,7 +177,7 @@ export class BookingSystem implements System {
     const { bookings, live } = this.sim.state.relations;
     const early = SESSION.early;
     const long = SESSION.hours * 60 + SESSION.late;
-    return bookings.filter((b) => b.place === 'own' && b.at - early < to && b.at + long > from).length
+    return bookings.filter((b) => b.place === 'own' && !b.meeting && b.at - early < to && b.at + long > from).length
       + (live?.place === 'own' && live.startedAt < to && live.startedAt + long > from ? 1 : 0);
   }
 

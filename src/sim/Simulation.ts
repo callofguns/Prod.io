@@ -28,6 +28,8 @@ import { ReleaseSystem } from './systems/ReleaseSystem';
 import { BeefSystem } from './systems/BeefSystem';
 import { PropertySystem } from './systems/PropertySystem';
 import { BookingSystem } from './systems/BookingSystem';
+import { LabelSystem } from './systems/LabelSystem';
+import { ScoutSystem } from './systems/ScoutSystem';
 import { PackSystem } from './systems/PackSystem';
 
 /** A system owns one slice of the game rules. */
@@ -69,6 +71,8 @@ export class Simulation {
   readonly property: PropertySystem;
   readonly bookings: BookingSystem;
   readonly packs: PackSystem;
+  readonly label: LabelSystem;
+  readonly scouting: ScoutSystem;
 
   constructor(public state: GameState) {
     this.clock = new ClockSystem(this);
@@ -97,6 +101,8 @@ export class Simulation {
     this.property = new PropertySystem(this);
     this.bookings = new BookingSystem(this); // after the property: rent goes out before wages
     this.packs = new PackSystem(this);
+    this.label = new LabelSystem(this); // after the catalog and the property: counts new streams, knows if you have a studio
+    this.scouting = new ScoutSystem(this);
     new DebugSystem(this);
   }
 

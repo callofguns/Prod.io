@@ -223,6 +223,15 @@ export class ActionSystem implements System {
               return { ok: true };
             },
           },
+          label: {
+            label: sim.label.active() ? `Run ${sim.state.label.name}` : 'Start a record label',
+            detail: sim.label.active() ? `Artists, releases and money in ${BRANDS.labelApp}` : 'Sign artists and put out their songs',
+            check: free,
+            run: () => {
+              sim.events.emit('labelAppRequested', {});
+              return { ok: true };
+            },
+          },
         };
       case 'sofa':
         return { nap: { label: 'Nap 2 hours', check: awake, run: sleep({ kind: 'for', minutes: 2 * 60 }) } };
@@ -246,6 +255,20 @@ export class ActionSystem implements System {
         const p = sim.sessions.guest();
         const b = sim.sessions.here();
         if (!p || !b) return {};
+        if (b.meeting) {
+          return {
+            meet: {
+              label: 'Sit down and talk',
+              detail: sim.label.contractWith(p.id) ? 'About a new contract, 1 hour' : `About signing to ${sim.state.label.name}, 1 hour`,
+              check: () => sim.scouting.startBlocker(b),
+              run: () => {
+                sim.events.emit('meetingRequested', {});
+                return { ok: true };
+              },
+            },
+            cancel: { label: 'Send them home', detail: `${p.name} won't like it`, check: free, run: () => sim.dispatch('cancelSession', { bookingId: b.id }) },
+          };
+        }
         return {
           start: {
             label: 'Start the session',

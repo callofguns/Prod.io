@@ -3,7 +3,7 @@ import { fail, ok, type CommandResult } from '../core/commands';
 import { formatMoney, type Cents } from '../core/money';
 import { MINUTES_PER_DAY, toCalendar, type CalendarTime } from '../core/time';
 import type { Beat, Offer } from '../core/state';
-import { addCollab, limitOf, outlook, planSong, relicense, spread, weekOf, type Placement } from '../catalog';
+import { addCollab, betterThan, limitOf, outlook, planSong, relicense, spread, weekOf, type Placement } from '../catalog';
 import { say, sortChirps, type Person, type Song, type YourBeat } from '../industry';
 import type { Collab } from '../relations';
 import { nextFloat, nextInt } from '../core/rng';
@@ -165,6 +165,14 @@ export class CatalogSystem implements System {
     const plan = this.planned().find((p) => p.artistId === artist.id);
     const beat = plan && this.sim.beathub.beat(plan.beatId);
     return beat ? { talent: beat.quality.score, genre: beat.settings.genre, you: this.sim.state.player.alias, credited: plan.credit === 'ok' } : null;
+  }
+
+  /** An artist on your label uses a beat they bought: your name is on it, and there is no stream limit. */
+  forLabel(artistId: number): void {
+    const p = this.planned().find((x) => x.artistId === artistId);
+    if (!p) return;
+    p.credit = 'ok';
+    if (betterThan('unlimited', p.tier)) relicense(p, 'unlimited', p.royalty);
   }
 
   /** The song came out. */

@@ -65,6 +65,12 @@ export interface SimEvents {
   /** Your studio changed: the building, equipment, staff, bookings or money. */
   businessChanged: Record<string, never>;
   packsChanged: Record<string, never>;
+  /** The player wants to run their label from the desk in their studio. */
+  labelAppRequested: Record<string, never>;
+  /** The player walked up to an artist who came to talk about a contract. */
+  meetingRequested: Record<string, never>;
+  /** Your label changed: artists, songs, money, staff or the meeting. */
+  labelChanged: Record<string, never>;
 }
 
 export type SimEventName = keyof SimEvents;

@@ -2,10 +2,10 @@ import type { Simulation, System } from '../Simulation';
 import { fail, ok } from '../core/commands';
 import { nextFloat } from '../core/rng';
 import { toCalendar } from '../core/time';
-import { INDUSTRY, labelById } from '../../content/industry';
+import { INDUSTRY } from '../../content/industry';
 import type { GenreId } from '../../content/music';
 import {
-  chartShares, isArtist, personById, PLAYER_ID, release, say, songById, stepDay, sortChirps, type Chirp, type Person, type Song, type YourBeat, type YourSongs,
+  chartShares, isArtist, labelOf, personById, PLAYER_ID, release, say, songById, stepDay, sortChirps, type Chirp, type MadeSong, type Person, type Song, type YourBeat, type YourSongs,
 } from '../industry';
 import { popularityOf } from '../trends';
 
@@ -44,7 +44,7 @@ export class IndustrySystem implements System {
     released: (song) => this.sim.catalog.released(song),
     keep: () => {
       const { contacts, collabs, bookings } = this.sim.state.relations;
-      return [...contacts.map((c) => c.id), ...collabs.map((c) => c.artistId), ...bookings.map((b) => b.artistId)];
+      return [...this.sim.state.label.contracts.map((c) => c.artistId), ...contacts.map((c) => c.id), ...collabs.map((c) => c.artistId), ...bookings.map((b) => b.artistId)];
     },
   };
 
@@ -61,6 +61,17 @@ export class IndustrySystem implements System {
     const { trends, clock } = this.sim.state;
     const song = release(this.state, artist, toCalendar(clock.totalMinutes).day, popularityOf(trends), beat);
     say(this.state, artist, 'releaseYours', clock.totalMinutes + 10 * 60, { song: song.title, you: beat.you });
+    sortChirps(this.state);
+    this.sim.events.emit('industryChanged', {});
+    return song;
+  }
+
+  /** Your label puts out a song today. `beat` is set when it's on a beat of yours. */
+  releaseLabel(artist: Person, beat: YourBeat | null, made: MadeSong): Song {
+    const { trends, clock } = this.sim.state;
+    const song = release(this.state, artist, toCalendar(clock.totalMinutes).day, popularityOf(trends), beat, made);
+    song.yours = true;
+    say(this.state, artist, beat?.credited ? 'releaseYours' : 'release', clock.totalMinutes + 10 * 60, { song: song.title, you: this.sim.state.player.alias });
     sortChirps(this.state);
     this.sim.events.emit('industryChanged', {});
     return song;
@@ -101,7 +112,7 @@ export class IndustrySystem implements System {
 
   /** "Crownline", or "Independent" without a label. */
   labelName(p: Person): string {
-    return labelById(p.label)?.name ?? 'Independent';
+    return labelOf(this.state, p.label)?.name ?? 'Independent';
   }
 
   artists(genre?: GenreId): Person[] {

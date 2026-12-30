@@ -7,6 +7,7 @@ import { addChirp, isArtist, sortChirps, PLAYER_ID, type Person } from '../indus
 import { fillIn, hash, levelOf, newContact, talkEffect, type Ask, type ChatLine, type Coming, type Contact } from '../relations';
 import { ANSWERS, ASKS, PLAIN, PLAIN_ANSWERS, TOPICS, VOICES, type AskId, type TopicId } from '../../content/dms';
 import { BOND, CREDITS, DM, TASTE, TONES, standing, type Level, type Tone } from '../../content/relations';
+import { MOOD, YOUR_LABEL } from '../../content/label';
 import { GENRES, type GenreId } from '../../content/music';
 import type { Trait } from '../../content/industry';
 import type { SkillId } from '../../content/skills';
@@ -324,6 +325,8 @@ export class RelationSystem implements System {
       case 'chat':
         return say(this.reaction(p, taste), effect, taste > 0 ? 'A good talk' : taste < 0 ? 'A bad joke, or worse' : 'You talked');
       case 'work': {
+        // Your own artists only say no when they are done with you.
+        if (p.label === YOUR_LABEL && c.bond >= MOOD.stop) return say(ANSWERS.workYes, Math.max(0, taste), 'You planned a session', { ask: this.makeAsk('when') });
         const gap = p.fame - this.standing();
         if (gap > DM.workReach && c.bond < BOND.close && !lucky((c.bond - 55) / 90)) return say(ANSWERS.workBig, 0, '');
         // Every "not now" makes a yes more likely, so nobody keeps you waiting forever.

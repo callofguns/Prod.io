@@ -165,6 +165,21 @@ export const ANSWERS = {
   afterBad: { any: ['Not our best day. It happens.', 'Next time let us plan a bit more.'], hothead: ['That could have been a lot better.'] },
   meet: { any: ['Good meeting you at Midtown Sound. Stay in touch.', 'You are the one from the lounge, right? Good talk.'], mysterious: ['The lounge. I remember.'] },
   hi: { any: ['{other} told me about you. What is good?', '{other} says you make real beats. Nice to meet you.'] },
+  // Your label. {label} is its name.
+  meetYes: { any: ['{label}? Okay, I am curious. {time}, your studio.', 'Sure, let us talk. {time} works.'], flashy: ['A label? For me? {time}. Have snacks.'], hothead: ['I will hear you out. {time}. Do not make me wait.'], mysterious: ['{time}. I will be there.'], joker: ['Finally someone with bad taste. {time}, see you there.'] },
+  meetNo: { any: ['Thanks, but I am looking for something bigger than {label}.', 'Not right now. Put out something people talk about and ask me again.'], flashy: ['{label}? Never heard of it. That is the problem.'], hothead: ['No. I have seen how small labels end.'], joker: ['I asked my horoscope about {label}. It laughed.'] },
+  remindMeet: { any: ['On my way to your studio. {time}, right?', 'Still good for {time}?'], mysterious: ['{time}.'], joker: ['{time} at your place. I am bringing a lawyer. It is my cousin.'] },
+  noShowMeet: { any: ['I stood in your studio and you were not there. Is that how you run a label?'], hothead: ['You invite me and then you do not show up? Forget it.'] },
+  wantRelease: { any: ['When is my next song coming out? It has been a while.', 'People keep asking when I drop something. What do I tell them?'], workaholic: ['I make songs. You put them out. Only one of us is working.'], hothead: ['Am I signed or am I in storage?'], joker: ['My last song is old enough to walk. New one when?'], mysterious: ['It has been quiet. Too quiet.'] },
+  wantAttention: { any: ['Haven\'t heard from you in weeks. Everything good?', 'Do you still know I am on {label}?'], flashy: ['Your favorite artist here. Remember me?'], hothead: ['You only call when you need something. Now you don\'t even do that.'], joker: ['Hi, I am new here. I signed a while ago. What is your name again?'] },
+  wantMoney: { any: ['I am a lot bigger than when I signed. My deal should be too.', 'I looked at my statement and at my numbers. We need to talk.'], flashy: ['I sell out rooms and I still take the bus. Fix that.'], humble: ['I hate to ask, but the deal does not feel right any more.'], hothead: ['I make you all this money and I get what?'] },
+  brokenPromise: { any: ['You said there would be a release by now. You said it.', 'So that promise was just words.'], hothead: ['You lied to me. I do not forget that.'] },
+  heard: { any: ['Okay. Thank you for listening.', 'That is all I needed to hear.'], flashy: ['See? That is how you treat a star.'], hothead: ['Good. Then we are good.'], mysterious: ['Good.'] },
+  notHeard: { any: ['I see. Okay.', 'Not what I hoped for.'], hothead: ['Wow. Okay.'], flashy: ['You will regret that when I am on a billboard.'] },
+  renew: { any: ['My contract runs out in a month. I would like to stay. Shall we sit down?', 'Four more weeks on the deal. Let us talk about the next one.'] },
+  wontRenew: { any: ['I won\'t sign again. It is not working for me.', 'I am looking around for something else. No hard feelings.'], hothead: ['We are done when this contract is done.'] },
+  leaving: { any: ['Contract is up. Thanks for everything at {label}.', 'That was it for me at {label}. Take care of yourself.'], joker: ['I am free! I mean, thank you for the lovely time at {label}.'] },
+  tip: { any: ['You run a label now, right? Listen to {other} before somebody else does.', 'Do you know {other}? Hardly anyone does yet. That will change.'], joker: ['{other}. Remember who told you. I take ten percent in tacos.'], mysterious: ['{other}. Listen closely.'], flashy: ['{other} is going to be big. Not me big, but big.'] },
 } satisfies Record<string, Partial<Record<Trait, string[]>> & { any: string[] }>;
 export type AnswerId = keyof typeof ANSWERS;
 

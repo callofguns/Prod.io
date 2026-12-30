@@ -27,5 +27,6 @@ export const BRANDS = {
   studio: 'Midtown Sound',
   realty: 'Keystone Realty',
   studioApp: 'RoomBoss',
+  labelApp: 'SignHere',
   daw: 'FruityBox',
 } as const;

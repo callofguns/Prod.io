@@ -4,6 +4,7 @@ import { initialTrends, popularityOf, type TrendState } from '../sim/trends';
 import { createIndustry, type IndustryState } from '../sim/industry';
 import { emptyCatalog, planSong, type CatalogState } from '../sim/catalog';
 import { startingRelations } from '../sim/relations';
+import { emptyLabel } from '../sim/label';
 import { emptyBusiness, emptyPacks } from '../sim/business';
 import { toCalendar } from '../sim/core/time';
 import { DEALS, LEASE_ROYALTY } from '../content/royalties';
@@ -133,6 +134,12 @@ const migrations: Record<number, (save: Record<string, unknown>) => Record<strin
     const rng = save.rng as { seed: number };
     const player = save.player as { alias: string };
     return { ...save, business: emptyBusiness(rng.seed, player.alias), packs: emptyPacks() };
+  },
+  // v13 -> v14: your own record label.
+  13: (save) => {
+    const rng = save.rng as { seed: number };
+    const player = save.player as { alias: string };
+    return { ...save, industry: { ...(save.industry as IndustryState), yourLabel: null }, label: emptyLabel(rng.seed, player.alias) };
   },
 };
 
