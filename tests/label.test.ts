@@ -419,3 +419,21 @@ it('upgrades a v13 save', () => {
   expect(up.label.foundedDay).toBeNull();
   expect(up.industry.yourLabel).toBeNull();
 });
+
+describe('campaign reasons', () => {
+  it('never argue against their own verdict', () => {
+    const sim = label();
+    const { p } = signed(sim);
+    const x = song(sim, p);
+    const bad = /shy|stronger|skip|never|already know this name$|rarely|don't|little/;
+    for (const trait of TRAITS) for (const genre of ['trap', 'drill', 'rnb', 'pop'] as const) for (const quality of [30, 55, 70, 90]) for (const fame of [10, 40, 60, 80]) {
+      Object.assign(p, { trait, fame });
+      Object.assign(x, { genre, quality });
+      for (const c of CHANNEL_IDS) {
+        const { value, why } = sim.label.fit(x, c);
+        if (value >= CAMPAIGN.goodFit) expect(c === 'radio' ? '' : why).not.toMatch(bad);
+        else expect(why).not.toMatch(/loves|worth watching|will like|in front of|People watch/);
+      }
+    }
+  });
+});

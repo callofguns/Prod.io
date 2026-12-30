@@ -60,7 +60,7 @@ export function ArtistPage({ sim, run, go, contractId, backTo, onBack }: TabProp
           <div class="tile"><span class="tile-label">Mood</span><span class="tile-value"><Mood sim={sim} personId={p.id} /></span></div>
         </div>
         {note && <p class="app-empty">{note}</p>}
-        {c.promise !== null && <p class="app-empty">You promised a release before {dayLabel(c.promise)}.</p>}
+        {c.promise !== null && c.promise >= today && <p class="app-empty">You promised a release before {dayLabel(c.promise)}.</p>}
       </section>
 
       <section>

@@ -182,6 +182,8 @@ export const CAMPAIGN = {
     ads: { base: 1.25, fame: -0.009 },
     radio: { from: 28, fame: 0.028 },
   },
+  /** From here on a channel counts as a good fit. */
+  goodFit: 0.85,
   fitMin: 0.1,
   fitMax: 1.5,
   /** A video this well made keeps a song alive longer and can take off. */
@@ -192,7 +194,7 @@ export const CAMPAIGN = {
 } as const;
 
 /** "Great", "Good", "Okay" or "Weak" for a channel. */
-export const fitWord = (fit: number) => (fit >= 1.15 ? 'Great fit' : fit >= 0.85 ? 'Good fit' : fit >= 0.5 ? 'Okay' : 'Weak');
+export const fitWord = (fit: number) => (fit >= 1.15 ? 'Great fit' : fit >= CAMPAIGN.goodFit ? 'Good fit' : fit >= 0.5 ? 'Okay' : 'Weak');
 
 // ---------- How artists feel ----------
 

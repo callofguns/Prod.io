@@ -12,6 +12,7 @@ import { BRANDS } from '../../content/brands';
 import { STAFF_FIRST, STAFF_LAST } from '../../content/business';
 import { INDUSTRY, songTitle } from '../../content/industry';
 import { BILLING_HOUR } from '../../content/living';
+import { GENRES } from '../../content/music';
 import { mixFor } from '../../content/royalties';
 import {
   ANSWER, BOOKS, CAMPAIGN, CHANNEL_IDS, CHANNELS, ISSUES, LABEL, LABEL_DEALS, LABEL_ROLE_IDS, LABEL_ROLES, LABEL_STAFF, MOOD, RECORDING, ROSTER, SIGNING, YOUR_LABEL,
@@ -306,22 +307,27 @@ export class LabelSystem implements System {
     if (!p) return { value: CAMPAIGN.fitMin, why: '' };
     const f = CAMPAIGN.fit;
     const genre = CHANNELS[channel].genre[song.genre];
-    let value: number;
+    const raw = channel === 'video' ? f.video.base + (song.quality - 50) * f.video.quality + f.video.traits[p.trait]
+      : channel === 'playlists' ? (song.quality - f.playlists.from) * f.playlists.quality + 0.4
+        : channel === 'ads' ? f.ads.base + p.fame * f.ads.fame
+          : (p.fame - f.radio.from) * f.radio.fame;
+    const value = clamp(raw * genre, CAMPAIGN.fitMin, CAMPAIGN.fitMax);
+    // The reason always agrees with the verdict: what helps when it fits, what holds it back when it doesn't.
+    const good = value >= CAMPAIGN.goodFit;
+    const kind = GENRES[song.genre].name;
     let why: string;
     if (channel === 'video') {
-      value = f.video.base + (song.quality - 50) * f.video.quality + f.video.traits[p.trait];
-      why = f.video.traits[p.trait] >= 0.15 ? `${p.name} loves a camera` : f.video.traits[p.trait] < 0 ? `${p.name} is shy on camera` : song.quality >= 65 ? 'A song worth watching' : 'Needs a stronger song';
+      const camera = f.video.traits[p.trait];
+      why = good ? (camera >= 0.15 ? `${p.name} loves a camera` : song.quality >= 65 ? 'A song worth watching' : `People watch ${kind} videos`)
+        : camera < 0 ? `${p.name} is shy on camera` : song.quality < 65 ? 'Needs a stronger song' : `${kind} rarely needs a video`;
     } else if (channel === 'playlists') {
-      value = (song.quality - f.playlists.from) * f.playlists.quality + 0.4;
-      why = song.quality >= 68 ? 'Curators will like this song' : song.quality >= 55 ? 'Could make a few playlists' : 'Curators will skip this song';
+      why = good ? 'Curators will like this song' : value >= 0.5 ? 'Could make a few playlists' : 'Curators will skip this song';
     } else if (channel === 'ads') {
-      value = f.ads.base + p.fame * f.ads.fame;
-      why = p.fame < 45 ? `Puts ${p.name} in front of new people` : 'Most people already know this name';
+      why = good ? `Puts ${p.name} in front of new people` : p.fame >= 45 ? 'Most people already know this name' : `Ads don't do much for ${kind}`;
     } else {
-      value = (p.fame - f.radio.from) * f.radio.fame;
-      why = p.fame >= 55 ? 'Stations already know this name' : p.fame >= 42 ? 'Some stations might bite' : 'Stations have never heard of them';
+      why = good ? 'Stations already know this name' : value >= 0.5 ? 'Some stations might bite' : p.fame < 42 ? 'Stations have never heard of them' : `Stations play little ${kind}`;
     }
-    return { value: clamp(value * genre, CAMPAIGN.fitMin, CAMPAIGN.fitMax), why };
+    return { value, why };
   }
 
   /** What a plan is worth in points of fame. */
@@ -597,7 +603,7 @@ export class LabelSystem implements System {
     const cost = id === 'dinner' ? ANSWER.dinner : id === 'bonus' && p ? Math.round((SIGNING.advance(p.fame) * ANSWER.bonus) / 5000) * 5000 : 0;
     const hint = c.issue ? ISSUES[c.issue.kind].answers.find((a) => a.id === id)?.hint ?? '' : '';
     const detail = id === 'raise' ? `From ${Math.round(c.royalty * 100)}% to ${Math.round((c.royalty + ANSWER.raise[c.kind]) * 100)}% of their songs`
-      : id === 'bonus' ? `${formatMoney(cost)} once, and they keep it` : id === 'dinner' ? `${hint}, ${formatMoney(cost)}` : hint;
+      : id === 'bonus' ? `${formatMoney(cost).replace('.00', '')} once, and they keep it` : id === 'dinner' ? `${hint}, ${formatMoney(cost).replace('.00', '')}` : hint;
     const time = id === 'call' || id === 'dinner';
     const blocked = time && this.sim.activity.isBusy() ? 'You are busy.' : this.state.cash < cost ? `${this.state.name} can't pay for that.` : null;
     return { detail, cost, blocked };
@@ -643,7 +649,7 @@ export class LabelSystem implements System {
     p.nextRelease = day + 30;
     this.sim.relations.tell(p, 'leaving', { label: this.state.name });
     this.sim.scouting.left(p);
-    this.sim.events.emit('notice', { text: `${p.name}'s contract is over. They left ${this.state.name}.`, tone: 'bad' });
+    this.sim.events.emit('notice', { text: `${p.name}'s contract is over. They left ${this.state.name}. The songs they made stay with you.`, tone: 'bad' });
   }
 
   // ---------- Staff ----------
