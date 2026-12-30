@@ -48,12 +48,12 @@ Three updates: 1. The industry: artists, rivals, Top 50, Chirp ✅  2. Songs on 
 - Distribution via a third-party distributor (the player's own comes later).
 - **Playtest:** an industry that moves without you; a lease that blows up.
 
-## Milestone 4 — Studio Owner
-- Real estate: rent or buy properties.
-- Studio builder: place rooms, booths, gear, furniture.
-- Studio bookings from NPC artists, hourly rates, engineer sessions.
-- Hiring employees, wages, morale; first automation.
-- Sample packs and drum kits as products.
+## Milestone 4 — Studio Owner ✅ (v1-beta.12)
+- ✅ Real estate: the Arts District, and three studio buildings to rent or buy.
+- ✅ Ready-made studios with equipment to upgrade (instead of a room builder, owner's choice).
+- ✅ Studio bookings from NPC artists, hourly rates, engineer sessions.
+- ✅ Hiring employees and wages (no morale, owner's choice); a manager as the first automation.
+- ✅ Sample packs and drum kits, sold on BeatHub.
 
 ## Milestone 5 — Record Label
 - Register companies; company bank accounts and P&L.

@@ -252,7 +252,9 @@ export class BookingSystem implements System {
       if (b.status === 'booked' && b.workerId === null && now === b.start - 60) {
         this.sim.events.emit('notice', { text: `${this.sim.industry.person(b.artistId)?.name ?? 'Someone'} booked your studio at ${formatClock(toCalendar(b.start))}. You run it.`, tone: 'info' });
       }
-      if (b.status === 'booked' && now >= b.start - (b.workerId === null ? BOOKINGS.early : 0)) {
+      // They come a little early to see you, unless someone is still in that room.
+      const early = b.workerId === null && !this.running().some((o) => o.room === b.room) ? BOOKINGS.early : 0;
+      if (b.status === 'booked' && now >= b.start - early) {
         b.status = b.workerId === null ? 'waiting' : 'running';
         moved = true;
       } else if (b.status === 'waiting' && now >= b.start + BOOKINGS.patience) {

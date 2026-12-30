@@ -81,6 +81,15 @@ Pillars:
 | Beat names | **[LOCKED]** You type a name or press a button for a random one that fits the genre. |
 | Conflict | **[LOCKED]** Real consequences: ghosting, missing credits, grudges and public beef on Chirp, which can hurt your name or bring attention. |
 | Milestone 3 shipping | **[LOCKED]** Three updates: 1) the industry, 2) songs on your beats, 3) relationships, sessions and releases. |
+| Where your studio is | **[LOCKED]** The Arts District, a third walkable street with cheap warehouses and an agency (Keystone Realty) where you rent or buy. |
+| Your studio building | **[LOCKED]** Ready-made layouts: pick one of three finished studios and only upgrade the equipment. No room builder. |
+| How many studios | **[LOCKED]** One at a time, and you move up. Equipment, staff and reviews come with you. |
+| Studio bookings | **[LOCKED]** You set the hourly price and opening hours; engineers run the sessions. You can step in and run one yourself. |
+| Employees | **[LOCKED]** Simple: a skill and a weekly wage, hire and fire. No moods. |
+| Running the studio | **[LOCKED]** One phone app, RoomBoss (prices, hours, staff, bookings, money), and a desk in the studio that opens it. |
+| Sample packs | **[LOCKED]** Cut from your own finished beats in an afternoon; quality comes from the beats and Sound Design. |
+| Selling packs | **[LOCKED]** A Packs tab in your BeatHub store: you set the price and keep the money minus the usual fee. |
+| Milestone 4 shipping | **[LOCKED]** One update, together with Milestone 3's last one, as v1-beta.12. |
 | World generation | **[LOCKED]** Mixed: a fixed cast of landmark NPCs/businesses plus seeded random NPCs and companies. |
 
 ## 3. Player
@@ -346,6 +355,31 @@ The player can skip or linger in any stage (e.g. stay an elite independent produ
   record deals, employment, distribution) with terms, splits, duration and breach rules.
 - **Accounting**: a double-entry style ledger per company, taxes, loans, P&L reports.
 
+### Your studio, as built (Milestone 4)
+Numbers live in `src/content/business.ts`, packs in `src/content/packs.ts`.
+
+| Building | Rooms | Rent a week | Price | Artists nearby |
+|---|---|---|---|---|
+| The Loading Dock | 1 | $325 | $42,000 | few |
+| The Brickhouse | 2 | $850 | $125,000 | more |
+| The Foundry | 3 | $2,400 | $340,000 | many |
+
+- **Terms**: renting takes two weeks' deposit, back when you leave. Buying is cash or a mortgage (25% down, 15 years,
+  credit score 640+). Selling costs 6%. Three missed rents end the lease; the equipment stays yours.
+- **Sound** (0-100) is the building plus four things you upgrade in three steps each: microphones, desk, acoustics,
+  lounge. It decides who comes, what they'll pay, your reviews, how good your own sessions get (up to +10) and gives
+  your beats up to +5% when you make them there. Upgraded things break now and then and need a repair.
+- **Bookings**: tomorrow is planned every evening at 20:00. Interest = area × how known you are × price × stars ×
+  marketing (and a manager). An engineer works up to nine hours a day; you take one session a day if you want.
+  Not showing up costs you a one-star review.
+- **Staff**: engineers (two per room) and one manager, who brings in people, gets things repaired and can keep the price
+  right. New applicants every Monday, better ones for better studios. Wages go out on Mondays; whoever isn't paid quits.
+- **Your own sessions** are free in your studio, for artists who think it's good enough.
+- **Money** (steady state, week): the Loading Dock about breaks even bare and makes $300-800 with equipment, the
+  Brickhouse $1,200-2,700, the Foundry $5,000-8,000.
+- **Packs**: 3-8 beats, four hours. A beat can go into one drum kit and one sample pack. Sales fade over weeks; a few good
+  packs bring in hundreds of dollars a month, a big catalog of great ones a few thousand.
+
 ### Contract realism (examples)
 - Producer deals: flat fee + 2–5 "points" on the master + a publishing split.
 - Record deals: advance recouped from artist royalty (traditional 15–20%, or 50/50 net profit deals), 360 deals, term/album commitments.
@@ -373,6 +407,9 @@ out at closing: Kwik Mart 7-23 (groceries cheaper than delivery, into your fridg
 Grindhouse Café 7-19 (coffee for energy, food, an hour off for mood). Midtown Sound 10-24 (since Milestone 3, update 3:
 sessions, artists in the lounge, an engineer to learn from). The phone's Maps app lists places,
 hours and Ryda rides.
+
+**Arts District (Milestone 4):** the next street after Midtown. Keystone Realty 9-19 and the three studio buildings; only
+the one you rent or own lets you in. From Eastside it takes longer than Midtown, by bus, Ryda or on foot.
 
 ## 11. Character creation
 Name, producer alias, appearance (skin tone, hair, outfit from pixel-art parts) and a
