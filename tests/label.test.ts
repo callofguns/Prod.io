@@ -250,26 +250,26 @@ describe('campaigns', () => {
   it('get better with money, but less and less', () => {
     const at = (b: number) => sim.label.campaign(x, dollars(b), even).push;
     expect(at(500)).toBeGreaterThan(at(200));
-    expect(at(1200) - at(500)).toBeGreaterThan(at(20_000) - at(8000));
+    expect(at(600) - at(250)).toBeGreaterThan(at(10_000) - at(4000));
   });
 
   it('have to split the whole budget, on a real date, with money the label has', () => {
     const day = sim.label.fridays()[0]!;
     expect(toCalendar((day - 1) * 1440).weekdayIndex).toBe(5);
-    const go = (over: object) => sim.dispatch('planLabelRelease', { songId: x.id, day, budget: dollars(500), split: only('ads'), ...over }).ok;
+    const go = (over: object) => sim.dispatch('planLabelRelease', { songId: x.id, day, budget: dollars(600), split: only('ads'), ...over }).ok;
     expect(go({ split: { ...only('ads'), ads: 75 } })).toBe(false);
     expect(go({ split: { ...only('ads'), ads: 125, radio: -25 } })).toBe(false);
     expect(go({ day: day + 1 })).toBe(false);
     expect(go({ budget: 123 })).toBe(false);
-    expect(go({ budget: dollars(20_000) })).toBe(false);
+    expect(go({ budget: dollars(10_000) })).toBe(false);
     const before = s(sim).cash;
     expect(go({})).toBe(true);
-    expect(before - s(sim).cash).toBe(dollars(500));
+    expect(before - s(sim).cash).toBe(dollars(600));
     expect(go({})).toBe(false);
   });
 
   it('put the song out on that Friday and count its streams', () => {
-    release(sim, x, 500);
+    release(sim, x, 600);
     expect(x.status).toBe('out');
     expect(sim.industry.song(x.songId!)).toMatchObject({ title: x.title, yours: true });
     nextDay(sim, 8);
@@ -319,7 +319,7 @@ describe('royalties', () => {
   it('keep the money books straight', () => {
     const sim = label();
     const { p } = signed(sim, 'full', { trait: 'flashy' });
-    release(sim, song(sim, p), 500);
+    release(sim, song(sim, p), 600);
     nextDay(sim, 75);
     const inOut = s(sim).months.flatMap((m) => Object.values(m.totals)).reduce((a, b) => a + b, 0);
     expect(inOut).toBe(s(sim).cash);
@@ -396,9 +396,11 @@ it('has something to say for every moment of a meeting', () => {
 });
 
 it('upgrades a v13 save', () => {
-  const { label: _, ...old } = createNewGameState(3);
-  const { yourLabel: __, ...industry } = old.industry;
-  const up = migrate({ ...old, industry, version: 13 });
+  const old: Record<string, unknown> = { ...createNewGameState(3), version: 13 };
+  const industry: Record<string, unknown> = { ...(old.industry as object) };
+  delete old.label;
+  delete industry.yourLabel;
+  const up = migrate({ ...old, industry });
   expect(up.label.foundedDay).toBeNull();
   expect(up.industry.yourLabel).toBeNull();
 });

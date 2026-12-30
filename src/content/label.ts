@@ -32,10 +32,14 @@ export const LABEL = {
   prestige: (streams: number, bestRank: number | null) =>
     Math.min(1, 0.13 * Math.log10(1 + streams / 20_000) + (bestRank === null ? 0 : 0.1 + (50 - bestRank) * 0.004)),
   /** The biggest artist who would think about signing with you (fame). */
-  reach: (prestige: number, sound: number, business: number) => 23 + prestige * 48 + sound * 0.07 + business * 0.06,
+  reach: (prestige: number, sound: number, business: number) => 29 + prestige * 44 + sound * 0.07 + business * 0.06,
 
-  /** Fame they gain each week while a song does better than they are known for. */
-  growth: 0.055,
+  /** Points of fame your attention adds to a release. Unknown artists gain the most from having a label at all. */
+  support: (fame: number) => 5 * Math.max(0, 1 - fame / 70),
+  /** Going viral multiplies a song's best day by at most this. */
+  viralMax: 6,
+  /** Part of the gap they close each week while a song does better than they are known for. Slower the bigger they are, and it stops a bit above what their talent carries. */
+  growth: (fame: number, talent: number) => 0.34 * Math.max(0, 1 - fame / 72) * Math.max(0, Math.min(1, (talent + 5 - fame) / 12)),
 } as const;
 
 /** How many artists you can look after. */
@@ -123,7 +127,9 @@ export const SCOUT = {
   tipsKept: 6,
   tipDays: 42,
   /** Talent a tip is about, at least. */
-  tipTalent: 52,
+  tipTalent: 50,
+  /** How often a tip is about someone brand new that nobody has heard of. */
+  newcomer: 0.6,
 } as const;
 
 /** 1-5 from talent. */
@@ -135,9 +141,11 @@ export const POTENTIAL_NAMES = ['', 'Limited', 'Decent', 'Good', 'Special', 'Onc
 export const RECORDING = {
   /** Days between songs they record by themselves, by personality. */
   days: { humble: 24, flashy: 26, hothead: 22, joker: 25, workaholic: 15, mysterious: 36 } as Record<Trait, number>,
+  /** New artists are hungry: they record faster than big names. */
+  pace: (fame: number) => 0.45 + fame / 115,
   /** Beat, engineer and mix, in your own studio or somewhere else. */
-  cost: dollars(110),
-  costAway: dollars(260),
+  cost: dollars(80),
+  costAway: dollars(200),
   /** Finished songs per artist that can wait before they stop recording. */
   vault: 3,
   /** Their own songs: what the artist and the beat they find are worth. */
@@ -158,15 +166,15 @@ export const CHANNELS: Record<ChannelId, { name: string; what: string; genre: Re
 };
 
 export const CAMPAIGN = {
-  budgets: [0, 200, 500, 1_200, 3_000, 8_000, 20_000].map(dollars),
+  budgets: [0, 100, 250, 600, 1_500, 4_000, 10_000].map(dollars),
   /** You split the budget in steps of this. */
   step: 25,
   weeks: 6,
   minDays: 3,
   /** Best a channel can do, in points of fame. */
-  max: 5,
+  max: 4.4,
   /** Money that gets a channel to about two thirds of its best. Bigger names need bigger campaigns. */
-  scale: (fame: number): Cents => dollars(9) * Math.pow(10, fame / 25),
+  scale: (fame: number): Cents => dollars(5) * Math.pow(10, fame / 25),
   /** How well a channel suits the song and the artist, on top of the genre. */
   fit: {
     video: { base: 0.75, quality: 0.012, traits: { flashy: 0.25, joker: 0.15, mysterious: 0.1, humble: -0.1, workaholic: -0.1, hothead: 0.05 } as Record<Trait, number> },
@@ -198,7 +206,7 @@ export const MOOD = {
   /** Weeks without a new song before they start to worry, by personality. */
   releaseDays: { humble: 63, flashy: 49, hothead: 45, joker: 56, workaholic: 38, mysterious: 84 } as Record<Trait, number>,
   /** Days without hearing from you. */
-  attentionDays: 24,
+  attentionDays: 28,
   /** They have outgrown their deal: this much more fame than when they signed. */
   moneyFame: 11,
   /** Days between two complaints, and days to answer one. */
@@ -249,7 +257,7 @@ export const ANSWER = {
   broken: -15,
   callMinutes: 30,
   dinnerMinutes: 120,
-  dinner: dollars(140),
+  dinner: dollars(90),
   raise: { classic: 0.04, split: 0.05, full: 0.04 } as Record<LabelDealId, number>,
   /** A bonus is this part of today's normal advance. They keep it. */
   bonus: 0.35,
@@ -267,7 +275,7 @@ export const LABEL_ROLES: Record<LabelRoleId, { name: string; what: string }> = 
 };
 
 export const LABEL_STAFF = {
-  wage: (skill: number): Cents => Math.round(dollars(150 + skill * 3.2 + skill * skill * 0.03) / 1000) * 1000,
+  wage: (skill: number): Cents => Math.round(dollars(110 + skill * 2.4 + skill * skill * 0.03) / 1000) * 1000,
   skill: (prestige: number) => 30 + prestige * 45,
   spread: 20,
   /** Points of fame a perfect marketer adds to a campaign. */

@@ -200,6 +200,15 @@ function addPerson(s: IndustryState, day: number, role: 'artist' | 'producer', n
   return person;
 }
 
+/** Somebody nobody has heard of yet, with at least this much talent. */
+export function discover(s: IndustryState, day: number, minTalent: number): Person {
+  const p = addPerson(s, day, 'artist', true);
+  // Mostly good, now and then special.
+  p.talent = Math.max(p.talent, Math.round(clamp(minTalent + Math.abs(bell(s.rng)) * 7, 0, 92)));
+  p.history = [p.fame];
+  return p;
+}
+
 /** The fame someone's talent supports at this point in their career. */
 function anchor(p: Person): number {
   const rise = Math.min(1, 0.35 + (0.65 * p.careerWeeks) / INDUSTRY.career.riseWeeks);

@@ -3,7 +3,7 @@ import { fail, ok, type CommandResult } from '../core/commands';
 import { formatMoney, type Cents } from '../core/money';
 import { nextFloat, pick } from '../core/rng';
 import { MINUTES_PER_DAY, MINUTES_PER_HOUR, toCalendar } from '../core/time';
-import { isArtist, report, say, sortChirps, type Person } from '../industry';
+import { discover, isArtist, report, say, sortChirps, type Person } from '../industry';
 import type { Contract, DealTerms, Meeting } from '../label';
 import type { Booking } from '../relations';
 import { SESSION } from '../../content/sessions';
@@ -160,11 +160,11 @@ export class ScoutSystem implements System {
   private tip(from: number | null, day: number): void {
     const reach = this.reach() + 6;
     const pool = this.sim.industry.artists().filter((p) => !p.label && p.id !== from && p.fame <= reach && p.talent >= SCOUT.tipTalent && p.careerWeeks < p.primeWeeks && !this.state.tips.some((t) => t.artistId === p.id));
-    if (pool.length === 0) return;
     // A good scout finds the best ones.
     const scout = from === null ? this.sim.label.worker('scout')?.skill ?? 0 : 40;
     const sorted = pool.sort((a, b) => b.talent - a.talent);
-    const p = sorted[Math.floor(this.roll() * Math.max(1, sorted.length * (1 - scout / 130)))] ?? sorted[0]!;
+    const fresh = pool.length === 0 || this.roll() < SCOUT.newcomer;
+    const p = fresh ? discover(this.sim.state.industry, day, SCOUT.tipTalent + this.roll() * scout * 0.12) : sorted[Math.floor(this.roll() * Math.max(1, sorted.length * (1 - scout / 130)))] ?? sorted[0]!;
     this.state.tips.push({ artistId: p.id, from, day });
     if (this.state.tips.length > SCOUT.tipsKept) this.state.tips.shift();
     if (!this.state.reports.includes(p.id)) this.state.reports.push(p.id);

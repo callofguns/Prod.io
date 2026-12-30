@@ -253,7 +253,7 @@ export class LabelSystem implements System {
   private record(c: Contract, p: Person): void {
     const bond = this.sim.relations.bond(p.id);
     if (bond < MOOD.stop || this.state.dry || this.vault(p.id).length >= RECORDING.vault || this.sim.state.relations.beef?.id === p.id) return;
-    c.progress += (1 / RECORDING.days[p.trait]) * (bond < MOOD.slow ? MOOD.slowFactor : 1) * (1 + this.help('manager') * LABEL_STAFF.managerSpeed) * (0.7 + this.roll() * 0.6);
+    c.progress += (1 / (RECORDING.days[p.trait] * RECORDING.pace(p.fame))) * (bond < MOOD.slow ? MOOD.slowFactor : 1) * (1 + this.help('manager') * LABEL_STAFF.managerSpeed) * (0.7 + this.roll() * 0.6);
     if (c.progress < 1) return;
     const cost = this.recordingCost();
     if (!this.pay(cost, `Recording: ${p.name}`, 'recording')) return;
@@ -335,7 +335,7 @@ export class LabelSystem implements System {
       push += points[id];
     }
     if (budget > 0) push *= 1 + this.help('marketer') * (LABEL_STAFF.marketer / 10);
-    return { push: push + this.sim.state.player.skills.marketing * CAMPAIGN.marketing, points };
+    return { push: push + LABEL.support(fame) + this.sim.state.player.skills.marketing * CAMPAIGN.marketing, points };
   }
 
   /** First week over all platforms, from a careful guess to a hopeful one. */
@@ -399,6 +399,7 @@ export class LabelSystem implements System {
       out.viralDay = 6 + Math.floor(this.roll() * 20);
       out.viralPeak = out.peak * (2 + this.roll() * 5);
     }
+    out.viralPeak = Math.min(out.viralPeak, out.peak * LABEL.viralMax);
     Object.assign(song, { status: 'out', songId: out.id, day: out.day, mix: mixFor(p.fame, () => this.roll()) });
     if (collab) {
       collab.status = 'out';
@@ -475,7 +476,7 @@ export class LabelSystem implements System {
     for (const { person: p } of this.roster()) {
       const best = this.released(p.id).filter((s) => day - s.day! <= 42)
         .reduce((b, s) => Math.max(b, (Math.log10(Math.max(1, s.counted === 0 ? 1 : this.weekly(s) / 7 / INDUSTRY.peakShare)) - 2) / 0.06), 0);
-      if (best > p.fame) p.fame = Math.min(98, p.fame + (best - p.fame) * LABEL.growth);
+      if (best > p.fame) p.fame = Math.min(98, p.fame + (best - p.fame) * LABEL.growth(p.fame, p.talent));
     }
   }
 
