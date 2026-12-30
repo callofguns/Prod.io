@@ -4,6 +4,12 @@ import { useSimEvents } from './hooks/useSim';
 import { Lcd } from './components/Lcd';
 import { Meter } from './components/Meter';
 
+const BUSY = {
+  studying: ['Studying', 'Taking notes and practising.'],
+  engineering: ['Running a session', 'Levels, takes, more takes.'],
+  packing: ['Making a pack', 'Cutting, tuning and naming sounds.'],
+} as const;
+
 /** Shown while the player sleeps: the clock races ahead until wake-up time. */
 export function SleepOverlay({ session }: { session: Session }) {
   const { sim } = session;
@@ -13,17 +19,18 @@ export function SleepOverlay({ session }: { session: Session }) {
   const now = toCalendar(sim.state.clock.totalMinutes);
   const until = toCalendar(a.until);
 
-  if (a.kind === 'studying') {
+  if (a.kind === 'studying' || a.kind === 'engineering' || a.kind === 'packing') {
+    const [what, note] = BUSY[a.kind];
     const progress = Math.min(1, (sim.state.clock.totalMinutes - a.startedAt) / Math.max(1, a.until - a.startedAt));
     return (
       <div class="sleep producing interactive">
         <div class="sleep-unit chassis screws">
-          <p class="silk">Studying</p>
+          <p class="silk">{what}</p>
           <p class="study-label">{a.label}</p>
-          <Lcd text={`${formatClock(now)} > ${formatClock(until)}`} class="sleep-lcd" label={`Studying until ${formatClock(until)}`} />
+          <Lcd text={`${formatClock(now)} > ${formatClock(until)}`} class="sleep-lcd" label={`${what} until ${formatClock(until)}`} />
           <Meter label="Progress" value={progress * 100} low={0} />
           <Meter label="Energy" value={sim.state.needs.energy} />
-          <p class="menu-note">Taking notes and practising. Time is fast-forwarding.</p>
+          <p class="menu-note">{note} Time is fast-forwarding.</p>
         </div>
       </div>
     );

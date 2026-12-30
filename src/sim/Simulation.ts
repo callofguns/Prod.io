@@ -26,6 +26,9 @@ import { RelationSystem } from './systems/RelationSystem';
 import { SessionSystem } from './systems/SessionSystem';
 import { ReleaseSystem } from './systems/ReleaseSystem';
 import { BeefSystem } from './systems/BeefSystem';
+import { PropertySystem } from './systems/PropertySystem';
+import { BookingSystem } from './systems/BookingSystem';
+import { PackSystem } from './systems/PackSystem';
 
 /** A system owns one slice of the game rules. */
 export interface System {
@@ -63,6 +66,9 @@ export class Simulation {
   readonly sessions: SessionSystem;
   readonly releases: ReleaseSystem;
   readonly beef: BeefSystem;
+  readonly property: PropertySystem;
+  readonly bookings: BookingSystem;
+  readonly packs: PackSystem;
 
   constructor(public state: GameState) {
     this.clock = new ClockSystem(this);
@@ -88,6 +94,9 @@ export class Simulation {
     this.sessions = new SessionSystem(this);
     this.releases = new ReleaseSystem(this); // after the catalog: a new song starts counting tomorrow
     this.beef = new BeefSystem(this);
+    this.property = new PropertySystem(this);
+    this.bookings = new BookingSystem(this); // after the property: rent goes out before wages
+    this.packs = new PackSystem(this);
     new DebugSystem(this);
   }
 

@@ -12,13 +12,17 @@ const PLACES: { area: AreaId; what: string }[] = [
   { area: 'gearStore', what: 'Studio gear' },
   { area: 'cafe', what: 'Coffee and food' },
   { area: 'studio', what: 'Studio sessions, artists in the lounge' },
+  { area: 'realty', what: 'Studios to rent or buy' },
 ];
 
 /** Where things are in Bayport, opening hours, and booking a Ryda. */
 export function MapsApp({ sim, onError, onClose }: { sim: Simulation; onError: (msg: string) => void; onClose: () => void }) {
-  useSimEvents(sim, ['minute', 'areaChanged', 'cashChanged', 'activityChanged']);
+  useSimEvents(sim, ['minute', 'areaChanged', 'cashChanged', 'activityChanged', 'businessChanged']);
   const city = sim.city;
   const here = city.area();
+  const site = sim.property.site();
+  const nameOf = (area: AreaId) => (sim.property.isMine(area) ? sim.state.business.name : AREAS[area].name);
+  const places = site ? [PLACES[0]!, { area: site.id, what: 'Your studio' }, ...PLACES.slice(1)] : PLACES;
   const destinations: { id: Destination; name: string }[] = [
     { id: 'home', name: 'Home' },
     ...(Object.keys(DISTRICTS) as DistrictId[]).map((d) => ({ id: d, name: DISTRICTS[d].name })),
@@ -27,7 +31,7 @@ export function MapsApp({ sim, onError, onClose }: { sim: Simulation; onError: (
   return (
     <div class="app">
       <section>
-        <p class="maps-here">{AREAS[here].name}</p>
+        <p class="maps-here">{nameOf(here)}</p>
         {!AREAS[here].outdoors && <p class="app-empty">In {DISTRICTS[AREAS[here].district].name}</p>}
       </section>
 
@@ -55,20 +59,20 @@ export function MapsApp({ sim, onError, onClose }: { sim: Simulation; onError: (
           })}
         </ul>
         <p class="app-empty">
-          The bus is {formatMoney(TRANSIT.bus.fare)}, every {TRANSIT.bus.headway} minutes from 6:00 to midnight. Walking takes {TRANSIT.walk.minutes} minutes.
+          The bus is {formatMoney(TRANSIT.bus.fare)}, every {TRANSIT.bus.headway} minutes from 6:00 to midnight. Walking to the next district takes {TRANSIT.walk.minutes} minutes.
         </p>
       </section>
 
       <section>
         <h3 class="app-heading">Places</h3>
         <ul class="rows">
-          {PLACES.map((p) => {
+          {places.map((p) => {
             const open = city.isOpen(p.area);
             const hasHours = !!AREAS[p.area].hours;
             return (
               <li key={p.area} class="row">
                 <span class="row-main">
-                  <span class="row-title">{AREAS[p.area].name}</span>
+                  <span class="row-title">{nameOf(p.area)}</span>
                   <Facts class="row-sub" items={[p.what, DISTRICTS[AREAS[p.area].district].name]} />
                 </span>
                 <span class={`row-time hours ${hasHours ? (open ? 'is-open' : 'is-closed') : ''}`}>

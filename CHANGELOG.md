@@ -5,7 +5,16 @@ the beta, then semantic versioning (`v1.0.0`, `v1.1.0`, ...) from the first full
 
 ## v1-beta.12
 
-People: DMs, studio sessions, your own releases and beef (Milestone 3, update 3, the last one).
+People, and a studio of your own: DMs, sessions, your own releases and beef (the end of Milestone 3), plus running a
+studio, staff and sample packs (Milestone 4).
+
+- The Arts District: a third street after Midtown, with Keystone Realty and three studio buildings. Rent or buy one, with
+  cash or a mortgage, and move up later. Your equipment, staff and reviews come along.
+- Your studio: upgrade the microphones, desk, acoustics and lounge. Artists book it by the hour at your price.
+- Staff: engineers run the sessions, a manager brings in more artists and handles repairs. Or run a session yourself.
+- RoomBoss, a new app: bookings, prices, hours, staff, reviews and money. The desk in your studio opens it.
+- Your own sessions are free in your studio and sound better there, and so do beats you make there.
+- Drum kits and sample packs: cut them from your finished beats and sell them in a new Packs tab on BeatHub.
 
 - DMs in InstaSnap: write to anyone by picking from written replies. What works depends on their personality, and
   big names may leave you on read. A word and a small bar show how you get along.

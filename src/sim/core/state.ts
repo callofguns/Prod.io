@@ -17,6 +17,8 @@ import type { BeatSettings, Pattern } from '../../content/music';
 import { STARTER_GEAR_IDS } from '../../content/gear';
 import { INSTASNAP } from '../../content/social';
 import type { DistrictId, TravelMode } from '../../content/city';
+import { emptyBusiness, emptyPacks, type BusinessState, type PackState } from '../business';
+import type { PackKind } from '../../content/packs';
 
 /**
  * The entire saveable game. Plain data only (no class instances or functions)
@@ -51,6 +53,10 @@ export interface GameState {
   catalog: CatalogState;
   /** People you know, sessions, songs you made together, and beef. */
   relations: RelationsState;
+  /** The studio you run. */
+  business: BusinessState;
+  /** Drum kits and sample packs you made. */
+  packs: PackState;
 }
 
 /** Mo's guided tutorial: whether it's offered/running, which step, and counts taken when the step began. */
@@ -280,12 +286,14 @@ export type Activity =
   | { kind: 'producing'; startedAt: number; until: number; beatTitle: string; startProductivity: number }
   | { kind: 'studying'; startedAt: number; until: number; skill: SkillId; courseId: string | null; label: string }
   | { kind: 'session'; startedAt: number; until: number; label: string }
+  | { kind: 'engineering'; startedAt: number; until: number; bookingId: number; label: string }
+  | { kind: 'packing'; startedAt: number; until: number; pack: { kind: PackKind; beatIds: number[]; title: string }; label: string }
   | { kind: 'traveling'; startedAt: number; until: number; mode: TravelMode; to: DistrictId | 'home'; label: string };
 
 export type Debt = StartingDebt;
 
 export type TransactionCategory =
-  | 'opening' | 'debug' | 'rent' | 'food' | 'loan' | 'fees' | 'income' | 'education' | 'marketing' | 'subscription' | 'transport' | 'gear' | 'other';
+  | 'opening' | 'debug' | 'rent' | 'food' | 'loan' | 'fees' | 'income' | 'education' | 'marketing' | 'subscription' | 'transport' | 'gear' | 'studio' | 'other';
 
 export interface Transaction {
   id: number;
@@ -337,7 +345,7 @@ export interface PlayerState {
 
 export type Facing = 'up' | 'down' | 'left' | 'right';
 
-export const STATE_VERSION = 12;
+export const STATE_VERSION = 13;
 
 /** Choices made on the character creation screen. */
 export interface NewGameSetup {
@@ -399,5 +407,7 @@ export function createNewGameState(seed: number, setup: NewGameSetup = DEFAULT_S
     industry,
     catalog: emptyCatalog(),
     relations: startingRelations(seed, industry, START_MINUTE),
+    business: emptyBusiness(seed, setup.alias),
+    packs: emptyPacks(),
   };
 }

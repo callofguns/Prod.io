@@ -4,6 +4,7 @@ import { initialTrends, popularityOf, type TrendState } from '../sim/trends';
 import { createIndustry, type IndustryState } from '../sim/industry';
 import { emptyCatalog, planSong, type CatalogState } from '../sim/catalog';
 import { startingRelations } from '../sim/relations';
+import { emptyBusiness, emptyPacks } from '../sim/business';
 import { toCalendar } from '../sim/core/time';
 import { DEALS, LEASE_ROYALTY } from '../content/royalties';
 import { DEFAULT_LOOK_CHOICE } from '../content/looks';
@@ -126,6 +127,12 @@ const migrations: Record<number, (save: Record<string, unknown>) => Record<strin
       catalog: { ...catalog, placements: catalog.placements.map((p) => ({ ...p, credit: 'ok', held: 0, refused: false, claimAt: null })) },
       relations: startingRelations(rng.seed, save.industry as IndustryState, totalMinutes),
     };
+  },
+  // v12 -> v13: your own studio, and drum kits and sample packs.
+  12: (save) => {
+    const rng = save.rng as { seed: number };
+    const player = save.player as { alias: string };
+    return { ...save, business: emptyBusiness(rng.seed, player.alias), packs: emptyPacks() };
   },
 };
 

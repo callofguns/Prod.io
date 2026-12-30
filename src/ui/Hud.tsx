@@ -15,6 +15,7 @@ import { SleepOverlay } from './SleepOverlay';
 import { BeatMaker } from './daw/BeatMaker';
 import { LearnPanel } from './LearnPanel';
 import { GearStore } from './GearStore';
+import { RealtyPanel } from './RealtyPanel';
 import { TutorialGuide } from './TutorialGuide';
 import { BeatReport } from './BeatReport';
 import { SessionPanel } from './SessionPanel';
@@ -138,9 +139,9 @@ function Hints({ innerRef, joystick, devTools }: { innerRef: { current: HTMLDivE
   );
 }
 
-type Menu = 'none' | 'pause' | 'settings' | 'daw' | 'learn' | 'report' | 'gear' | 'session';
+type Menu = 'none' | 'pause' | 'settings' | 'daw' | 'learn' | 'report' | 'gear' | 'realty' | 'session';
 /** Full-screen panels that handle their own keys. */
-const SELF_KEYED: Menu[] = ['daw', 'learn', 'report', 'gear', 'session'];
+const SELF_KEYED: Menu[] = ['daw', 'learn', 'report', 'gear', 'realty', 'session'];
 
 export function Hud({ session, onQuitToTitle }: { session: Session; onQuitToTitle: () => void }) {
   const [debugOpen, setDebugOpen] = useState(false);
@@ -157,8 +158,8 @@ export function Hud({ session, onQuitToTitle }: { session: Session; onQuitToTitl
     setPhoneApp(app);
     session.bridge.setUi({ phoneApp: app });
   };
-  useSimEvents(session.sim, ['inboxChanged', 'relationsChanged']);
-  const unread = session.sim.messages.unreadCount() + session.sim.relations.unread() + (session.sim.beef.yourTurn() ? 1 : 0);
+  useSimEvents(session.sim, ['inboxChanged', 'relationsChanged', 'businessChanged']);
+  const unread = session.sim.messages.unreadCount() + session.sim.relations.unread() + (session.sim.beef.yourTurn() ? 1 : 0) + session.sim.bookings.waitingForYou();
   /** Whether the clock was already paused before the menu opened, so Resume restores it. */
   const wasPaused = useRef(false);
 
@@ -219,10 +220,11 @@ export function Hud({ session, onQuitToTitle }: { session: Session; onQuitToTitl
         setPhone(null);
         setMenu('learn');
       }),
-      events.on('shopRequested', () => {
+      events.on('shopRequested', ({ shop }) => {
         setPhone(null);
-        setMenu('gear');
+        setMenu(shop);
       }),
+      events.on('studioAppRequested', () => setPhone('roomboss')),
       events.on('beatFinished', ({ beat }) => {
         setReportBeatId(beat.id);
         setMenu('report');
@@ -352,6 +354,11 @@ export function Hud({ session, onQuitToTitle }: { session: Session; onQuitToTitl
       {menu === 'gear' && (
         <div class="backdrop interactive" onClick={(e) => e.target === e.currentTarget && setMenu('none')}>
           <GearStore session={session} onClose={() => setMenu('none')} />
+        </div>
+      )}
+      {menu === 'realty' && (
+        <div class="backdrop interactive" onClick={(e) => e.target === e.currentTarget && setMenu('none')}>
+          <RealtyPanel session={session} onClose={() => setMenu('none')} />
         </div>
       )}
       {menu === 'session' && (

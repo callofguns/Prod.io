@@ -4,6 +4,9 @@ import { createRng, nextFloat, pick } from '../src/sim/core/rng';
 import { DM, type Tone } from '../src/content/relations';
 import { DISTRO } from '../src/content/sessions';
 import { newSim, now, skip, today } from './helpers/people';
+import { EQUIPMENT_SLOTS, HOURS, RATES, SITE_IDS } from '../src/content/business';
+import { PACKS } from '../src/content/packs';
+import { dollars } from '../src/sim/core/money';
 
 /** Walks the whole save looking for numbers that went wrong and text that was never filled in. */
 function check(value: unknown, path = 'state'): void {
@@ -91,4 +94,72 @@ it.each([1, 2])('200 busy days with people, sessions, releases and beef hold tog
   }
   expect(Math.abs(relations.opinion)).toBeLessThanOrEqual(50);
   expect(JSON.stringify(sim.state).length).toBeLessThan(1_500_000);
+});
+
+it.each([1, 2])('200 days of running a studio badly and well hold together (seed %i)', { timeout: 60_000 }, (seed) => {
+  let sim = newSim(seed, 6);
+  const dice = createRng(70 + seed);
+  const chance = (p: number) => nextFloat(dice) < p;
+  sim.economy.record(dollars(90_000), 'Gift', 'income');
+  sim.state.finance.credit = 720;
+  let ran = 0;
+  let own = 0;
+
+  for (let d = 0; d < 200; d++) {
+    const b = sim.state.business;
+    if (!b.lease || chance(0.02)) {
+      sim.city.moveTo('realty', 'door');
+      sim.dispatch('takeSite', { site: pick(dice, SITE_IDS), how: pick(dice, ['rent', 'rent', 'buy', 'mortgage'] as const) });
+    }
+    if (chance(0.01)) sim.dispatch('leaveSite', {});
+    if (chance(0.1)) sim.dispatch('buyEquipment', { slot: pick(dice, EQUIPMENT_SLOTS) });
+    for (const slot of [...sim.state.business.broken]) if (chance(0.5)) sim.dispatch('repairEquipment', { slot });
+    if (chance(0.2) && b.applicants.length > 0) sim.dispatch('hire', { workerId: pick(dice, b.applicants).id });
+    if (chance(0.04) && b.staff.length > 0) sim.dispatch('fire', { workerId: pick(dice, b.staff).id });
+    if (chance(0.1)) sim.dispatch('setStudioRate', { rate: pick(dice, RATES) });
+    if (chance(0.1)) sim.dispatch('setStudioHours', { hours: pick(dice, HOURS).id });
+    if (chance(0.1)) sim.dispatch('setSelfRun', { on: chance(0.7) });
+    if (chance(0.1)) sim.dispatch('setAutoRate', { on: chance(0.7) });
+    if (chance(0.03)) sim.state.player.cash = Math.min(sim.state.player.cash, 0); // a very bad day
+    if (chance(0.05)) sim.economy.record(dollars(40_000), 'Gift', 'income');
+    if (d % 3 === 0) sim.dispatch('debugAddBeats', { count: 1 });
+    if (chance(0.1)) {
+      sim.city.moveTo('apartment', 'door');
+      sim.dispatch('makePack', { kind: chance(0.5) ? 'drums' : 'samples', beatIds: sim.packs.beats('drums').slice(0, PACKS.minBeats).map((x) => x.id), title: `Pack ${d}` });
+    }
+    const friend = pick(dice, sim.industry.artists());
+    const slot = sim.sessions.slots(friend)[0];
+    if (chance(0.2) && slot !== undefined) sim.sessions.book(friend, slot);
+
+    const end = now(sim) + 1440;
+    while (now(sim) < end) {
+      const site = sim.property.site();
+      if (site && !sim.activity.isBusy() && chance(0.8)) {
+        const yours = sim.state.business.bookings.find((x) => x.status === 'waiting');
+        const guest = sim.state.relations.bookings.find((x) => x.place === 'own' && now(sim) >= x.at - 30);
+        if (yours || guest) sim.city.moveTo(site.id, 'door');
+        if (yours && sim.dispatch('runBooking', { bookingId: yours.id }).ok) ran += 1;
+        else if (guest && sim.sessions.beats().length > 0 && sim.dispatch('startSession', { beatId: sim.sessions.beats()[0]!.id, room: 'own' }).ok) {
+          while (sim.sessions.moment()) sim.dispatch('playMoment', { optionId: sim.sessions.moment()!.options[0]!.id });
+          sim.dispatch('settleSplit', { ask: 'accept' });
+          own += 1;
+        }
+      }
+      skip(sim, 30);
+      const rooms = sim.state.business.bookings.filter((x) => x.status !== 'booked').map((x) => x.room);
+      expect(new Set(rooms).size).toBe(rooms.length);
+    }
+    if (!sim.state.business.lease) expect(sim.state.business.bookings).toHaveLength(0);
+    for (const x of sim.state.business.bookings) if (x.workerId !== null) expect(sim.bookings.worker(x.workerId)).toBeDefined();
+    if (d % 25 === 24) {
+      check(sim.state);
+      sim = new Simulation(JSON.parse(JSON.stringify(sim.state)));
+    }
+  }
+  expect(sim.state.business.done).toBeGreaterThan(100);
+  expect(ran).toBeGreaterThan(5);
+  expect(own).toBeGreaterThan(2);
+  expect(sim.state.packs.packs.length).toBeGreaterThan(3);
+  expect(Number.isInteger(sim.state.player.cash)).toBe(true);
+  expect(sim.state.finance.debts.filter((x) => x.kind === 'mortgage').length).toBeLessThanOrEqual(1);
 });

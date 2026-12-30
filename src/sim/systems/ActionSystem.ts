@@ -1,7 +1,9 @@
 import type { Simulation, System } from '../Simulation';
 import { fail, type CommandResult } from '../core/commands';
 import { formatMoney } from '../core/money';
-import { AREAS, DISTRICTS, DOORS, TRANSIT, type DistrictId } from '../../content/city';
+import { formatClock, toCalendar } from '../core/time';
+import { AREAS, DISTRICTS, DISTRICT_ORDER, DOORS, districtInText, TRANSIT, type DistrictId } from '../../content/city';
+import { SITES, type SiteId } from '../../content/business';
 import { NEEDS } from '../../content/living';
 import { BRANDS } from '../../content/brands';
 import { SESSION, SIT_IN } from '../../content/sessions';
@@ -19,12 +21,17 @@ const TITLES: Record<string, string> = {
   busStop: 'Bus stop',
   toMidtown: 'Road to Midtown',
   toEastside: 'Road to Eastside',
+  toArts: 'Road to the Arts District',
   groceryCounter: 'Checkout',
   cafeCounter: 'Counter',
   gearCounter: 'Sales counter',
   studioDesk: 'Front desk',
   lounge: 'Lounge',
   guest: 'Your session',
+  realtyCounter: 'Front desk',
+  workstation: 'Workstation',
+  officeDesk: 'Your desk',
+  sofa: 'Couch',
 };
 
 export interface ActionOption {
@@ -93,6 +100,7 @@ export class ActionSystem implements System {
           cook: { label: 'Cook a meal', detail: `Uses 1 of ${fridge.groceries} grocery portions, 30 min`, ...meal('cook') },
         };
       case 'computer':
+      case 'workstation':
         return {
           produce: {
             label: sim.state.studio.draft ? 'Keep working on your beat' : 'Make a beat',
@@ -122,7 +130,8 @@ export class ActionSystem implements System {
       case 'groceryDoor':
       case 'gearStoreDoor':
       case 'cafeDoor':
-      case 'studioDoor': {
+      case 'studioDoor':
+      case 'realtyDoor': {
         const area = DOORS[objectId]!;
         return {
           enter: {
@@ -133,24 +142,36 @@ export class ActionSystem implements System {
           },
         };
       }
-      case 'busStop': {
-        const to: DistrictId = sim.city.district() === 'eastside' ? 'midtown' : 'eastside';
-        const q = sim.city.quote(to, 'bus');
+      case 'dockDoor':
+      case 'brickhouseDoor':
+      case 'foundryDoor': {
+        const site = SITES[DOORS[objectId] as SiteId];
         return {
-          bus: {
-            label: `Take the bus to ${DISTRICTS[to].name}`,
-            detail: 'error' in q ? undefined : `${formatMoney(q.price)}, next bus in ${sim.city.nextBus()} min, about ${q.minutes} min total`,
-            check: () => ('error' in q ? q.error : null),
-            run: () => sim.dispatch('travel', { to, mode: 'bus' }),
+          enter: {
+            label: sim.property.isMine(site.id) ? `Go into ${sim.state.business.name}` : `Go into ${site.name}`,
+            detail: sim.property.isMine(site.id) ? site.name : `For rent, ${formatMoney(site.rent)} a week`,
+            check: () => free() ?? sim.city.enterBlocker(site.id),
+            run: () => sim.city.enter(site.id),
           },
         };
       }
+      case 'busStop':
+        return Object.fromEntries(DISTRICT_ORDER.filter((d) => d !== sim.city.district()).map((to) => {
+          const q = sim.city.quote(to, 'bus');
+          return [to, {
+            label: `Bus to ${districtInText(to)}`,
+            detail: 'error' in q ? undefined : `${formatMoney(q.price)}, next bus in ${sim.city.nextBus()} min, about ${q.minutes} min total`,
+            check: () => ('error' in q ? q.error : null),
+            run: () => sim.dispatch('travel', { to, mode: 'bus' }),
+          }];
+        }));
       case 'toMidtown':
-      case 'toEastside': {
-        const to: DistrictId = objectId === 'toMidtown' ? 'midtown' : 'eastside';
+      case 'toEastside':
+      case 'toArts': {
+        const to: DistrictId = objectId === 'toMidtown' ? 'midtown' : objectId === 'toArts' ? 'arts' : 'eastside';
         return {
           walk: {
-            label: `Walk to ${DISTRICTS[to].name}`,
+            label: `Walk to ${districtInText(to)}`,
             detail: `${TRANSIT.walk.minutes} min, free, a little tiring`,
             check: () => free() ?? (sim.state.needs.energy < 10 ? 'Too tired to walk that far.' : null),
             run: () => sim.dispatch('travel', { to, mode: 'walk' }),
@@ -179,6 +200,48 @@ export class ActionSystem implements System {
             },
           },
         };
+      case 'realtyCounter':
+        return {
+          browse: {
+            label: sim.property.site() ? 'Move, buy or leave' : 'See studios for rent',
+            detail: 'Three buildings, rent or buy',
+            check: free,
+            run: () => {
+              sim.events.emit('shopRequested', { shop: 'realty' });
+              return { ok: true };
+            },
+          },
+        };
+      case 'officeDesk':
+        return {
+          manage: {
+            label: 'Run your studio',
+            detail: `Bookings, prices and staff in ${BRANDS.studioApp}`,
+            check: free,
+            run: () => {
+              sim.events.emit('studioAppRequested', {});
+              return { ok: true };
+            },
+          },
+        };
+      case 'sofa':
+        return { nap: { label: 'Nap 2 hours', check: awake, run: sleep({ kind: 'for', minutes: 2 * 60 }) } };
+      case 'client0':
+      case 'client1':
+      case 'client2': {
+        const c = sim.bookings.inRooms().find((x) => x.booking.room === Number(objectId.at(-1)));
+        if (!c) return {};
+        const engineer = sim.bookings.worker(c.booking.workerId);
+        const until = formatClock(toCalendar(c.booking.start + c.booking.hours * 60));
+        return {
+          run: {
+            label: engineer ? 'Take over the session' : 'Run the session',
+            detail: engineer ? `${engineer.name} has it covered until ${until}` : `Until ${until}, ${formatMoney(c.booking.rate * c.booking.hours)}`,
+            check: () => sim.bookings.runBlocker(c.booking),
+            run: () => sim.dispatch('runBooking', { bookingId: c.booking.id }),
+          },
+        };
+      }
       case 'guest': {
         const p = sim.sessions.guest();
         const b = sim.sessions.here();
@@ -225,6 +288,8 @@ export class ActionSystem implements System {
   title(objectId: string): string {
     const area = DOORS[objectId];
     if (area) return AREAS[area].name;
+    const client = objectId.startsWith('client') && this.sim.bookings.inRooms().find((c) => c.booking.room === Number(objectId.at(-1)));
+    if (client) return client.person.name;
     const who = objectId === 'guest' ? this.sim.sessions.guest() : objectId === 'lounge' ? this.sim.relations.lounge() : null;
     if (who) return who.name;
     return TITLES[objectId] ?? objectId;

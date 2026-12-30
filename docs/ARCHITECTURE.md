@@ -125,6 +125,15 @@ means editing data, not code. Parody brand names live in one file.
 - UI: `src/ui/phone/industry/` (Streamly, Chirp, and the artist page both share). Faces and cover art are
   generated from ids.
 
+## Your studio and packs (Milestone 4)
+- State: `GameState.business` (building, equipment, staff, bookings, reviews; its own random stream) and `GameState.packs`.
+  Types in `src/sim/business.ts`.
+- `PropertySystem` (moving, rent, mortgage, equipment, repairs, how good it sounds), `BookingSystem` (who books, who runs it,
+  reviews, staff and wages) and `PackSystem` (making and selling packs). Property comes first, so rent goes out before wages.
+- Every building is an `AreaId`; `property.inside()` says whether you're standing in your own. Sessions with your own artists
+  use the place `own` and take up a room (`bookings.roomFor`). A mortgage is a normal `Debt`.
+- Artists in your rooms are the world objects `client0` to `client2`, one per room, spawned from `bookings.inRooms()`.
+
 ## Tutorial
 
 - Steps live in `src/app/tutorialSteps.ts`: Mo's text, CSS selectors to highlight (elements carry

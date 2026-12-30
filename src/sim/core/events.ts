@@ -59,7 +59,12 @@ export interface SimEvents {
   beefPost: { name: string };
   tutorialChanged: Record<string, never>;
   /** The player chose a shop counter that opens a full catalog (gear store). */
-  shopRequested: { shop: 'gear' };
+  shopRequested: { shop: 'gear' | 'realty' };
+  /** The player sat down at the desk in their own studio. */
+  studioAppRequested: Record<string, never>;
+  /** Your studio changed: the building, equipment, staff, bookings or money. */
+  businessChanged: Record<string, never>;
+  packsChanged: Record<string, never>;
 }
 
 export type SimEventName = keyof SimEvents;

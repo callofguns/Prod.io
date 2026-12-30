@@ -42,7 +42,7 @@ describe('getting around Bayport', () => {
     skip(sim, 7); // 08:07, next bus at 08:15
     expect(sim.city.nextBus()).toBe(8);
     const cash = sim.state.player.cash;
-    expect(act(sim, 'busStop', 'bus').ok).toBe(true);
+    expect(act(sim, 'busStop', 'midtown').ok).toBe(true);
     expect(sim.state.player.cash).toBe(cash - TRANSIT.bus.fare);
     expect(sim.state.activity?.kind).toBe('traveling');
     expect(sim.activity.timeScale()).toBeGreaterThan(1);

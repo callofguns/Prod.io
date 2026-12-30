@@ -294,6 +294,131 @@ function paintMidtown(p: Painter) {
   for (let y = CURB_Y + 4; y < STREET_H - 2; y += 6) p.r(16, y, 24, 3, C.white);
 }
 
+// ---------- Arts District ----------
+
+function rollerDoor(p: Painter, x: number, y: number, w: number, h: number) {
+  p.box(x, y, w, h, C.shutter, P.ink);
+  for (let yy = y + 3; yy < y + h - 4; yy += 3) p.r(x + 1, yy, w - 2, 1, C.shutterDark);
+  for (let xx = x + 1; xx < x + w - 1; xx += 8) p.r(xx, y + h - 5, 4, 4, '#d9a93a'); // hazard stripe
+}
+
+/** Tall factory window with small panes; some lit from inside. */
+function factoryWindow(p: Painter, x: number, y: number, w: number, h: number, lit = false) {
+  p.r(x - 1, y - 2, w + 2, 2, C.stoneDark);
+  p.box(x, y, w, h, lit ? '#e8c46a' : C.glass, C.frame);
+  if (!lit) for (let i = 0; i < 3; i++) p.r(x + 3 + i * 5, y + 2 + i * 2, 2, h - 9, C.glassLight);
+  for (let xx = x + 5; xx < x + w - 2; xx += 5) p.r(xx, y, 1, h, C.frame);
+  for (let yy = y + 5; yy < y + h - 2; yy += 5) p.r(x, yy, w, 1, C.frame);
+  p.r(x - 1, y + h, w + 2, 2, C.stone);
+}
+
+/** Bulbs on a sagging wire. */
+function stringLights(p: Painter, x: number, w: number, y: number) {
+  for (let i = 0; i <= w; i++) {
+    const t = (i / w) * 2 - 1;
+    const yy = y + Math.round((1 - t * t) * 7);
+    p.r(x + i, yy, 1, 1, P.ink);
+    if (i % 8 === 4) {
+      p.r(x + i, yy + 1, 2, 2, ['#ffd98a', '#ff8a5a', '#8fe0c8'][(i >> 3) % 3]!);
+      p.r(x + i, yy + 1, 1, 1, '#fff4d0');
+    }
+  }
+}
+
+function paintArts(p: Painter) {
+  sky(p);
+  // Garden wall with a mural, toward Midtown.
+  brickWall(p, 0, 48, 76, 48, '#7c4c58', '#643c48');
+  p.r(0, 45, 76, 3, C.stone);
+  p.r(6, 54, 64, 36, '#1f2f4a');
+  for (let i = 0; i < 5; i++) p.r(10 + i * 4, 58 + i * 4, 56 - i * 8, 4, ['#ffb347', '#ff7a4a', '#d84a7a', '#8a4ac8', '#4a6ad8'][i]!); // a setting sun
+  for (let x = 6; x < 70; x += 8) p.r(x, 82 + ((x >> 3) % 2) * 2, 8, 6, '#2f7d78');
+  drawTextCentered(p, 38, 84, 'MAKE NOISE', C.cream);
+
+  // Keystone Realty. Door at x 128-144.
+  roofline(p, 76, 92, 32);
+  sidingWall(p, 76, 32, 92, 64, '#e0d2ae', '#c8b992');
+  cornice(p, 76, 92, 32, '#24504a');
+  sign(p, 122, 40, 'KEYSTONE REALTY', '#24504a', '#f2e2b8');
+  shopWindow(p, 82, 56, 40, 30, (pp) => {
+    for (let i = 0; i < 6; i++) { pp.r(86 + (i % 3) * 12, 60 + Math.floor(i / 3) * 12, 9, 8, C.white); pp.r(87 + (i % 3) * 12, 61 + Math.floor(i / 3) * 12, 7, 4, ['#8a5646', '#4a5168', '#a05a44'][i % 3]!); }
+  });
+  door(p, 128, 68, '#24504a');
+  window2(p, 150, 62, 12, 18);
+
+  // The Loading Dock: a low shed with a roller door. Door at x 232-248.
+  roofline(p, 168, 92, 46);
+  brickWall(p, 168, 46, 92, 50, '#9a6048', '#7c4c38');
+  p.r(166, 42, 96, 5, '#5a5d64');
+  for (let x = 168; x < 262; x += 6) p.r(x, 42, 1, 5, '#45484f');
+  rollerDoor(p, 176, 60, 46, 36);
+  drawTextCentered(p, 199, 73, 'DOCK 4', C.white);
+  p.r(172, 90, 3, 6, '#d9a93a');
+  p.r(223, 90, 3, 6, '#d9a93a');
+  door(p, 232, 68, '#5a5d64', false);
+  p.r(236, 72, 8, 4, C.glass);
+
+  // The Brickhouse: two floors of arched windows. Door at x 316-332.
+  roofline(p, 260, 128, 16);
+  brickWall(p, 260, 16, 128, 80, '#a8553e', '#86402e');
+  cornice(p, 260, 128, 16, C.stone);
+  p.r(260, 54, 128, 2, C.stone);
+  for (const x of [268, 292, 340, 364]) factoryWindow(p, x, 28, 16, 20, x === 292 || x === 364);
+  for (const x of [266, 288, 344, 366]) factoryWindow(p, x, 62, 17, 22, x === 288);
+  drawTextCentered(p, 324, 30, 'BRICK', '#d9a890'); // old painted lettering
+  drawTextCentered(p, 324, 38, 'HOUSE', '#d9a890');
+  p.r(310, 60, 28, 6, C.stone);
+  door(p, 316, 68, '#2f4a42');
+
+  // Gallery: a white cube with one painting per window. Closed for now.
+  roofline(p, 388, 64, 38);
+  p.r(388, 38, 64, 58, '#e6e4dc');
+  p.r(388, 38, 64, 3, '#c8c6be');
+  p.r(388, 92, 64, 4, '#c8c6be');
+  drawTextCentered(p, 420, 46, 'GALLERY 9', P.ink);
+  for (const [i, x] of [394, 423].entries()) {
+    p.box(x, 56, 23, 28, '#f6f4ee', C.frame);
+    p.box(x + 5, 61, 13, 14, i ? '#2a2440' : '#e8b83a', P.ink);
+    p.r(x + 8, 64, 7, 4, i ? '#ff7a4a' : '#d8432b');
+    p.r(x + 9, 69, 5, 3, i ? '#7fd1c4' : '#24304a');
+  }
+
+  // The Foundry: the big one, with a sawtooth roof and a chimney. Door at x 536-552.
+  p.r(606, 0, 14, 22, '#6e4038');
+  p.r(604, 0, 18, 3, '#8a5248');
+  for (let x = 452; x < 632; x += 30) {
+    for (let i = 0; i < 12; i++) p.r(x + i * 2, 18 - i, 30 - i * 2, 1, '#3f4658');
+    p.r(x + 22, 8, 7, 9, '#9ac0d8');
+    p.r(x + 25, 8, 1, 9, C.frame);
+  }
+  brickWall(p, 452, 18, 188, 78, '#565d74', '#454b60');
+  cornice(p, 452, 188, 18, '#c89a4a');
+  for (let x = 460; x < 630; x += 30) if (x < 510 || x > 550) factoryWindow(p, x, 32, 22, 50, x === 490 || x === 580);
+  drawTextCentered(p, 544, 32, 'FOUNDRY', '#c89a4a');
+  p.r(518, 60, 52, 5, '#c89a4a');
+  p.r(518, 65, 52, 1, P.ink);
+  p.r(526, 66, 36, 30, '#3a4054');
+  door(p, 536, 68, '#c89a4a');
+
+  // Lights over the pavement.
+  stringLights(p, 168, 92, 50);
+  stringLights(p, 388, 64, 50);
+
+  ground(p);
+  // Paint splashes and a chalk record on the pavement.
+  for (const [x, y, c] of [[212, 118, '#d84a7a'], [216, 121, '#d84a7a'], [348, 124, '#4a8ad8'], [352, 121, '#4a8ad8'], [486, 116, '#e8b83a'], [491, 119, '#e8b83a'], [276, 128, '#5fae9a']] as const) p.r(x, y, 3, 2, c);
+  for (let y = CURB_Y + 4; y < STREET_H - 2; y += 6) p.r(16, y, 24, 3, C.white);
+}
+
+/** A board over a studio door: "FOR RENT", or your studio's name once it's yours. */
+export const siteSign = (text: string, mine: boolean): HTMLCanvasElement => {
+  const w = text.length * 4 + 7;
+  return paintCanvas(w, 11, (p) => {
+    p.box(0, 0, w, 11, mine ? P.ink : C.white, mine ? P.amber : P.ink);
+    drawTextCentered(p, w / 2, 3, text, mine ? P.amber : '#b03a28');
+  });
+};
+
 // ---------- Street furniture ----------
 
 function paintLamp(p: Painter) {
@@ -438,6 +563,7 @@ export const CAR_KEYS = ['car-red', 'car-blue', 'car-cream', 'car-green', 'car-t
 export function registerCityArt(scene: Phaser.Scene): void {
   register(scene, 'street-eastside', STREET_W, STREET_H, paintEastside);
   register(scene, 'street-midtown', STREET_W, STREET_H, paintMidtown);
+  register(scene, 'street-arts', STREET_W, STREET_H, paintArts);
   register(scene, 'lamp', 10, 56, paintLamp);
   register(scene, 'tree', 28, 44, paintTree);
   register(scene, 'bus-stop', 42, 44, paintBusStop);
@@ -445,6 +571,8 @@ export function registerCityArt(scene: Phaser.Scene): void {
   register(scene, 'hydrant', 8, 12, paintHydrant);
   register(scene, 'bench', 28, 13, paintBench);
   register(scene, 'sign-to-midtown', 44, 40, paintSignpost('MIDTOWN', false));
+  register(scene, 'sign-to-midtown-west', 44, 40, paintSignpost('MIDTOWN', true));
+  register(scene, 'sign-to-arts', 44, 40, paintSignpost('ARTS', false));
   register(scene, 'sign-to-eastside', 44, 40, paintSignpost('EASTSIDE', true));
   register(scene, 'car-red', 40, 20, paintCar('#c8402a', '#9a2e1e'));
   register(scene, 'car-blue', 40, 20, paintCar('#3f6aa8', '#2e5080'));

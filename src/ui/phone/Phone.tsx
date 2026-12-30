@@ -20,12 +20,14 @@ import { MapsApp } from './MapsApp';
 import { StreamlyApp } from './industry/StreamlyApp';
 import { BeeMiApp } from './beemi/BeeMiApp';
 import { ChirpApp } from './industry/ChirpApp';
+import { RoomBossApp } from './roomboss/RoomBossApp';
 
-export type AppId = 'home' | 'bank' | 'messages' | 'dashbite' | 'profile' | 'beathub' | 'instasnap' | 'viewtube' | 'loopvault' | 'maps' | 'streamly' | 'chirp' | 'beemi';
+export type AppId = 'home' | 'bank' | 'messages' | 'dashbite' | 'profile' | 'beathub' | 'instasnap' | 'viewtube' | 'loopvault' | 'maps' | 'streamly' | 'chirp' | 'beemi' | 'roomboss';
 
 const APPS: { id: Exclude<AppId, 'home'>; name: string }[] = [
   { id: 'beathub', name: BRANDS.beatStore },
   { id: 'beemi', name: BRANDS.royalties },
+  { id: 'roomboss', name: BRANDS.studioApp },
   { id: 'instasnap', name: BRANDS.social },
   { id: 'viewtube', name: BRANDS.video },
   { id: 'streamly', name: BRANDS.streaming },
@@ -47,10 +49,10 @@ interface Props {
 }
 
 export function Phone({ sim, app, onOpenApp, onClose, onError }: Props) {
-  useSimEvents(sim, ['minute', 'inboxChanged', 'offersChanged', 'catalogChanged', 'relationsChanged']);
+  useSimEvents(sim, ['minute', 'inboxChanged', 'offersChanged', 'catalogChanged', 'relationsChanged', 'businessChanged']);
   const t = toCalendar(sim.state.clock.totalMinutes);
   const unread = sim.messages.unreadCount();
-  const badges: Partial<Record<AppId, number>> = { messages: unread, beathub: sim.beathub.waiting(), beemi: sim.state.catalog.unseen, instasnap: sim.relations.unread(), chirp: sim.beef.yourTurn() ? 1 : 0 };
+  const badges: Partial<Record<AppId, number>> = { messages: unread, beathub: sim.beathub.waiting(), beemi: sim.state.catalog.unseen, instasnap: sim.relations.unread(), chirp: sim.beef.yourTurn() ? 1 : 0, roomboss: sim.bookings.waitingForYou() + (sim.property.site() ? sim.state.business.broken.length : 0) };
   const current = APPS.find((a) => a.id === app);
   const [back, setBack] = useState<PhoneBack | null>(null);
 
@@ -89,8 +91,9 @@ export function Phone({ sim, app, onOpenApp, onClose, onError }: Props) {
           {app === 'bank' && <BankApp sim={sim} onError={onError} />}
           {app === 'dashbite' && <DashBiteApp sim={sim} onError={onError} />}
           {app === 'profile' && <ProfileApp sim={sim} />}
-          {app === 'beathub' && <BeatHubApp sim={sim} onError={onError} />}
+          {app === 'beathub' && <BeatHubApp sim={sim} onError={onError} onClose={onClose} />}
           {app === 'beemi' && <BeeMiApp sim={sim} onError={onError} />}
+          {app === 'roomboss' && <RoomBossApp sim={sim} onError={onError} onClose={onClose} />}
           {app === 'messages' && <MessagesApp sim={sim} />}
           {app === 'instasnap' && <InstaSnapApp sim={sim} onError={onError} />}
           {app === 'viewtube' && <ViewTubeApp sim={sim} onError={onError} />}

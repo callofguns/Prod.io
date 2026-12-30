@@ -3,7 +3,7 @@ import { BRANDS } from './brands';
 import type { FridgeItem } from './living';
 
 /**
- * Bayport for Milestone 2: two districts (Eastside, Midtown) you walk around,
+ * Bayport: the districts you walk around (Eastside, Midtown, Arts District),
  * the buildings you can enter, and how you get between districts.
  * See docs/GAME_DESIGN.md §10.
  */
@@ -11,10 +11,19 @@ import type { FridgeItem } from './living';
 export const DISTRICTS = {
   eastside: { name: 'Eastside', blurb: 'Cheap apartments, corner stores. Home.' },
   midtown: { name: 'Midtown', blurb: 'Music stores and cafés.' },
+  arts: { name: 'Arts District', blurb: 'Old warehouses, galleries, room to build a studio.' },
 } as const;
 export type DistrictId = keyof typeof DISTRICTS;
 
-export type AreaId = 'apartment' | 'eastside' | 'midtown' | 'grocery' | 'gearStore' | 'cafe' | 'studio';
+/** A district's name inside a sentence. */
+export const districtInText = (d: DistrictId) => (d === 'arts' ? 'the ' : '') + DISTRICTS[d].name;
+
+/** The districts from west to east: you can walk to the one next door. */
+export const DISTRICT_ORDER: DistrictId[] = ['eastside', 'midtown', 'arts'];
+export const districtsApart = (a: DistrictId, b: DistrictId) => Math.abs(DISTRICT_ORDER.indexOf(a) - DISTRICT_ORDER.indexOf(b));
+
+export type AreaId = 'apartment' | 'eastside' | 'midtown' | 'grocery' | 'gearStore' | 'cafe' | 'studio'
+  | 'arts' | 'realty' | 'dock' | 'brickhouse' | 'foundry';
 
 export interface AreaDef {
   name: string;
@@ -35,6 +44,11 @@ export const AREAS: Record<AreaId, AreaDef> = {
   gearStore: { name: BRANDS.gearStore, district: 'midtown', outdoors: false, hours: { open: 10, close: 20 }, exitTo: { area: 'midtown', spawn: 'gearStore' } },
   cafe: { name: BRANDS.cafe, district: 'midtown', outdoors: false, hours: { open: 7, close: 19 }, exitTo: { area: 'midtown', spawn: 'cafe' } },
   studio: { name: BRANDS.studio, district: 'midtown', outdoors: false, hours: { open: 10, close: 24 }, exitTo: { area: 'midtown', spawn: 'studio' } },
+  arts: { name: DISTRICTS.arts.name, district: 'arts', outdoors: true },
+  realty: { name: BRANDS.realty, district: 'arts', outdoors: false, hours: { open: 9, close: 19 }, exitTo: { area: 'arts', spawn: 'realty' } },
+  dock: { name: 'The Loading Dock', district: 'arts', outdoors: false, exitTo: { area: 'arts', spawn: 'dock' } },
+  brickhouse: { name: 'The Brickhouse', district: 'arts', outdoors: false, exitTo: { area: 'arts', spawn: 'brickhouse' } },
+  foundry: { name: 'The Foundry', district: 'arts', outdoors: false, exitTo: { area: 'arts', spawn: 'foundry' } },
 };
 
 /** Street doors: object id on the street → the interior it leads into. */
@@ -44,6 +58,10 @@ export const DOORS: Record<string, AreaId> = {
   gearStoreDoor: 'gearStore',
   cafeDoor: 'cafe',
   studioDoor: 'studio',
+  realtyDoor: 'realty',
+  dockDoor: 'dock',
+  brickhouseDoor: 'brickhouse',
+  foundryDoor: 'foundry',
 };
 
 export const isAreaId = (v: string): v is AreaId => v in AREAS;
@@ -59,6 +77,8 @@ export const TRANSIT = {
     firstHour: 6,
     lastHour: 24,
     rideMinutes: 20,
+    /** For every district further than the next one. */
+    extraMinutes: 12,
   },
   ride: {
     base: dollars(4.5),
@@ -67,6 +87,7 @@ export const TRANSIT = {
     surge: (hour: number) => (hour >= 17 && hour < 20 ? 1.3 : hour >= 23 || hour < 5 ? 1.2 : 1),
     pickupMinutes: { min: 3, max: 9 },
     rideMinutes: 11,
+    extraMinutes: 7,
   },
   walk: { minutes: 40, energy: 6 },
 } as const;
