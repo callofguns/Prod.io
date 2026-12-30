@@ -31,7 +31,7 @@ export interface Site {
 export const SITES: Record<SiteId, Site> = {
   dock: { id: 'dock', name: 'The Loading Dock', blurb: 'One room behind a roller door. Trucks at 6 AM.', rooms: 1, rent: dollars(325), price: dollars(42_000), build: 0, traffic: 0.75 },
   brickhouse: { id: 'brickhouse', name: 'The Brickhouse', blurb: 'Two rooms, high windows, real isolation.', rooms: 2, rent: dollars(850), price: dollars(125_000), build: 7, traffic: 1.4 },
-  foundry: { id: 'foundry', name: 'The Foundry', blurb: 'Three rooms and a lounge people take photos in.', rooms: 3, rent: dollars(1_900), price: dollars(310_000), build: 14, traffic: 2.2 },
+  foundry: { id: 'foundry', name: 'The Foundry', blurb: 'Three rooms and a lounge people take photos in.', rooms: 3, rent: dollars(2_400), price: dollars(340_000), build: 14, traffic: 2.2 },
 };
 
 export const PROPERTY = {
@@ -102,7 +102,7 @@ export const EQUIPMENT: Record<EquipmentSlot, { name: string; blurb: string; lev
 export const SOUND = {
   base: 18,
   /** What artists expect to pay per hour for a room that sounds this good. */
-  fairRate: (sound: number): Cents => dollars(18 + 0.4 * sound + 0.0055 * sound * sound),
+  fairRate: (sound: number): Cents => dollars(18 + 0.36 * sound + 0.0035 * sound * sound),
   /** Equipment above level 0 breaks sometimes: chance per item per day, and the repair as a share of its price. */
   breaks: 0.009,
   repair: 0.07,
