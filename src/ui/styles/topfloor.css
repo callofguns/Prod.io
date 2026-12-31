@@ -1,0 +1,51 @@
+/* TopFloor: the group and its companies, and a show night. */
+.tf-lcd { margin-top: 10px; }
+.tf-more { margin-top: 12px; padding: 6px 0; }
+.tf-alert { min-height: 44px; }
+section > .tf-gap { margin-top: 14px; }
+section > .row-button { border-bottom: 0; }
+.tf-end { margin-top: 12px; }
+.tf-end > .link-button { padding: 6px 0; }
+.tf-flat { border-bottom: 0; }
+.tf-why { color: var(--lcd-on); }
+.tf-why, .tf-match { font-weight: 600; }
+.tf-match.sh-good { color: var(--good); }
+.tf-match.sh-bad { color: var(--bad); }
+.tf-rule { margin: 8px 0 0; color: var(--glass-soft); }
+.tf-word { font-family: var(--font-display); font-size: var(--px-sm); line-height: 1; color: var(--lcd-on); }
+.tf-word.sh-good { color: var(--good); }
+.tf-word.sh-bad { color: var(--bad); }
+.tf-guess { margin: 12px 0 0; font-size: var(--text-sm); font-weight: 700; }
+.tf-guess.sh-good { color: var(--good); }
+.tf-guess.sh-bad { color: var(--bad); }
+
+.tf-two { grid-template-columns: 1.4fr 1fr !important; margin-top: 12px !important; }
+.tf-cuts, .tf-dates { display: grid; gap: 8px; margin-top: 10px; }
+.tf-cuts { grid-template-columns: repeat(5, 1fr); }
+.tf-dates { grid-template-columns: repeat(4, 1fr); }
+.tf-cuts .deal-option { min-height: 40px; justify-content: center; }
+.deal-cash:empty { display: none; }
+.sh-three .deal-option:has(> .deal-cash:empty) { min-height: 44px; justify-content: center; }
+
+.tf-job { padding: 12px 0; border-bottom: 2px solid var(--glass-line); display: flex; flex-direction: column; gap: 3px; }
+.tf-job:last-child { border-bottom: 0; }
+.tf-answers { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+.tf-answers:has(.tf-ask) > .order { display: none; }
+.tf-ask { flex: 1 1 100%; }
+.tf-needs { margin-top: 8px; }
+.tf-needs .row { padding: 7px 0; }
+.tf-pick .pack-box { color: var(--lcd-on); }
+.tf-pick[aria-checked='true'] .pack-box { background: var(--lcd); box-shadow: 0 0 0 2px var(--lcd-on); }
+.tf-pick[aria-checked='true'] .row-title { color: var(--lcd-on); }
+.tf-pick:last-child { border-bottom: 0; }
+.tf-result { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 12px 0 0; font-size: var(--text-sm); }
+.tf-result strong { font-family: var(--font-display); font-size: var(--px-sm); font-weight: 400; line-height: 1; white-space: nowrap; }
+.ind-row:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.night-leans { display: block; margin-top: 2px; font-size: var(--text-xs); font-weight: 400; color: var(--ink-soft); }
+.night-odds { min-width: 44px; text-align: right; color: var(--ink); }
+.night-bill { gap: 7px; }
+@media (max-height: 520px) {
+  .night-leans { display: inline; margin: 0 0 0 10px; }
+  .night-bill { gap: 4px; }
+}
