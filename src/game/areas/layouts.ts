@@ -4,11 +4,17 @@ import type { AreaId } from '../../content/city';
 import type { LookChoice } from '../../content/looks';
 import type { Rect } from '../pathfinding';
 import { registerApartmentArt, ROOM_H, ROOM_W, TILE, DOOR_X, DOOR_W } from '../art/apartmentArt';
-import { registerCityArt, CURB_Y, FACADE_BOTTOM, STREET_H, STREET_W } from '../art/cityArt';
+import { registerCityArt, STREET_H, STREET_W } from '../art/cityArt';
 import { registerInteriorArt } from '../art/interiorArt';
 import { registerOwnStudioArt } from '../art/ownStudioArt';
 import { brickhouse, dock, foundry } from './ownStudios';
-import type { EquipmentSlot, SiteId } from '../../content/business';
+import { backRoom, downtown, grand, office, strip, velvet } from './empire';
+import {
+  LANES, WALK_BOTTOM, WALK_TOP, busColliders, busProps, busStop, doorSpawn, lamp, lampCollider, lampLight, streetColliders, streetDoor,
+} from './streetParts';
+import type { Simulation } from '../../sim/Simulation';
+import type { SiteId } from '../../content/business';
+import type { ClubId } from '../../content/empire';
 
 /**
  * Everything the world scene needs to build one area: its art, solid
@@ -37,8 +43,8 @@ export interface PropDef {
   /** Defaults to the sprite's bottom edge (y-sorting). */
   depth?: number;
   flipX?: boolean;
-  /** The texture is `key-level`, following this part of your studio's equipment. */
-  equipment?: EquipmentSlot;
+  /** The texture is `key-level`: furniture that follows what you bought or who you hired. */
+  level?: (sim: Simulation) => number;
 }
 
 export interface NpcDef {
@@ -55,6 +61,21 @@ export interface Spot {
   facing: Facing;
 }
 
+/** What the area looks like while a show is on (see ClubSystem.scene). */
+export interface ShowDef {
+  act: Spot;
+  /** Where people stand, best places first. Nobody here blocks your way. */
+  crowd: { x: number; y: number }[];
+  /** Behind the bar. */
+  staff?: Spot[];
+  /** Only there during the show. */
+  props?: PropDef[];
+  /** Light thrown over the room, added to the picture. */
+  beams?: PropDef;
+  /** How dark the room gets, 0-1. Leave out for streets. */
+  dim?: number;
+}
+
 export interface AreaLayout {
   width: number;
   height: number;
@@ -67,7 +88,9 @@ export interface AreaLayout {
   defaultSpawn: string;
   /** home: a window and lamps; shop: lights always on; street: lamp posts at night. */
   lighting: 'home' | 'shop' | 'street';
-  lights: { x: number; y: number; scale: number; tint?: number }[];
+  lights: { x: number; y: number; scale: number; tint?: number; /** A picture to light up instead of a round glow. */ key?: string }[];
+  /** Pictures that fade in over the background after dark, like the view from a window. */
+  afterDark?: { key: string; x: number; y: number }[];
   npcs: NpcDef[];
   /** Where an artist stands when they're here for a session, and who is hanging out. */
   guest?: Spot;
@@ -76,7 +99,10 @@ export interface AreaLayout {
   rooms?: { client: Spot; engineer: Spot }[];
   manager?: Spot;
   /** The board above the door of a building you can rent (centre x, top y). */
-  siteSigns?: { site: SiteId; x: number; y: number }[];
+  siteSigns?: { site: SiteId | ClubId; x: number; y: number }[];
+  /** Your office: one spot behind each director's desk. */
+  directors?: Spot[];
+  show?: ShowDef;
   /** Streets only: traffic lanes (car y) and the sidewalk band pedestrians use. */
   street?: { lanes: number[]; walkY: [number, number] };
 }
@@ -152,38 +178,8 @@ const apartment: AreaLayout = {
 
 // ---------- Streets ----------
 
-const WALK_TOP = FACADE_BOTTOM + 5;
-const WALK_BOTTOM = CURB_Y - 4;
-const LANES = [CURB_Y + 16, CURB_Y + 38];
-
-const streetColliders = (extra: Rect[]): Rect[] => [
-  { x: 0, y: 0, w: STREET_W, h: FACADE_BOTTOM }, // building fronts
-  { x: 0, y: CURB_Y - 2, w: STREET_W, h: STREET_H - CURB_Y + 2 }, // the road
-  { x: -4, y: 0, w: 6, h: STREET_H },
-  { x: STREET_W - 2, y: 0, w: 6, h: STREET_H },
-  ...extra,
-];
-
-/** A street door: stand on the step below it. */
-const streetDoor = (id: string, label: string, x: number): Interactable => ({
-  id, label, zone: { x: x - 6, y: FACADE_BOTTOM, w: 28, h: 18 },
-  tapAreas: [{ x: x - 2, y: FACADE_BOTTOM - 30, w: 20, h: 40 }],
-});
-const doorSpawn = (x: number): Spawn => ({ x: x + 8, y: FACADE_BOTTOM + 12, facing: 'down' });
-
 const BUS_X_EAST = 430;
 const BUS_X_MID = 400;
-const busStop = (x: number): Interactable => ({
-  id: 'busStop', label: 'Bus stop', zone: { x: x - 6, y: WALK_TOP, w: 54, h: WALK_BOTTOM - WALK_TOP },
-  tapAreas: [{ x, y: WALK_TOP + 2, w: 42, h: 40 }],
-});
-const busProps = (x: number): PropDef[] => [{ key: 'bus-stop', x, y: WALK_BOTTOM - 44 + 4 }];
-const busColliders = (x: number): Rect[] => [{ x: x, y: WALK_BOTTOM - 14, w: 32, h: 6 }, { x: x + 34, y: WALK_BOTTOM - 4, w: 4, h: 4 }];
-
-const lamp = (x: number): PropDef => ({ key: 'lamp', x, y: WALK_BOTTOM - 52 });
-const lampCollider = (x: number): Rect => ({ x: x + 3, y: WALK_BOTTOM - 3, w: 4, h: 3 });
-const lampLight = (x: number) => ({ x: x + 5, y: WALK_BOTTOM - 48, scale: 1.3 });
-
 const eastLamps = [60, 220, 380, 540];
 const eastside: AreaLayout = {
   width: STREET_W,
@@ -276,7 +272,7 @@ const midtown: AreaLayout = {
 };
 
 const BUS_X_ARTS = 402;
-const artsLamps = [64, 214, 380, 504, 616];
+const artsLamps = [64, 214, 380, 504];
 const arts: AreaLayout = {
   width: STREET_W,
   height: STREET_H,
@@ -286,6 +282,7 @@ const arts: AreaLayout = {
     ...artsLamps.map(lamp),
     ...busProps(BUS_X_ARTS),
     { key: 'sign-to-midtown-west', x: 12, y: WALK_TOP - 4 },
+    { key: 'sign-to-downtown', x: 592, y: WALK_TOP - 4 },
     { key: 'bench', x: 268, y: WALK_TOP + 2 },
     { key: 'tree', x: 160, y: WALK_BOTTOM - 40 },
     { key: 'tree', x: 570, y: WALK_BOTTOM - 40 },
@@ -308,6 +305,7 @@ const arts: AreaLayout = {
     streetDoor('foundryDoor', 'The Foundry', 536),
     busStop(BUS_X_ARTS),
     { id: 'toMidtown', label: 'Walk to Midtown', zone: { x: 0, y: WALK_TOP, w: 44, h: WALK_BOTTOM - WALK_TOP }, tapAreas: [{ x: 0, y: WALK_TOP - 4, w: 56, h: 40 }] },
+    { id: 'toDowntown', label: 'Walk to Downtown', zone: { x: 598, y: WALK_TOP, w: 42, h: WALK_BOTTOM - WALK_TOP }, tapAreas: [{ x: 590, y: WALK_TOP - 4, w: 50, h: 40 }] },
   ],
   spawns: {
     realty: doorSpawn(128),
@@ -317,6 +315,7 @@ const arts: AreaLayout = {
     busStop: { x: BUS_X_ARTS + 50, y: WALK_TOP + 22, facing: 'left' },
     curb: { x: 330, y: WALK_BOTTOM - 4, facing: 'up' },
     edge: { x: 60, y: WALK_TOP + 20, facing: 'right' },
+    edgeEast: { x: 586, y: WALK_TOP + 26, facing: 'left' },
   },
   defaultSpawn: 'busStop',
   lighting: 'street',
@@ -500,4 +499,5 @@ const realty: AreaLayout = {
 
 export const LAYOUTS: Record<AreaId, AreaLayout> = {
   apartment, eastside, midtown, grocery, gearStore, cafe, studio, arts, realty, dock, brickhouse, foundry,
+  downtown, office, strip, backRoom, velvet, grand,
 };

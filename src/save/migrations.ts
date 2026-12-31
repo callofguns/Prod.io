@@ -5,6 +5,7 @@ import { createIndustry, type IndustryState } from '../sim/industry';
 import { emptyCatalog, planSong, type CatalogState } from '../sim/catalog';
 import { startingRelations } from '../sim/relations';
 import { emptyLabel } from '../sim/label';
+import { emptyEmpire } from '../sim/empire';
 import { emptyBusiness, emptyPacks } from '../sim/business';
 import { toCalendar } from '../sim/core/time';
 import { DEALS, LEASE_ROYALTY } from '../content/royalties';
@@ -140,6 +141,12 @@ const migrations: Record<number, (save: Record<string, unknown>) => Record<strin
     const rng = save.rng as { seed: number };
     const player = save.player as { alias: string };
     return { ...save, industry: { ...(save.industry as IndustryState), yourLabel: null }, label: emptyLabel(rng.seed, player.alias) };
+  },
+  // v14 -> v15: the group and its companies.
+  14: (save) => {
+    const rng = save.rng as { seed: number };
+    const player = save.player as { alias: string };
+    return { ...save, empire: emptyEmpire(rng.seed, player.alias) };
   },
 };
 

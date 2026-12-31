@@ -7,6 +7,7 @@ import { newSim, now, skip, today } from './helpers/people';
 import { EQUIPMENT_SLOTS, HOURS, RATES, SITE_IDS } from '../src/content/business';
 import { CAMPAIGN, CHANNEL_IDS, ISSUES, LABEL_DEAL_IDS } from '../src/content/label';
 import { PACKS } from '../src/content/packs';
+import { CLUB, CLUB_IDS, COMPANY_IDS, DIRECTOR_IDS, DISTRO_CUTS, FESTIVAL, GROUP, MERCH, MERCH_IDS, MERCH_RULES, MGMT, RIG_SLOTS, TICKETS } from '../src/content/empire';
 import { dollars } from '../src/sim/core/money';
 
 /** Walks the whole save looking for numbers that went wrong and text that was never filled in. */
@@ -248,4 +249,97 @@ it.each([5, 6])('400 busy days running a label hold together (seed %i)', { timeo
   expect(answered).toBeGreaterThan(2);
   expect(sim.label.released().length).toBeGreaterThan(5);
   expect(Number.isInteger(sim.state.player.cash)).toBe(true);
+});
+
+it.each([7, 8])('300 days of running a whole group badly and well hold together (seed %i)', { timeout: 60_000 }, (seed) => {
+  let sim = newSim(seed, 8);
+  const dice = createRng(500 + seed);
+  const chance = (p: number) => nextFloat(dice) < p;
+  sim.dispatch('debugLabel', {});
+  const seen = { shows: 0, festivals: 0, won: 0, clients: 0, jobs: 0, directors: 0, office: 0 };
+
+  for (let d = 0; d < 300; d++) {
+    const e = () => sim.state.empire;
+    if (chance(0.1)) sim.economy.record(dollars(60_000), 'Gift', 'income');
+    if (!sim.empire.hasOffice()) {
+      sim.city.moveTo('downtown', 'busStop');
+      if (sim.dispatch('openGroup', { name: `Group ${d}`, money: sim.empire.active() ? 0 : GROUP.startMoney[1]! }).ok) seen.office += 1;
+    }
+    if (chance(0.01)) sim.dispatch('closeOffice', {});
+    if (sim.empire.active() && chance(0.15)) sim.dispatch('moveGroupMoney', { amount: chance(0.75) ? dollars(20_000) : -Math.floor(e().cash / 200) * 100 });
+    if (chance(0.02)) e().cash = Math.min(e().cash, 0); // a very bad day
+    if (chance(0.2)) sim.dispatch('startCompany', { company: pick(dice, COMPANY_IDS) });
+    if (chance(0.15) && e().applicants.length > 0 && sim.dispatch('hireDirector', { directorId: pick(dice, e().applicants).id }).ok) seen.directors += 1;
+    if (chance(0.03) && e().directors.length > 0) sim.dispatch('fireDirector', { directorId: pick(dice, e().directors).id });
+    if (chance(0.1)) sim.dispatch('setDirectorRule', { role: pick(dice, DIRECTOR_IDS), rule: pick(dice, ['safe', 'normal', 'bold'] as const) });
+
+    for (const a of [...e().applications]) if (chance(0.4)) sim.dispatch('offerDistro', { applicationId: a.id, cut: pick(dice, DISTRO_CUTS), advance: pick(dice, ['none', 'small', 'big'] as const) });
+    if (chance(0.02) && e().clients.length > 0) sim.dispatch('dropClient', { clientId: pick(dice, e().clients).id });
+    if (chance(0.05)) sim.dispatch('upgradePipes', {});
+    seen.clients = Math.max(seen.clients, e().clients.length);
+    for (const b of [...e().briefs]) {
+      const options = sim.publishing.options(b);
+      if (options.length > 0 && chance(0.5)) sim.dispatch('pitchBrief', { briefId: b.id, ref: pick(dice, options.slice(0, 4)).work.ref });
+    }
+    if (chance(0.3)) {
+      const p = pick(dice, sim.industry.artists());
+      Object.assign(sim.relations.contact(p.id), { known: true, bond: 70 });
+      sim.dispatch('askToManage', { personId: p.id, cut: pick(dice, MGMT.cuts) });
+    }
+    if (chance(0.01) && e().managed.length > 0) sim.dispatch('dropManaged', { managedId: pick(dice, e().managed).id });
+    for (const m of [...e().managed]) for (const j of [...m.jobs]) if (chance(0.5) && sim.dispatch('answerJob', { managedId: m.id, jobId: j.id, answer: pick(dice, ['yes', 'yes', 'no', 'push'] as const) }).ok) seen.jobs += 1;
+    const star = sim.mgmt.merchFor()[0];
+    const item = pick(dice, MERCH_IDS);
+    if (star && chance(0.1)) sim.dispatch('orderMerch', { personId: star.id, item, size: pick(dice, MERCH_RULES.sizes), price: pick(dice, MERCH[item].prices) });
+
+    sim.city.moveTo('strip', 'busStop');
+    if (!sim.club.site() || chance(0.02)) sim.dispatch('takeClub', { site: pick(dice, CLUB_IDS), how: pick(dice, ['rent', 'rent', 'buy'] as const) });
+    if (chance(0.01)) sim.dispatch('leaveClub', {});
+    if (chance(0.05)) sim.dispatch('buyRig', { slot: pick(dice, RIG_SLOTS) });
+    for (const festival of [false, true]) {
+      const dates = sim.club.dates(festival);
+      if (!sim.club.site() || dates.length === 0 || chance(0.7) || (festival && sim.club.festivalBlocker())) continue;
+      const day = pick(dice, dates);
+      const able = sim.club.acts(festival, day).filter((a) => !a.no).slice(festival ? -30 : 0);
+      if (festival) sim.empire.book(dollars(150_000), 'Sponsor', 'club');
+      const from = Math.floor(nextFloat(dice) * Math.max(1, able.length - FESTIVAL.acts));
+      const acts = able.slice(from, from + (festival ? FESTIVAL.acts : 1)).map((a) => a.person.id);
+      sim.dispatch(festival ? 'planFestival' : 'planShow', { day, acts, ticket: pick(dice, TICKETS.slice(0, 6)), promo: pick(dice, festival ? FESTIVAL.promos.slice(0, 1) : CLUB.promos.slice(0, 4)), stage: 0 });
+    }
+    if (chance(0.02) && e().club.shows.length > 0) sim.dispatch('cancelShow', { showId: pick(dice, e().club.shows).id });
+    if (chance(0.12)) e().club.soldOut += 1;
+
+    const show = sim.club.tonight();
+    if (show && (show.festival || chance(0.7))) {
+      skip(sim, 20 * 60);
+      if (sim.club.site()) sim.city.moveTo(show.festival ? 'strip' : sim.club.site()!.id, show.festival ? 'busStop' : 'door');
+      if (sim.dispatch('startNight', {}).ok) {
+        for (let i = 0; sim.club.moment() && i < 40; i++) {
+          sim.dispatch('playNight', { optionId: pick(dice, sim.club.moment()!.options).id });
+          if (i === 1) sim = new Simulation(JSON.parse(JSON.stringify(sim.state))); // leave in the middle of the show
+        }
+        expect(sim.dispatch('endNight', {}).ok).toBe(true);
+        seen.shows += 1;
+        if (show.festival) seen.festivals += 1;
+      }
+    }
+    skip(sim, (1440 - (now(sim) % 1440)) % 1440 || (show ? 0 : 1440));
+
+    expect(Number.isInteger(e().cash)).toBe(true);
+    const reports = e().club.reports.map((r) => r.guests <= r.capacity && r.guests >= 0);
+    expect(reports.every(Boolean)).toBe(true);
+    if (d % 25 === 24) {
+      check(sim.state);
+      sim = new Simulation(JSON.parse(JSON.stringify(sim.state)));
+    }
+  }
+  const e = sim.state.empire;
+  seen.won = e.placements.filter((p) => p.won).length;
+  for (const [what, n] of Object.entries(seen)) expect(n, what).toBeGreaterThan(what === 'festivals' ? 0 : 1);
+  for (const v of [...e.clients.map((c) => c.mood), ...e.managed.map((m) => m.tired), e.club.buzz]) {
+    expect(v).toBeGreaterThanOrEqual(0);
+    expect(v).toBeLessThanOrEqual(100);
+  }
+  expect(e.clients.every((c) => c.owed >= 0)).toBe(true);
+  expect(JSON.stringify(sim.state).length).toBeLessThan(1_500_000);
 });

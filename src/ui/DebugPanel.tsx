@@ -136,6 +136,10 @@ export function DebugPanel({ session, onClose, onQuitToTitle }: Props) {
             const r = sim.dispatch('debugLabel', {});
             if (!r.ok) bridge.toast(r.error, 'bad');
           }}>Label</button>
+          <button class="key wide" onClick={() => {
+            const r = sim.dispatch('debugEmpire', {});
+            if (!r.ok) bridge.toast(r.error, 'bad');
+          }}>Empire</button>
         </div>
       </section>
 

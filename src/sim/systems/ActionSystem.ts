@@ -4,6 +4,7 @@ import { formatMoney } from '../core/money';
 import { formatClock, toCalendar } from '../core/time';
 import { AREAS, DISTRICTS, DISTRICT_ORDER, DOORS, districtInText, TRANSIT, type DistrictId } from '../../content/city';
 import { SITES, type SiteId } from '../../content/business';
+import { CLUBS, FESTIVAL, GROUP, NIGHT, type ClubId } from '../../content/empire';
 import { NEEDS } from '../../content/living';
 import { BRANDS } from '../../content/brands';
 import { SESSION, SIT_IN } from '../../content/sessions';
@@ -32,6 +33,12 @@ const TITLES: Record<string, string> = {
   workstation: 'Workstation',
   officeDesk: 'Your desk',
   sofa: 'Couch',
+  toDowntown: 'Road to Downtown',
+  toStrip: 'Road to The Strip',
+  empireDesk: 'Your desk',
+  clubDesk: 'Back office',
+  stage: 'Stage',
+  pier: 'The old pier',
 };
 
 export interface ActionOption {
@@ -155,6 +162,54 @@ export class ActionSystem implements System {
           },
         };
       }
+      case 'officeDoor': {
+        const mine = sim.empire.hasOffice();
+        return {
+          enter: {
+            label: mine ? `Go up to ${sim.state.empire.name}` : `Go into ${BRANDS.tower}`,
+            detail: mine ? `Your floor in ${BRANDS.tower}` : `Office for rent, ${formatMoney(GROUP.rent)} a week`,
+            check: () => free() ?? sim.city.enterBlocker('office'),
+            run: () => sim.city.enter('office'),
+          },
+          ...(mine ? {} : { rent: { label: 'Rent the office', detail: 'Open a headquarters for your companies', check: free, run: () => this.openEmpire('group') } }),
+        };
+      }
+      case 'backRoomDoor':
+      case 'velvetDoor':
+      case 'grandDoor': {
+        const club = CLUBS[DOORS[objectId] as ClubId];
+        const mine = sim.club.isMine(club.id);
+        return {
+          enter: {
+            label: mine ? `Go into ${sim.state.empire.club.name}` : `Go into ${club.name}`,
+            detail: mine ? club.name : `${club.capacity.toLocaleString('en-US')} people, for rent or for sale`,
+            check: () => free() ?? sim.city.enterBlocker(club.id),
+            run: () => sim.city.enter(club.id),
+          },
+          ...(mine ? {} : { terms: { label: 'See the terms', detail: `Rent ${formatMoney(club.rent)} a week, or buy it`, check: free, run: () => this.openEmpire('club') } }),
+        };
+      }
+      case 'empireDesk':
+        return { manage: { label: 'Run your companies', detail: `Money, people and problems in ${BRANDS.empireApp}`, check: free, run: () => this.openEmpire('group') } };
+      case 'clubDesk':
+        return { manage: { label: 'Run your club', detail: `Shows, upgrades and money in ${BRANDS.empireApp}`, check: free, run: () => this.openEmpire('club') } };
+      case 'stage':
+      case 'pier': {
+        const show = sim.club.tonight();
+        const here = show && show.festival === (objectId === 'pier') ? show : null;
+        if (!here) return objectId === 'pier' ? { look: { label: 'Look at the water', detail: `Room for a festival like ${FESTIVAL.name}, one day`, check: free, run: () => { sim.needs.change({ mood: 1 }); sim.clock.skip(10); return { ok: true }; } } } : {};
+        return {
+          night: {
+            label: here.festival ? 'Go backstage' : 'Run the show',
+            detail: `${here.acts[0]!.name}, about ${NIGHT.hours} hours`,
+            check: () => sim.club.nightBlocker(),
+            run: () => {
+              sim.events.emit('nightRequested', {});
+              return { ok: true };
+            },
+          },
+        };
+      }
       case 'busStop':
         return Object.fromEntries(DISTRICT_ORDER.filter((d) => d !== sim.city.district()).map((to) => {
           const q = sim.city.quote(to, 'bus');
@@ -167,8 +222,10 @@ export class ActionSystem implements System {
         }));
       case 'toMidtown':
       case 'toEastside':
-      case 'toArts': {
-        const to: DistrictId = objectId === 'toMidtown' ? 'midtown' : objectId === 'toArts' ? 'arts' : 'eastside';
+      case 'toArts':
+      case 'toDowntown':
+      case 'toStrip': {
+        const to = objectId.slice(2).toLowerCase() as DistrictId;
         return {
           walk: {
             label: `Walk to ${districtInText(to)}`,
@@ -305,6 +362,11 @@ export class ActionSystem implements System {
       default:
         return {};
     }
+  }
+
+  private openEmpire(tab: 'group' | 'club'): CommandResult {
+    this.sim.events.emit('empireAppRequested', { tab });
+    return { ok: true };
   }
 
   /** Display name for an object's menu. */

@@ -31,6 +31,12 @@ import { BookingSystem } from './systems/BookingSystem';
 import { LabelSystem } from './systems/LabelSystem';
 import { ScoutSystem } from './systems/ScoutSystem';
 import { PackSystem } from './systems/PackSystem';
+import { EmpireSystem } from './systems/EmpireSystem';
+import { ClubSystem } from './systems/ClubSystem';
+import { DistroSystem } from './systems/DistroSystem';
+import { PublishingSystem } from './systems/PublishingSystem';
+import { ManagementSystem } from './systems/ManagementSystem';
+import { DirectorSystem } from './systems/DirectorSystem';
 
 /** A system owns one slice of the game rules. */
 export interface System {
@@ -73,6 +79,12 @@ export class Simulation {
   readonly packs: PackSystem;
   readonly label: LabelSystem;
   readonly scouting: ScoutSystem;
+  readonly empire: EmpireSystem;
+  readonly distro: DistroSystem;
+  readonly publishing: PublishingSystem;
+  readonly mgmt: ManagementSystem;
+  readonly club: ClubSystem;
+  readonly directors: DirectorSystem;
 
   constructor(public state: GameState) {
     this.clock = new ClockSystem(this);
@@ -103,6 +115,12 @@ export class Simulation {
     this.packs = new PackSystem(this);
     this.label = new LabelSystem(this); // after the catalog and the property: counts new streams, knows if you have a studio
     this.scouting = new ScoutSystem(this);
+    this.empire = new EmpireSystem(this);
+    this.distro = new DistroSystem(this);
+    this.publishing = new PublishingSystem(this);
+    this.mgmt = new ManagementSystem(this);
+    this.club = new ClubSystem(this);
+    this.directors = new DirectorSystem(this); // last: works with what everyone else just did
     new DebugSystem(this);
   }
 

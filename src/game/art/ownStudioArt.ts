@@ -36,7 +36,7 @@ function register(scene: Phaser.Scene, key: string, w: number, h: number, paint:
   scene.textures.addCanvas(key, paintCanvas(w, h, paint));
 }
 
-function bricks(p: Painter, x: number, y: number, w: number, h: number, base: string, dark: string) {
+export function bricks(p: Painter, x: number, y: number, w: number, h: number, base: string, dark: string) {
   p.r(x, y, w, h, base);
   for (let yy = y, row = 0; yy < y + h; yy += 4, row++) {
     p.r(x, yy + 3, w, 1, dark);
@@ -44,7 +44,7 @@ function bricks(p: Painter, x: number, y: number, w: number, h: number, base: st
   }
 }
 
-function planks(p: Painter, w: number, h: number, base: string, dark: string, light: string) {
+export function planks(p: Painter, w: number, h: number, base: string, dark: string, light: string) {
   p.r(0, 0, w, h, base);
   for (let y = 0, i = 0; y < h; y += 6, i++) {
     p.r(0, y + 5, w, 1, dark);
@@ -53,12 +53,12 @@ function planks(p: Painter, w: number, h: number, base: string, dark: string, li
   }
 }
 
-function speckled(p: Painter, w: number, h: number, base: string, dark: string, light: string) {
+export function speckled(p: Painter, w: number, h: number, base: string, dark: string, light: string) {
   p.r(0, 0, w, h, base);
   for (let i = 0; i < (w * h) / 190; i++) p.r((i * 97) % w, (i * 53 + ((i * 7) % 11)) % h, 1, 1, i % 2 ? dark : light);
 }
 
-function rug(p: Painter, x: number, y: number, w: number, h: number, base: string, trim: string) {
+export function rug(p: Painter, x: number, y: number, w: number, h: number, base: string, trim: string) {
   p.box(x, y, w, h, base, P.ink);
   p.r(x + 3, y + 3, w - 6, 1, trim);
   p.r(x + 3, y + h - 4, w - 6, 1, trim);
@@ -67,7 +67,7 @@ function rug(p: Painter, x: number, y: number, w: number, h: number, base: strin
 }
 
 /** The dark wall tops around a room, the glass front door, and its mat. */
-function shell(p: Painter, w: number, h: number, door: number) {
+export function shell(p: Painter, w: number, h: number, door: number) {
   const { r } = p;
   r(0, 0, w, 4, P.capDark);
   r(0, 4, w, 1, P.capLight);

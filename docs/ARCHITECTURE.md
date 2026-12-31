@@ -146,6 +146,18 @@ means editing data, not code. Parody brand names live in one file.
 - A meeting is a `Booking` with `meeting: true`: the artist shows up as the usual guest, takes no room, and the talk
   runs in `MeetingPanel` from `label.meeting`, so it survives a reload.
 
+## Your group (Milestone 6)
+- State: `GameState.empire` (group account, books per company, directors, clients, briefs, managed artists, merch, the club; its
+  own random stream), types in `src/sim/empire.ts`, numbers and copy in `src/content/empire.ts`.
+- `EmpireSystem` owns the account: every company pays with `empire.pay` (false when there isn't enough) and gets paid with
+  `empire.book`. Only `openGroup` and `moveGroupMoney` cross over to `player.cash`. What the 1st brings in counts for last month.
+- One system per company: `DistroSystem`, `PublishingSystem`, `ManagementSystem` and `ClubSystem`. `empire.runs(company)` says
+  whether it exists; the club exists while there is a lease.
+- `DirectorSystem` runs last and uses `dispatch` with the same commands the player has, so a director can never do what you can't.
+- A song's feeling (`moodOf`) is a hash of its genre and title: nothing to save, always the same.
+- A live show is `empire.club.live`, played in `NightPanel`, and survives a reload. A show nobody attends is settled
+  the next day. The world asks `club.scene()` who is on stage and how full it is.
+
 ## Tutorial
 
 - Steps live in `src/app/tutorialSteps.ts`: Mo's text, CSS selectors to highlight (elements carry

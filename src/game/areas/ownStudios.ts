@@ -1,5 +1,7 @@
 import type { AreaLayout, Interactable, PropDef, Spot } from './layouts';
 import type { Rect } from '../pathfinding';
+import type { Simulation } from '../../sim/Simulation';
+import type { EquipmentSlot } from '../../content/business';
 import { DIVIDER_BOTTOM, DIVIDER_W, LIVE_ROOMS, STUDIO_SIZE, dividers, registerOwnStudioArt, type StudioKey } from '../art/ownStudioArt';
 
 /**
@@ -9,6 +11,8 @@ import { DIVIDER_BOTTOM, DIVIDER_W, LIVE_ROOMS, STUDIO_SIZE, dividers, registerO
  */
 
 const grow = (r: Rect, by: number): Rect => ({ x: r.x - by, y: r.y - by, w: r.w + by * 2, h: r.h + by * 2 });
+
+const owned = (slot: EquipmentSlot) => (sim: Simulation) => sim.state.business.equipment[slot];
 
 interface Plan {
   workstation: { x: number; y: number };
@@ -48,15 +52,15 @@ function build(key: StudioKey, plan: Plan): AreaLayout {
     background: `room-${key}`,
     props: [
       ...live.flatMap((r): PropDef[] => [
-        { key: 'own-acoustics', equipment: 'acoustics', ...r.panels, depth: -1 },
-        { key: 'own-console', equipment: 'desk', ...r.console },
-        { key: 'own-mic', equipment: 'mics', ...r.mic },
+        { key: 'own-acoustics', level: owned('acoustics'), ...r.panels, depth: -1 },
+        { key: 'own-console', level: owned('desk'), ...r.console },
+        { key: 'own-mic', level: owned('mics'), ...r.mic },
       ]),
       { key: 'desk', x: ws.x, y: ws.y },
       { key: 'chair', x: ws.x + 24, y: ws.y + 36, depth: ws.y + 46 },
       { key: 'office-desk', x: office.x, y: office.y },
-      { key: 'own-couch', equipment: 'lounge', x: couch.x, y: couch.y },
-      { key: 'own-table', equipment: 'lounge', x: couch.x + 78, y: couch.y + 2 },
+      { key: 'own-couch', level: owned('lounge'), x: couch.x, y: couch.y },
+      { key: 'own-table', level: owned('lounge'), x: couch.x + 78, y: couch.y + 2 },
       ...(plan.props ?? []),
     ],
     colliders: [

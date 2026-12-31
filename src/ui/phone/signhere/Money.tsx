@@ -100,7 +100,7 @@ export function MoneyTab({ sim, run }: TabProps) {
             </li>
           ))}
         </ul>
-        <p class="app-empty">{BRANDS.royalties} keeps {percent(LABEL.distribution)} for getting your songs everywhere and collecting the money.</p>
+        <p class="app-empty">{sim.distro.labelFee() > 0 ? `${BRANDS.royalties} keeps ${percent(LABEL.distribution)} for getting your songs everywhere and collecting the money.` : 'Your own distribution gets your songs everywhere, so nobody else takes a cut.'}</p>
       </section>
     </>
   );

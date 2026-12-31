@@ -99,6 +99,14 @@ Pillars:
 | Your artists' feelings | **[LOCKED]** They can be unhappy: they want releases, attention and fair money. Ignored artists complain, slow down or leave when the contract ends. No bigger drama. |
 | Label money | **[LOCKED]** A company account you put money into and take out of yourself. The label pays its own bills; if it runs dry, releases stop but you don't go broke. |
 | Milestone 5 shipping | **[LOCKED]** One update, also inside v1-beta.12. |
+| Milestone 6 shipping | **[LOCKED]** One update, also inside v1-beta.12. |
+| Empire districts | **[LOCKED]** Both: Downtown (an office as your headquarters) and The Strip (clubs). |
+| Your distribution company | **[LOCKED]** Labels and independent artists apply and you choose: see their numbers, agree on a cut, maybe pay an advance. Your own label stops paying BeeMI's 15%. |
+| Film and ad deals | **[LOCKED]** Briefs: movies, shows, games and ads say what they want and you pitch one of your songs or beats. A good match wins the fee. |
+| Your club | **[LOCKED]** One at a time, and you move up: rent or buy one of three clubs and upgrade it, like your studio. |
+| Events | **[LOCKED]** Plan the show (date, lineup, ticket price, promo), then be there and make a few choices. A festival is the big version later on. |
+| Managing artists | **[LOCKED]** A few artists, also from other labels, for 15-20% of what they earn. You get them shows and brand deals and order merch for them and your label. |
+| Running it all | **[LOCKED]** One dashboard app with every company's money and problems, plus a director per company who does the daily work by your rules. No ranking or end goal. |
 | World generation | **[LOCKED]** Mixed: a fixed cast of landmark NPCs/businesses plus seeded random NPCs and companies. |
 
 ## 3. Player
@@ -422,6 +430,45 @@ Numbers live in `src/content/label.ts`.
   artists. A full team of eight can make a few hundred thousand in the first year and over a million by month 18. Signing people
   and then ignoring them earns next to nothing.
 
+### Your group, as built (Milestone 6)
+Numbers live in `src/content/empire.ts`. Everything is run from the TopFloor app.
+
+- **Headquarters**: a floor in Harbor Tower, Downtown. $1,500 to register plus four weeks' deposit ($950 a week), and $10,000 to
+  $100,000 to start with. All companies share the group's account; you move money in and out. Your label keeps its own.
+  Three missed rents cost you the office and your directors, never the companies.
+- **Distribution** ($9,000 to start): small labels and artists without a label apply, two to four a week. You see what they
+  earn, how fast they say they grow, and which advance they hope for. You pick a cut (10-30%) and an advance, and get one
+  try. You are paid on the 1st, and an advance comes back from their part first. A better platform carries more clients (4 to 34) and
+  keeps them happier. Your own label stops paying BeeMI's 15%.
+- **Publishing** ($4,000): short films, shows, games, ads and movies say what they need: a genre, a feeling and a quality.
+  Songs of your label, songs you made with others, and unsold beats can be pitched. Every song has a fixed feeling. A win
+  pays $250 to $48,000, shares it with the artist, and gives a released song new listeners. Bigger clients write once
+  you have a name. The song rests for 90 days. It also collects 10% extra songwriting money from your label.
+- **Management** ($6,000): two artists at first, more with the Management skill or a director. They can be on any label. You keep
+  15% or 20% of everything they earn. Jobs (shows, guest verses, brand deals, TV, tours) come in; say yes, no, or ask once for
+  25% more. Jobs tire them out, and every personality likes other jobs.
+- **Merch**: T-shirts, hoodies, caps and records, for artists you manage or have signed. You pay for the order, they sell
+  over about ten weeks and at your shows. The artist gets 35%.
+- **The club**: one of three on The Strip, rented or bought at the door.
+
+| Club | People | Rent a week | Price |
+|---|---|---|---|
+| The Back Room | 150 | $700 | $120,000 |
+| Velvet Hall | 550 | $2,600 | $460,000 |
+| The Grand | 1,800 | $14,000 | $2,400,000 |
+
+  Sound, lights and bar have three upgrades each and move along with you. Plan a show 5 to 30 days ahead: date (Thursday to
+  Sunday), up to three artists, ticket price and promo. Be there after 20:00 and make four choices, or let it run without
+  you. Good nights make people talk about the club, which brings bigger names.
+- **The festival**: Bayport Sound on the old pier, after six sold-out shows, twice a year at most. Five artists, one of three
+  sizes. A weak lineup loses a lot of money.
+- **Directors**: one for each company and one for the label. They do the daily work by one of three rules (careful, normal,
+  bold), paid every Monday. Better ones get around to more. Signing artists and moving clubs stay your job.
+- **The dashboard** shows what every business made this month and what needs you.
+- **Pace** (headless runs, careful play): distribution and publishing make a few thousand a month at first and $20-60K after half
+  a year. Management makes $15-45K with four known artists. A club makes $10-25K a month in the Back Room and Velvet Hall, and The Grand
+  needs big names to pay for itself. All together about $1-3M after 14 months.
+
 ### Contract realism (examples)
 - Producer deals: flat fee + 2–5 "points" on the master + a publishing split.
 - Record deals: advance recouped from artist royalty (traditional 15–20%, or 50/50 net profit deals), 360 deals, term/album commitments.
@@ -429,7 +476,8 @@ Numbers live in `src/content/label.ts`.
 
 ## 9. Parody names (draft)
 InstaSnap (Instagram), Chirp (X), ViewTube (YouTube), Streamly (Spotify),
-Pear Music (Apple Music), CloudSound (SoundCloud), BeatHub (BeatStars), LoopVault (Splice), BeeMI (BMI), RoomBoss (your studio), SignHere (your label).
+Pear Music (Apple Music), CloudSound (SoundCloud), BeatHub (BeatStars), LoopVault (Splice), BeeMI (BMI), RoomBoss (your studio), SignHere (your label),
+TopFloor (your group), Harbor Tower (the office building).
 All names live in a single content file so they can be changed in one place.
 
 ## 10. City (draft)
@@ -452,6 +500,9 @@ hours and Ryda rides.
 
 **Arts District (Milestone 4):** the next street after Midtown. Keystone Realty 9-19 and the three studio buildings; only
 the one you rent or own lets you in. From Eastside it takes longer than Midtown, by bus, Ryda or on foot.
+
+**Downtown and The Strip (Milestone 6):** two more streets after the Arts District, by bus, Ryda or on foot. Downtown has
+Harbor Tower with your office. The Strip has the three clubs and the old pier, where the festival takes place.
 
 ## 11. Character creation
 Name, producer alias, appearance (skin tone, hair, outfit from pixel-art parts) and a

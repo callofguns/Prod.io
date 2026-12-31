@@ -69,6 +69,12 @@ export interface SimEvents {
   labelAppRequested: Record<string, never>;
   /** The player walked up to an artist who came to talk about a contract. */
   meetingRequested: Record<string, never>;
+  /** You sat down at your desk in the headquarters, or asked about a club. */
+  empireAppRequested: { tab: 'group' | 'club' };
+  /** It's show time and you're at the club: open the night. */
+  nightRequested: Record<string, never>;
+  /** Anything in the group or one of its companies. */
+  empireChanged: Record<string, never>;
   /** Your label changed: artists, songs, money, staff or the meeting. */
   labelChanged: Record<string, never>;
 }
