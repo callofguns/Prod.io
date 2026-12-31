@@ -14,7 +14,7 @@ export const STREET_H = 192;
 export const FACADE_BOTTOM = 96;
 export const CURB_Y = 144;
 
-const C = {
+export const C = {
   brick: '#8a4a3a',
   brickDark: '#6e3a2e',
   brickLight: '#a05a48',
@@ -46,14 +46,14 @@ const C = {
   grass: '#5d8a4a',
 };
 
-function register(scene: Phaser.Scene, key: string, w: number, h: number, paint: (p: Painter) => void) {
+export function register(scene: Phaser.Scene, key: string, w: number, h: number, paint: (p: Painter) => void) {
   if (scene.textures.exists(key)) return;
   scene.textures.addCanvas(key, paintCanvas(w, h, paint));
 }
 
 // ---------- Building parts ----------
 
-function brickWall(p: Painter, x: number, y: number, w: number, h: number, base = C.brick, dark = C.brickDark) {
+export function brickWall(p: Painter, x: number, y: number, w: number, h: number, base = C.brick, dark = C.brickDark) {
   p.r(x, y, w, h, base);
   for (let yy = y; yy < y + h; yy += 4) {
     p.r(x, yy + 3, w, 1, dark);
@@ -62,18 +62,18 @@ function brickWall(p: Painter, x: number, y: number, w: number, h: number, base 
   }
 }
 
-function sidingWall(p: Painter, x: number, y: number, w: number, h: number, base: string, dark: string) {
+export function sidingWall(p: Painter, x: number, y: number, w: number, h: number, base: string, dark: string) {
   p.r(x, y, w, h, base);
   for (let yy = y + 3; yy < y + h; yy += 4) p.r(x, yy, w, 1, dark);
 }
 
-function cornice(p: Painter, x: number, w: number, y: number, color: string) {
+export function cornice(p: Painter, x: number, w: number, y: number, color: string) {
   p.r(x, y, w, 4, color);
   p.r(x, y + 4, w, 1, P.ink);
   p.r(x, y, w, 1, '#ffffff22');
 }
 
-function window2(p: Painter, x: number, y: number, w = 12, h = 14, lit = false) {
+export function window2(p: Painter, x: number, y: number, w = 12, h = 14, lit = false) {
   p.box(x, y, w, h, lit ? '#e8c46a' : C.glass, C.frame);
   if (!lit) {
     p.r(x + 2, y + 2, 2, h - 6, C.glassLight);
@@ -82,7 +82,7 @@ function window2(p: Painter, x: number, y: number, w = 12, h = 14, lit = false) 
   p.r(x - 1, y + h, w + 2, 2, C.stone);
 }
 
-function door(p: Painter, x: number, y: number, color: string, glass = true) {
+export function door(p: Painter, x: number, y: number, color: string, glass = true) {
   // 16 × 26, bottom at y + 26.
   p.r(x - 2, y - 2, 20, 28, C.stoneDark);
   p.box(x, y, 16, 26, color, P.ink);
@@ -94,7 +94,7 @@ function door(p: Painter, x: number, y: number, color: string, glass = true) {
   p.r(x - 2, y + 26, 20, 2, C.stone); // step
 }
 
-function shopWindow(p: Painter, x: number, y: number, w: number, h: number, fill?: (p: Painter) => void) {
+export function shopWindow(p: Painter, x: number, y: number, w: number, h: number, fill?: (p: Painter) => void) {
   p.box(x, y, w, h, C.glassDark, C.frame);
   p.r(x + 1, y + 1, w - 2, h - 2, C.glass);
   fill?.(p);
@@ -102,31 +102,32 @@ function shopWindow(p: Painter, x: number, y: number, w: number, h: number, fill
   p.r(x, y + h, w, 3, C.stoneDark);
 }
 
-function awning(p: Painter, x: number, w: number, y: number, a: string, b: string) {
+export function awning(p: Painter, x: number, w: number, y: number, a: string, b: string) {
   for (let i = 0; i < w; i += 8) p.r(x + i, y, Math.min(8, w - i), 9, (i / 8) % 2 ? b : a);
   p.r(x, y + 9, w, 1, P.ink);
   for (let i = 0; i < w; i += 8) p.r(x + i + 1, y + 10, 6, 2, (i / 8) % 2 ? b : a);
 }
 
-function sign(p: Painter, cx: number, y: number, text: string, bg: string, fg: string, scale = 1) {
+export function sign(p: Painter, cx: number, y: number, text: string, bg: string, fg: string, scale = 1) {
   const w = text.length * 4 * scale + 6;
   const h = 5 * scale + 6;
   p.box(Math.round(cx - w / 2), y, w, h, bg, P.ink);
   drawTextCentered(p, cx, y + 3, text, fg, scale);
 }
 
-function roofline(p: Painter, x: number, w: number, top: number) {
+export function roofline(p: Painter, x: number, w: number, top: number) {
   p.r(x, top - 3, w, 3, P.capDark);
 }
 
 // ---------- Ground ----------
 
-function ground(p: Painter) {
+/** The sidewalk, curb and road. Other streets can bring their own paving. */
+export function ground(p: Painter, slab: string = C.sidewalk, seam: string = C.sidewalkSeam, light: string = C.sidewalkLight, step = 16) {
   // Sidewalk slabs.
-  p.r(0, FACADE_BOTTOM, STREET_W, CURB_Y - FACADE_BOTTOM, C.sidewalk);
-  for (let y = FACADE_BOTTOM; y < CURB_Y; y += 16) p.r(0, y, STREET_W, 1, C.sidewalkSeam);
-  for (let x = 0; x < STREET_W; x += 16) p.r(x, FACADE_BOTTOM, 1, CURB_Y - FACADE_BOTTOM, C.sidewalkSeam);
-  for (let x = 4; x < STREET_W; x += 37) p.r(x, FACADE_BOTTOM + 5 + (x % 3) * 9, 2, 1, C.sidewalkLight);
+  p.r(0, FACADE_BOTTOM, STREET_W, CURB_Y - FACADE_BOTTOM, slab);
+  for (let y = FACADE_BOTTOM; y < CURB_Y; y += 16) p.r(0, y, STREET_W, 1, seam);
+  for (let x = 0; x < STREET_W; x += step) p.r(x, FACADE_BOTTOM, 1, CURB_Y - FACADE_BOTTOM, seam);
+  for (let x = 4; x < STREET_W; x += 37) p.r(x, FACADE_BOTTOM + 5 + (x % 3) * 9, 2, 1, light);
   p.r(0, FACADE_BOTTOM, STREET_W, 2, '#00000030'); // shade at the wall
   // Curb and road.
   p.r(0, CURB_Y - 3, STREET_W, 3, C.curb);
@@ -313,7 +314,7 @@ function factoryWindow(p: Painter, x: number, y: number, w: number, h: number, l
 }
 
 /** Bulbs on a sagging wire. */
-function stringLights(p: Painter, x: number, w: number, y: number) {
+export function stringLights(p: Painter, x: number, w: number, y: number) {
   for (let i = 0; i <= w; i++) {
     const t = (i / w) * 2 - 1;
     const yy = y + Math.round((1 - t * t) * 7);
@@ -481,7 +482,7 @@ function paintBench(p: Painter) {
   p.r(24, 9, 2, 4, P.metalDark);
 }
 
-function paintSignpost(text: string, arrowLeft: boolean) {
+export function paintSignpost(text: string, arrowLeft: boolean) {
   return (p: Painter) => {
     // 44 × 40
     p.r(21, 10, 2, 30, P.metalDark);
@@ -573,6 +574,7 @@ export function registerCityArt(scene: Phaser.Scene): void {
   register(scene, 'sign-to-midtown', 44, 40, paintSignpost('MIDTOWN', false));
   register(scene, 'sign-to-midtown-west', 44, 40, paintSignpost('MIDTOWN', true));
   register(scene, 'sign-to-arts', 44, 40, paintSignpost('ARTS', false));
+  register(scene, 'sign-to-downtown', 44, 40, paintSignpost('DOWNTOWN', false));
   register(scene, 'sign-to-eastside', 44, 40, paintSignpost('EASTSIDE', true));
   register(scene, 'car-red', 40, 20, paintCar('#c8402a', '#9a2e1e'));
   register(scene, 'car-blue', 40, 20, paintCar('#3f6aa8', '#2e5080'));
