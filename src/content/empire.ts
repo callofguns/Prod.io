@@ -503,7 +503,7 @@ export const DIRECTORS: Record<DirectorId, { name: string; what: string; rule: s
     ],
   },
   club: {
-    name: 'Club manager', what: 'Plans shows, looks after repairs and runs the night when you are not there.', rule: 'What they book',
+    name: 'Club manager', what: 'Plans shows and runs the night when you are not there.', rule: 'What they book',
     options: [
       { id: 'safe', name: 'Small nights', what: 'Cheap lineups, few risks' }, { id: 'normal', name: 'Regular nights', what: 'Names that fill the room' }, { id: 'bold', name: 'Big nights', what: 'The biggest names you can afford' },
     ],

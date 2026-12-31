@@ -19,6 +19,8 @@ import { RealtyPanel } from './RealtyPanel';
 import { TutorialGuide } from './TutorialGuide';
 import { BeatReport } from './BeatReport';
 import { MeetingPanel } from './MeetingPanel';
+import { NightPanel } from './NightPanel';
+import type { EmpireTab } from './phone/topfloor/parts';
 import { SessionPanel } from './SessionPanel';
 import { Meter } from './components/Meter';
 import { Joystick } from './Joystick';
@@ -140,9 +142,9 @@ function Hints({ innerRef, joystick, devTools }: { innerRef: { current: HTMLDivE
   );
 }
 
-type Menu = 'none' | 'pause' | 'settings' | 'daw' | 'learn' | 'report' | 'gear' | 'realty' | 'session' | 'meeting';
+type Menu = 'none' | 'pause' | 'settings' | 'daw' | 'learn' | 'report' | 'gear' | 'realty' | 'session' | 'meeting' | 'night';
 /** Full-screen panels that handle their own keys. */
-const SELF_KEYED: Menu[] = ['daw', 'learn', 'report', 'gear', 'realty', 'session', 'meeting'];
+const SELF_KEYED: Menu[] = ['daw', 'learn', 'report', 'gear', 'realty', 'session', 'meeting', 'night'];
 
 export function Hud({ session, onQuitToTitle }: { session: Session; onQuitToTitle: () => void }) {
   const [debugOpen, setDebugOpen] = useState(false);
@@ -154,6 +156,7 @@ export function Hud({ session, onQuitToTitle }: { session: Session; onQuitToTitl
   const menuRef = useRef<Menu>('none');
   const [phoneApp, setPhoneApp] = useState<AppId | null>(null);
   const phoneRef = useRef<AppId | null>(null);
+  const [empireTab, setEmpireTab] = useState<EmpireTab>('group');
   const setPhone = (app: AppId | null) => {
     phoneRef.current = app;
     setPhoneApp(app);
@@ -227,6 +230,14 @@ export function Hud({ session, onQuitToTitle }: { session: Session; onQuitToTitl
       }),
       events.on('studioAppRequested', () => setPhone('roomboss')),
       events.on('labelAppRequested', () => setPhone('signhere')),
+      events.on('empireAppRequested', ({ tab }) => {
+        setEmpireTab(tab);
+        setPhone('topfloor');
+      }),
+      events.on('nightRequested', () => {
+        setPhone(null);
+        setMenu('night');
+      }),
       events.on('beatFinished', ({ beat }) => {
         setReportBeatId(beat.id);
         setMenu('report');
@@ -243,6 +254,7 @@ export function Hud({ session, onQuitToTitle }: { session: Session; onQuitToTitl
     if (session.sim.state.label.meeting) setMenu('meeting');
     // Closed the game in the middle of a session: carry on where you were.
     if (session.sim.state.relations.live) setMenu('session');
+    else if (session.sim.club.live()) setMenu('night');
     return () => offs.forEach((off) => off());
   }, [session]);
   const reportBeat = session.sim.state.studio.beats.find((b) => b.id === reportBeatId) ?? null;
@@ -333,7 +345,7 @@ export function Hud({ session, onQuitToTitle }: { session: Session; onQuitToTitl
         {unread > 0 && !phoneApp && <span class="phone-badge">{unread}</span>}
       </button>
       {phoneApp && menu === 'none' && (
-        <Phone sim={session.sim} app={phoneApp} onOpenApp={setPhone} onClose={() => setPhone(null)}
+        <Phone sim={session.sim} app={phoneApp} empireTab={empireTab} onOpenApp={(app) => { setEmpireTab('group'); setPhone(app); }} onClose={() => setPhone(null)}
           onError={(msg) => session.bridge.toast(msg, 'bad')} />
       )}
       <Toasts session={session} />
@@ -376,6 +388,11 @@ export function Hud({ session, onQuitToTitle }: { session: Session; onQuitToTitl
       {menu === 'meeting' && (
         <div class="backdrop interactive">
           <MeetingPanel session={session} onClose={() => setMenu('none')} />
+        </div>
+      )}
+      {menu === 'night' && (
+        <div class="backdrop interactive">
+          <NightPanel session={session} onClose={() => setMenu('none')} />
         </div>
       )}
       {menu === 'report' && reportBeat && (

@@ -21,15 +21,18 @@ import { StreamlyApp } from './industry/StreamlyApp';
 import { BeeMiApp } from './beemi/BeeMiApp';
 import { ChirpApp } from './industry/ChirpApp';
 import { SignHereApp } from './signhere/SignHereApp';
+import { TopFloorApp } from './topfloor/TopFloorApp';
+import type { EmpireTab } from './topfloor/parts';
 import { RoomBossApp } from './roomboss/RoomBossApp';
 
-export type AppId = 'home' | 'bank' | 'messages' | 'dashbite' | 'profile' | 'beathub' | 'instasnap' | 'viewtube' | 'loopvault' | 'maps' | 'streamly' | 'chirp' | 'beemi' | 'roomboss' | 'signhere';
+export type AppId = 'home' | 'bank' | 'messages' | 'dashbite' | 'profile' | 'beathub' | 'instasnap' | 'viewtube' | 'loopvault' | 'maps' | 'streamly' | 'chirp' | 'beemi' | 'roomboss' | 'signhere' | 'topfloor';
 
 const APPS: { id: Exclude<AppId, 'home'>; name: string }[] = [
   { id: 'beathub', name: BRANDS.beatStore },
   { id: 'beemi', name: BRANDS.royalties },
   { id: 'roomboss', name: BRANDS.studioApp },
   { id: 'signhere', name: BRANDS.labelApp },
+  { id: 'topfloor', name: BRANDS.empireApp },
   { id: 'instasnap', name: BRANDS.social },
   { id: 'viewtube', name: BRANDS.video },
   { id: 'streamly', name: BRANDS.streaming },
@@ -45,16 +48,18 @@ const APPS: { id: Exclude<AppId, 'home'>; name: string }[] = [
 interface Props {
   sim: Simulation;
   app: AppId;
+  /** The tab TopFloor opens on. */
+  empireTab?: EmpireTab;
   onOpenApp: (app: AppId) => void;
   onClose: () => void;
   onError: (message: string) => void;
 }
 
-export function Phone({ sim, app, onOpenApp, onClose, onError }: Props) {
-  useSimEvents(sim, ['minute', 'inboxChanged', 'offersChanged', 'catalogChanged', 'relationsChanged', 'businessChanged', 'labelChanged']);
+export function Phone({ sim, app, empireTab = 'group', onOpenApp, onClose, onError }: Props) {
+  useSimEvents(sim, ['minute', 'inboxChanged', 'offersChanged', 'catalogChanged', 'relationsChanged', 'businessChanged', 'labelChanged', 'empireChanged']);
   const t = toCalendar(sim.state.clock.totalMinutes);
   const unread = sim.messages.unreadCount();
-  const badges: Partial<Record<AppId, number>> = { messages: unread, beathub: sim.beathub.waiting(), beemi: sim.state.catalog.unseen, instasnap: sim.relations.unread(), chirp: sim.beef.yourTurn() ? 1 : 0, roomboss: sim.bookings.waitingForYou() + (sim.property.site() ? sim.state.business.broken.length : 0), signhere: sim.label.roster().filter((r) => r.contract.issue).length + sim.label.vault().length };
+  const badges: Partial<Record<AppId, number>> = { messages: unread, beathub: sim.beathub.waiting(), beemi: sim.state.catalog.unseen, instasnap: sim.relations.unread(), chirp: sim.beef.yourTurn() ? 1 : 0, roomboss: sim.bookings.waitingForYou() + (sim.property.site() ? sim.state.business.broken.length : 0), signhere: sim.label.roster().filter((r) => r.contract.issue).length + sim.label.vault().length, topfloor: sim.empire.active() ? sim.empire.alerts().filter((a) => a.unit !== 'label' && a.unit !== 'studio').length : 0 };
   const current = APPS.find((a) => a.id === app);
   const [back, setBack] = useState<PhoneBack | null>(null);
 
@@ -97,6 +102,7 @@ export function Phone({ sim, app, onOpenApp, onClose, onError }: Props) {
           {app === 'beemi' && <BeeMiApp sim={sim} onError={onError} />}
           {app === 'roomboss' && <RoomBossApp sim={sim} onError={onError} onClose={onClose} />}
           {app === 'signhere' && <SignHereApp sim={sim} onError={onError} />}
+          {app === 'topfloor' && <TopFloorApp key={empireTab} sim={sim} start={empireTab} onOpenApp={onOpenApp} onError={onError} />}
           {app === 'messages' && <MessagesApp sim={sim} />}
           {app === 'instasnap' && <InstaSnapApp sim={sim} onError={onError} />}
           {app === 'viewtube' && <ViewTubeApp sim={sim} onError={onError} />}
