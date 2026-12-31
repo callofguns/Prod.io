@@ -204,7 +204,7 @@ function Report({ report: r, place, onDone }: { report: ShowReport; place: strin
           {lines.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
           <div class="realty-total"><dt>{r.profit < 0 ? 'Loss' : 'Left for you'}</dt><dd>{money(r.profit)}</dd></div>
         </dl>
-        <p class="menu-note">{r.guests / r.capacity >= 0.9 ? `Sold out. ` : ''}{r.night >= 0.62 ? `People will talk about ${place} for a while.` : r.night >= 0.35 ? 'Most of them would come again.' : `Next time in ${place} has to be better.`}</p>
+        <p class="menu-note">{r.guests / r.capacity >= 0.9 ? `Sold out. ` : ''}{r.night >= 0.62 ? `People will talk about ${place} for a while.` : r.night >= 0.35 ? 'Most of them would come again.' : `Next time at ${place} has to be better.`}</p>
       </div>
       <div class="menu-actions sess-foot"><span /><NextButton label="Done" onClick={onDone} /></div>
     </>
