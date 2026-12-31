@@ -18,6 +18,7 @@ import { STARTER_GEAR_IDS } from '../../content/gear';
 import { INSTASNAP } from '../../content/social';
 import type { DistrictId, TravelMode } from '../../content/city';
 import { emptyLabel, type LabelState } from '../label';
+import { emptyEmpire, type EmpireState } from '../empire';
 import { emptyBusiness, emptyPacks, type BusinessState, type PackState } from '../business';
 import type { PackKind } from '../../content/packs';
 
@@ -57,6 +58,7 @@ export interface GameState {
   /** The studio you run. */
   business: BusinessState;
   label: LabelState;
+  empire: EmpireState;
   /** Drum kits and sample packs you made. */
   packs: PackState;
 }
@@ -295,7 +297,7 @@ export type Activity =
 export type Debt = StartingDebt;
 
 export type TransactionCategory =
-  | 'opening' | 'debug' | 'rent' | 'food' | 'loan' | 'fees' | 'income' | 'education' | 'marketing' | 'subscription' | 'transport' | 'gear' | 'studio' | 'label' | 'other';
+  | 'opening' | 'debug' | 'rent' | 'food' | 'loan' | 'fees' | 'income' | 'education' | 'marketing' | 'subscription' | 'transport' | 'gear' | 'studio' | 'label' | 'group' | 'other';
 
 export interface Transaction {
   id: number;
@@ -347,7 +349,7 @@ export interface PlayerState {
 
 export type Facing = 'up' | 'down' | 'left' | 'right';
 
-export const STATE_VERSION = 14;
+export const STATE_VERSION = 15;
 
 /** Choices made on the character creation screen. */
 export interface NewGameSetup {
@@ -412,5 +414,6 @@ export function createNewGameState(seed: number, setup: NewGameSetup = DEFAULT_S
     business: emptyBusiness(seed, setup.alias),
     packs: emptyPacks(),
     label: emptyLabel(seed, setup.alias),
+    empire: emptyEmpire(seed, setup.alias),
   };
 }

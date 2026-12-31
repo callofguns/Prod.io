@@ -99,6 +99,14 @@ Pillars:
 | Your artists' feelings | **[LOCKED]** They can be unhappy: they want releases, attention and fair money. Ignored artists complain, slow down or leave when the contract ends. No bigger drama. |
 | Label money | **[LOCKED]** A company account you put money into and take out of yourself. The label pays its own bills; if it runs dry, releases stop but you don't go broke. |
 | Milestone 5 shipping | **[LOCKED]** One update, also inside v1-beta.12. |
+| Milestone 6 shipping | **[LOCKED]** One update, also inside v1-beta.12. |
+| Empire districts | **[LOCKED]** Both: Downtown (an office as your headquarters) and The Strip (clubs). |
+| Your distribution company | **[LOCKED]** Labels and independent artists apply and you choose: see their numbers, agree on a cut, maybe pay an advance. Your own label stops paying BeeMI's 15%. |
+| Film and ad deals | **[LOCKED]** Briefs: movies, shows, games and ads say what they want and you pitch one of your songs or beats. A good match wins the fee. |
+| Your club | **[LOCKED]** One at a time, and you move up: rent or buy one of three clubs and upgrade it, like your studio. |
+| Events | **[LOCKED]** Plan the show (date, lineup, ticket price, promo), then be there and make a few choices. A festival is the big version later on. |
+| Managing artists | **[LOCKED]** A few artists, also from other labels, for 15-20% of what they earn. You get them shows and brand deals and order merch for them and your label. |
+| Running it all | **[LOCKED]** One dashboard app with every company's money and problems, plus a director per company who does the daily work by your rules. No ranking or end goal. |
 | World generation | **[LOCKED]** Mixed: a fixed cast of landmark NPCs/businesses plus seeded random NPCs and companies. |
 
 ## 3. Player

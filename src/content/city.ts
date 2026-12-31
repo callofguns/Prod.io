@@ -3,7 +3,7 @@ import { BRANDS } from './brands';
 import type { FridgeItem } from './living';
 
 /**
- * Bayport: the districts you walk around (Eastside, Midtown, Arts District),
+ * Bayport: the districts you walk around (Eastside, Midtown, Arts District, Downtown, The Strip),
  * the buildings you can enter, and how you get between districts.
  * See docs/GAME_DESIGN.md §10.
  */
@@ -12,18 +12,21 @@ export const DISTRICTS = {
   eastside: { name: 'Eastside', blurb: 'Cheap apartments, corner stores. Home.' },
   midtown: { name: 'Midtown', blurb: 'Music stores and cafés.' },
   arts: { name: 'Arts District', blurb: 'Old warehouses, galleries, room to build a studio.' },
+  downtown: { name: 'Downtown', blurb: 'Banks, offices and people who walk fast.' },
+  strip: { name: 'The Strip', blurb: 'Clubs, neon and the old pier.' },
 } as const;
 export type DistrictId = keyof typeof DISTRICTS;
 
 /** A district's name inside a sentence. */
-export const districtInText = (d: DistrictId) => (d === 'arts' ? 'the ' : '') + DISTRICTS[d].name;
+export const districtInText = (d: DistrictId) => (d === 'arts' ? 'the Arts District' : DISTRICTS[d].name);
 
 /** The districts from west to east: you can walk to the one next door. */
-export const DISTRICT_ORDER: DistrictId[] = ['eastside', 'midtown', 'arts'];
+export const DISTRICT_ORDER: DistrictId[] = ['eastside', 'midtown', 'arts', 'downtown', 'strip'];
 export const districtsApart = (a: DistrictId, b: DistrictId) => Math.abs(DISTRICT_ORDER.indexOf(a) - DISTRICT_ORDER.indexOf(b));
 
 export type AreaId = 'apartment' | 'eastside' | 'midtown' | 'grocery' | 'gearStore' | 'cafe' | 'studio'
-  | 'arts' | 'realty' | 'dock' | 'brickhouse' | 'foundry';
+  | 'arts' | 'realty' | 'dock' | 'brickhouse' | 'foundry'
+  | 'downtown' | 'office' | 'strip' | 'backRoom' | 'velvet' | 'grand';
 
 export interface AreaDef {
   name: string;
@@ -49,6 +52,12 @@ export const AREAS: Record<AreaId, AreaDef> = {
   dock: { name: 'The Loading Dock', district: 'arts', outdoors: false, exitTo: { area: 'arts', spawn: 'dock' } },
   brickhouse: { name: 'The Brickhouse', district: 'arts', outdoors: false, exitTo: { area: 'arts', spawn: 'brickhouse' } },
   foundry: { name: 'The Foundry', district: 'arts', outdoors: false, exitTo: { area: 'arts', spawn: 'foundry' } },
+  downtown: { name: DISTRICTS.downtown.name, district: 'downtown', outdoors: true },
+  office: { name: BRANDS.tower, district: 'downtown', outdoors: false, exitTo: { area: 'downtown', spawn: 'office' } },
+  strip: { name: DISTRICTS.strip.name, district: 'strip', outdoors: true },
+  backRoom: { name: 'The Back Room', district: 'strip', outdoors: false, exitTo: { area: 'strip', spawn: 'backRoom' } },
+  velvet: { name: 'Velvet Hall', district: 'strip', outdoors: false, exitTo: { area: 'strip', spawn: 'velvet' } },
+  grand: { name: 'The Grand', district: 'strip', outdoors: false, exitTo: { area: 'strip', spawn: 'grand' } },
 };
 
 /** Street doors: object id on the street → the interior it leads into. */
@@ -62,6 +71,10 @@ export const DOORS: Record<string, AreaId> = {
   dockDoor: 'dock',
   brickhouseDoor: 'brickhouse',
   foundryDoor: 'foundry',
+  officeDoor: 'office',
+  backRoomDoor: 'backRoom',
+  velvetDoor: 'velvet',
+  grandDoor: 'grand',
 };
 
 export const isAreaId = (v: string): v is AreaId => v in AREAS;

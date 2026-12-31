@@ -1,6 +1,8 @@
 import type { EquipmentSlot, HoursId, SiteId } from '../../content/business';
 import type { PackKind } from '../../content/packs';
 import type { CampaignSplit, LabelDealId } from '../../content/label';
+import type { AdvanceId, ClubId, CompanyId, DirectorId, MerchId, RigSlot, RuleId } from '../../content/empire';
+import type { WorkRef } from '../empire';
 import type { Cents } from './money';
 import type { Facing } from './state';
 import type { Speed } from './time';
@@ -120,6 +122,37 @@ export interface SimCommands {
   hireForLabel: { workerId: number };
   fireFromLabel: { workerId: number };
   debugLabel: Record<string, never>;
+
+  // The group and its companies
+  openGroup: { name: string; money: Cents };
+  renameGroup: { name: string };
+  /** Your money into the group (positive) or out of it (negative). */
+  moveGroupMoney: { amount: Cents };
+  closeOffice: Record<string, never>;
+  startCompany: { company: CompanyId };
+  hireDirector: { directorId: number };
+  fireDirector: { directorId: number };
+  setDirectorRule: { role: DirectorId; rule: RuleId };
+  offerDistro: { applicationId: number; cut: number; advance: AdvanceId };
+  declineDistro: { applicationId: number };
+  dropClient: { clientId: number };
+  upgradePipes: Record<string, never>;
+  pitchBrief: { briefId: number; ref: WorkRef };
+  askToManage: { personId: number; cut: number };
+  dropManaged: { managedId: number };
+  answerJob: { managedId: number; jobId: number; answer: 'yes' | 'no' | 'push' };
+  orderMerch: { personId: number; item: MerchId; size: number; price: Cents };
+  takeClub: { site: ClubId; how: 'rent' | 'buy' };
+  leaveClub: Record<string, never>;
+  renameClub: { name: string };
+  buyRig: { slot: RigSlot };
+  planShow: { day: number; acts: number[]; ticket: Cents; promo: Cents };
+  planFestival: { day: number; acts: number[]; ticket: Cents; promo: Cents; stage: number };
+  cancelShow: { showId: number };
+  startNight: Record<string, never>;
+  playNight: { optionId: string };
+  endNight: Record<string, never>;
+  debugEmpire: Record<string, never>;
   debugStudio: { site: SiteId };
   debugClients: Record<string, never>;
   debugSession: Record<string, never>;

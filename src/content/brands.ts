@@ -28,5 +28,7 @@ export const BRANDS = {
   realty: 'Keystone Realty',
   studioApp: 'RoomBoss',
   labelApp: 'SignHere',
+  empireApp: 'TopFloor',
+  tower: 'Harbor Tower',
   daw: 'FruityBox',
 } as const;
