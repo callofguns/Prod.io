@@ -157,9 +157,10 @@ export interface Show {
   promo: Cents;
   /** Index into FESTIVAL.stages. */
   stage: number;
-  /** Tickets sold so far, and how many it will sell if nothing changes. */
+  /** Tickets sold so far, and how many people want one in the end. */
   sold: number;
   demand: number;
+  plannedDay: number;
 }
 
 export interface NightResult { momentId: string; optionId: string; ok: boolean; points: number; text: string }
@@ -176,6 +177,8 @@ export interface ShowReport {
   festival: boolean;
   day: number;
   name: string;
+  /** Person ids. */
+  acts: number[];
   guests: number;
   capacity: number;
   tickets: Cents;
@@ -207,6 +210,8 @@ export interface ClubState {
 export interface EmpireState {
   /** Null until you open the headquarters. */
   foundedDay: number | null;
+  /** You still have the floor in Harbor Tower. */
+  office: boolean;
   name: string;
   cash: Cents;
   deposit: Cents;
@@ -255,7 +260,7 @@ export interface EmpireState {
 export function emptyEmpire(seed: number, alias: string): EmpireState {
   const clean = alias.replace(/\.$/, '');
   return {
-    foundedDay: null, name: `${clean} Group`.slice(0, 24), cash: 0, deposit: 0, missed: 0, companies: {}, ledger: [], nextTxId: 1, months: [],
+    foundedDay: null, office: false, name: `${clean} Group`.slice(0, 24), cash: 0, deposit: 0, missed: 0, companies: {}, ledger: [], nextTxId: 1, months: [],
     directors: [], applicants: [], nextDirectorId: 1, rules: { distro: 'normal', publishing: 'normal', mgmt: 'normal', club: 'normal', label: 'normal' }, dry: false, hinted: false,
     pipes: 0, applications: [], clients: [], nextClientId: 1,
     publishingName: 0, briefs: [], placements: [], nextBriefId: 1, resting: {}, songwriting: 0,

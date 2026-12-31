@@ -69,7 +69,7 @@ export class CitySystem implements System {
   /** Why you can't go into a building right now, or null. */
   enterBlocker(area: AreaId): string | null {
     if ((SITE_IDS as readonly string[]).includes(area) && !this.sim.property.isMine(area)) return `Not yours. Ask at ${BRANDS.realty}.`;
-    if (area === 'office' && !this.sim.empire.active()) return 'You need to rent the office first.';
+    if (area === 'office' && !this.sim.empire.hasOffice()) return 'You need to rent the office first.';
     if ((CLUB_IDS as readonly string[]).includes(area) && !this.sim.club.isMine(area)) return 'Not your club. See the terms first.';
     if (this.isOpen(area)) return null;
     return `Closed. Open ${this.hoursLabel(area)}.`;

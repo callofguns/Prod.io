@@ -448,10 +448,11 @@ export class LabelSystem implements System {
     this.state.totalStreams += total;
     s.recent.push(total);
     if (s.recent.length > 7) s.recent.shift();
-    const received = made * (1 - LABEL.distribution) * (1 - this.producerShare(s));
+    const received = made * (1 - this.sim.distro.labelFee()) * (1 - this.producerShare(s));
     s.received += received;
     const c = this.contract(s.contractId);
     if (c) c.pending += received;
+    this.sim.publishing.collect(received);
     if (time.day - s.day! === 7) this.firstWeek(s);
     if (song && time.weekdayIndex === 1) this.chartNews(s, song);
   }
@@ -607,6 +608,14 @@ export class LabelSystem implements System {
     const time = id === 'call' || id === 'dinner';
     const blocked = time && this.sim.activity.isBusy() ? 'You are busy.' : this.state.cash < cost ? `${this.state.name} can't pay for that.` : null;
     return { detail, cost, blocked };
+  }
+
+  /** Your label head spends time with an artist who feels ignored. */
+  lookAfter(c: Contract): void {
+    c.issue = null;
+    c.attention = this.now;
+    this.sim.relations.change(c.artistId, 3, 'Your label head looked after them');
+    this.changed();
   }
 
   private answer(contractId: number, id: string): CommandResult {

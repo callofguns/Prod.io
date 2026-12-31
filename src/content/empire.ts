@@ -71,14 +71,20 @@ export const CLIENTS = {
   labelMonthly: (size: number): Cents => Math.round(dollars(650) * Math.pow(10, size * 2)),
   advance: { none: 0, small: 1.5, big: 4 } as Record<AdvanceId, number>,
   /** How much they want to join, 0-100: 50 or more and they sign. */
-  interest: { base: 60, cut: 260, fair: 0.15, wish: 14, name: 16, care: 0.7 },
+  interest: { base: 86, cut: 220, name: 16, care: 0.7 },
+  /** What an advance does, by what they were hoping for. */
+  wish: {
+    none: { none: 0, small: 6, big: 10 }, small: { none: -4, small: 13, big: 19 }, big: { none: -9, small: 5, big: 20 },
+  } as Record<AdvanceId, Record<AdvanceId, number>>,
   sign: 50,
   weeks: 52,
   startMood: 62,
   /** Below this they leave when the year is over, and below `quit` they leave at once. */
   stay: 42,
   quit: 12,
-  /** Part of the money on the platforms that comes from your name: more clients and more money mean a bigger name. */
+  /** What their mood drifts towards: a fair cut and a good platform keep people. */
+  moodTarget: (cut: number, care: number, director: number) => 62 - (cut - 0.15) * 170 + care + director * 8,
+  /** Your name in distribution, 0-1: more clients and more money make it bigger. */
   name: (monthly: Cents, clients: number) => Math.min(1, 0.12 * Math.log10(1 + monthly / dollars(1_000)) * 2.2 + clients * 0.008),
 } as const;
 
@@ -308,6 +314,14 @@ export const CLUB = {
   depositWeeks: 4,
   sellingFee: 0.06,
   maxMissed: 3,
+  /** The same people don't come twice in a week. */
+  crowding: { days: 6, factor: 0.62 },
+  /** An artist plays your club at most once in this many days. */
+  actGap: 21,
+  /** Cancelling costs this much of what the artists would have got. */
+  cancelFee: 0.5,
+  /** The biggest name who would play here. */
+  reach: (vibe: number, buzz: number, capacity: number) => 34 + vibe * 0.22 + buzz * 0.16 + Math.log10(capacity) * 3.5,
   /** Dates you can book: this many days ahead at least, and this many at most. */
   minDays: 5,
   maxDays: 30,
@@ -320,7 +334,7 @@ export const CLUB = {
   draw: (fame: number) => 12 * Math.pow(10, fame / 32),
   /** What an artist asks for a night. Your own and managed artists play for less. */
   fee: (fame: number): Cents => {
-    const raw = dollars(65) * Math.pow(10, fame / 27);
+    const raw = dollars(65) * Math.pow(10, fame / 25);
     const step = raw < dollars(1_000) ? dollars(25) : raw < dollars(10_000) ? dollars(250) : dollars(1_000);
     return Math.max(dollars(50), Math.round(raw / step) * step);
   },
@@ -358,7 +372,8 @@ export const FESTIVAL = {
   ],
   promos: [2_000, 10_000, 35_000, 90_000].map(dollars),
   /** A festival pulls people from all over: multiplies the draw of the lineup. */
-  pull: 3.1,
+  pull: 1.7,
+  ticket: 1.3,
   feeFactor: 1.35,
 } as const;
 

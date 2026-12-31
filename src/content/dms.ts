@@ -179,6 +179,8 @@ export const ANSWERS = {
   renew: { any: ['My contract runs out in a month. I would like to stay. Shall we sit down?', 'Four more weeks on the deal. Let us talk about the next one.'] },
   wontRenew: { any: ['I won\'t sign again. It is not working for me.', 'I am looking around for something else. No hard feelings.'], hothead: ['We are done when this contract is done.'] },
   leaving: { any: ['Contract is up. Thanks for everything at {label}.', 'That was it for me at {label}. Take care of yourself.'], joker: ['I am free! I mean, thank you for the lovely time at {label}.'] },
+  manageYes: { any: ['Alright, you are my manager. Get me out of the house.', 'Deal. You answer the emails now.'], joker: ['Finally someone to blame.'], flashy: ['Manager! Get used to that word. Get used to the phone, too.'] },
+  manageNo: { any: ['I am good without a manager for now. Maybe later.', 'I need to know you better before you handle my money.'], hothead: ['Manage me? No.'], humble: ['That is kind, but not yet.'] },
   tip: { any: ['You run a label now, right? Listen to {other} before somebody else does.', 'Do you know {other}? Hardly anyone does yet. That will change.'], joker: ['{other}. Remember who told you. I take ten percent in tacos.'], mysterious: ['{other}. Listen closely.'], flashy: ['{other} is going to be big. Not me big, but big.'] },
 } satisfies Record<string, Partial<Record<Trait, string[]>> & { any: string[] }>;
 export type AnswerId = keyof typeof ANSWERS;

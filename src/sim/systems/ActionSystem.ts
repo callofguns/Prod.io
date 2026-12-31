@@ -163,7 +163,7 @@ export class ActionSystem implements System {
         };
       }
       case 'officeDoor': {
-        const mine = sim.empire.active();
+        const mine = sim.empire.hasOffice();
         return {
           enter: {
             label: mine ? `Go up to ${sim.state.empire.name}` : `Go into ${BRANDS.tower}`,
