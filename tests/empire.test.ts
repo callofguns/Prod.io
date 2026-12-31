@@ -9,7 +9,7 @@ import { moodOf, refKey } from '../src/sim/systems/PublishingSystem';
 import type { Application, Brief, Managed } from '../src/sim/empire';
 import type { Person } from '../src/sim/industry';
 import { YOUR_LABEL } from '../src/content/label';
-import { CLIENTS, CLUB, CLUBS, COMPANIES, FESTIVAL, GROUP, JOBS, MGMT, NIGHT, NIGHT_MOMENTS, SYNC, TICKETS, type CompanyId } from '../src/content/empire';
+import { CLIENTS, CLUB, CLUBS, COMPANIES, FESTIVAL, GROUP, JOBS, MERCH_RULES, MGMT, NIGHT, NIGHT_MOMENTS, SYNC, TICKETS, type CompanyId } from '../src/content/empire';
 
 const ok = { ok: true };
 /** A dice state that rolls almost 0. */
@@ -269,7 +269,7 @@ describe('management and merch', () => {
     const d = e(sim).drops[0]!;
     nextDay(sim, 15);
     expect(d.left).toBeLessThan(50);
-    expect(d.revenue).toBe((50 - d.left) * dollars(30) * 0.75);
+    expect(d.revenue).toBe((50 - d.left) * Math.round(dollars(30) * (1 - MERCH_RULES.artistShare)));
     nextDay(sim, 75);
     expect(e(sim).drops).toHaveLength(0);
   });
@@ -414,7 +414,8 @@ describe('directors', () => {
 
 it('old saves get an empty group', () => {
   const sim = newSim();
-  const { empire: _, ...old } = JSON.parse(JSON.stringify(sim.state));
+  const old = JSON.parse(JSON.stringify(sim.state));
+  delete old.empire;
   const state = migrate({ ...old, version: 14 }) as typeof sim.state;
   expect(state.empire.foundedDay).toBeNull();
   const back = new Simulation(state);

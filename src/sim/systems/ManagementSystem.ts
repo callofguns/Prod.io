@@ -293,7 +293,7 @@ export class ManagementSystem implements System {
   private buyers(p: Person, item: MerchId, price: Cents, drop: MerchDrop | null): number {
     const m = MERCH[item];
     const others = this.state.drops.filter((d) => d.personId === p.id && d !== drop && d.weeks < 9).length;
-    return this.sim.industry.listeners(p) * MERCH_RULES.buyers * m.appeal * (m.genre[p.genre] ?? 1) * Math.exp(-1.7 * (price / m.fair - 1)) * Math.pow(0.72, others)
+    return MERCH_RULES.buyers(this.sim.industry.listeners(p)) * m.appeal * (m.genre[p.genre] ?? 1) * Math.exp(-1.7 * (price / m.fair - 1)) * Math.pow(0.72, others)
       * (1 + this.sim.state.player.skills.marketing / 400);
   }
 
