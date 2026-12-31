@@ -307,10 +307,10 @@ it.each([7, 8])('300 days of running a whole group badly and well hold together 
       sim.dispatch(festival ? 'planFestival' : 'planShow', { day, acts, ticket: pick(dice, TICKETS.slice(0, 6)), promo: pick(dice, festival ? FESTIVAL.promos.slice(0, 1) : CLUB.promos.slice(0, 4)), stage: 0 });
     }
     if (chance(0.02) && e().club.shows.length > 0) sim.dispatch('cancelShow', { showId: pick(dice, e().club.shows).id });
-    if (chance(0.05)) e().club.soldOut += 1;
+    if (chance(0.12)) e().club.soldOut += 1;
 
     const show = sim.club.tonight();
-    if (show && chance(0.7)) {
+    if (show && (show.festival || chance(0.7))) {
       skip(sim, 20 * 60);
       if (sim.club.site()) sim.city.moveTo(show.festival ? 'strip' : sim.club.site()!.id, show.festival ? 'busStop' : 'door');
       if (sim.dispatch('startNight', {}).ok) {
