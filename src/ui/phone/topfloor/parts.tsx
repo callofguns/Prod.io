@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Simulation } from '../../../sim/Simulation';
 import type { Cents } from '../../../sim/core/money';
 import type { MerchDrop } from '../../../sim/empire';
@@ -67,9 +67,14 @@ export function Confirm({ label, text, yes, no = 'Keep it', quiet, disabled, onY
   label: string; text: ComponentChildren; yes: string; no?: string; quiet?: boolean; disabled?: boolean; onYes: () => void;
 }) {
   const [asking, setAsking] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  // The answers may sit below the edge of a small screen.
+  useEffect(() => {
+    if (asking) box.current?.scrollIntoView({ block: 'nearest' });
+  }, [asking]);
   if (!asking) return <button class={quiet ? 'order quiet' : 'link-button danger-link'} disabled={disabled} onClick={() => setAsking(true)}>{label}</button>;
   return (
-    <div class="tf-ask">
+    <div class="tf-ask" ref={box}>
       <p class="app-empty">{text}</p>
       <div class="offer-actions">
         <button class={`ghost-button ${quiet ? '' : 'danger-link'}`} onClick={() => { setAsking(false); onYes(); }}>{yes}</button>

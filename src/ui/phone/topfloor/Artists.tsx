@@ -197,7 +197,7 @@ export function ManagedPage({ sim, run, go, id, backTo, onBack }: PageProps & { 
                     <span class="row-title">{JOBS[j.kind].name}</span>
                     <span class="row-amount">{money(j.fee)}</span>
                   </div>
-                  <p class="row-sub">{j.from}: {j.what.toLowerCase()}</p>
+                  <p class="row-sub">{j.from}: {j.what.charAt(0).toLowerCase() + j.what.slice(1)}</p>
                   <Facts class="row-sub" items={[
                     `Your part ${whole(j.fee * m.cut)}`, `Answer ${inDays(j.untilDay - today)}`,
                     JOBS[j.kind].tires >= 30 ? 'Very tiring' : JOBS[j.kind].tires >= 12 ? 'Tiring' : 'Easy work',

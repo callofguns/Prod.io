@@ -48,4 +48,7 @@ section > .row-button { border-bottom: 0; }
 @media (max-height: 520px) {
   .night-leans { display: inline; margin: 0 0 0 10px; }
   .night-bill { gap: 4px; }
+  /* The choices reach the bottom: the latest notice goes between the name and the clock. */
+  :root:has(.night .sess-choices) .toasts { top: calc(12px + var(--safe-top)); bottom: auto; left: 50%; max-width: 46%; transform: translateX(-50%); align-items: center; }
+  :root:has(.night .sess-choices) .toast:nth-last-child(n + 2) { display: none; }
 }

@@ -11,6 +11,7 @@ import { count, money } from '../roomboss/parts';
 import { Confirm, empire, Problem, type EmpireTab, type TabBody } from './parts';
 
 const AMOUNTS = [1_000, 5_000, 25_000, 100_000].map(dollars);
+const profit = (c: number) => signedMoney(Math.round(c / 100) * 100).replace('.00', '');
 const TAB_OF: Partial<Record<Alert['unit'], EmpireTab>> = { distro: 'distro', publishing: 'deals', mgmt: 'artists', club: 'club' };
 
 /** The dashboard: money, what needs you, how every business does, and who runs it. */
@@ -40,7 +41,7 @@ export function GroupTab({ sim, run, go, onTab, onOpenApp }: TabBody) {
   const row = (r: (typeof rows)[number]) => (
     <li key={r.id} class="row">
       <span class="row-main"><span class="row-title">{r.name}</span>{r.sub && <span class="row-sub">{r.sub}</span>}</span>
-      <span class={`row-amount ${r.profit > 0 ? 'in' : r.profit < 0 ? 'sh-bad' : ''}`}>{signedMoney(r.profit)}</span>
+      <span class={`row-amount ${r.profit > 0 ? 'in' : r.profit < 0 ? 'sh-bad' : ''}`}>{profit(r.profit)}</span>
     </li>
   );
   const missing = (['distro', 'publishing', 'mgmt'] as const).filter((c) => !sim.empire.runs(c));
@@ -99,7 +100,7 @@ export function GroupTab({ sim, run, go, onTab, onOpenApp }: TabBody) {
         </div>
         <ul class="rows sh-books">
           {rows.map(row)}
-          <li class="row sh-total"><span class="row-main"><span class="row-title">{s.name}</span></span><span class={`row-amount ${total < 0 ? 'sh-bad' : total > 0 ? 'in' : ''}`}>{signedMoney(total)}</span></li>
+          <li class="row sh-total"><span class="row-main"><span class="row-title">{s.name}</span></span><span class={`row-amount ${total < 0 ? 'sh-bad' : total > 0 ? 'in' : ''}`}>{profit(total)}</span></li>
           {others.map(row)}
         </ul>
         <button class="link-button tf-more" onClick={() => go({ page: 'books' })}>See every payment</button>

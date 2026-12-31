@@ -121,7 +121,7 @@ export function ClubTab({ sim, run, go }: TabBody) {
       </section>
       <section>
         <h3 class="app-heading">{FESTIVAL.name}</h3>
-        <p class="app-empty">{festival ?? `The city trusts you with the old pier. ${FESTIVAL.acts} artists, one long night and up to ${n(FESTIVAL.capacity)} people.`}</p>
+        <p class="app-empty">{festival ?? `The city trusts you with the old pier. ${FESTIVAL.acts} artists, one long night and up to ${n(FESTIVAL.stages.at(-1)!.capacity)} people.`}</p>
         {!festival && <div class="tf-end"><button class="order quiet" onClick={() => go({ page: 'show', festival: true })}>Plan the festival</button></div>}
       </section>
       <section>

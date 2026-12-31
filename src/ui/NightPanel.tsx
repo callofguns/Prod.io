@@ -11,7 +11,7 @@ import { Facts } from './components/Facts';
 import { Icon } from './components/Icon';
 import { Face } from './phone/industry/bits';
 
-const money = (c: Cents) => formatMoney(c).replace('.00', '').replace('-', '−');
+const money = (c: Cents) => formatMoney(Math.round(c / 100) * 100).replace('.00', '').replace('-', '−');
 const n = (v: number) => v.toLocaleString('en-US');
 const momentById = (id: string) => NIGHT_MOMENTS.find((m) => m.id === id)!;
 

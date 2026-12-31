@@ -107,11 +107,11 @@ export function ShowPage({ sim, run, festival, backTo, onBack }: PageProps & { f
             <p class="app-empty">Posters, posts and radio. A bigger lineup is worth more promo.</p>
           </section>
           <section>
-            <div class="tiles sh-tiles sh-sum" role="group" aria-label="What to expect">
+            <div class="tiles sh-tiles tf-two" role="group" aria-label="What to expect">
               <Tile label={`People, out of ${n(cap)}`} value={f.guests[0] === f.guests[1] ? n(f.guests[0]) : `${n(f.guests[0])} to ${n(f.guests[1])}`} />
               <Tile label="All costs" value={money(tidy(f.cost))} />
             </div>
-            <p class="tf-result">Left for you <strong class={f.profit[1] < 0 ? 'sh-bad' : f.profit[0] > 0 ? 'sh-good' : ''}>{signed(tidy(f.profit[0]))} to {signed(tidy(f.profit[1]))}</strong></p>
+            <p class="tf-result">Left for you <strong class={f.profit[1] < 0 ? 'sh-bad' : f.profit[0] > 0 ? 'sh-good' : ''}>{f.guests[0] === f.guests[1] ? signed(tidy(f.profit[0])) : `${signed(tidy(f.profit[0]))} to ${signed(tidy(f.profit[1]))}`}</strong></p>
             <button class="order sh-go" disabled={!!blocked} onClick={plans}>{festival ? 'Announce the festival' : `Announce for ${weekday(day)} ${dayLabel(day)}`}</button>
             {blocked ? <Problem text={blocked} /> : <p class="app-empty">Artists and promo are paid now, tickets and the bar after the show. {whole(empire(sim).cash)} in the account.</p>}
           </section>

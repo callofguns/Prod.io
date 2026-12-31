@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Simulation } from '../../../sim/Simulation';
 import type { UnitId } from '../../../content/empire';
 import { useSimEvents } from '../../hooks/useSim';
@@ -25,11 +25,15 @@ export function TopFloorApp({ sim, start, onOpenApp, onError }: { sim: Simulatio
   const [tab, setTab] = useState<EmpireTab>(start);
   // Pages stack, so back always returns to where you came from.
   const [stack, setStack] = useState<Go[]>([]);
+  const top = useRef<HTMLDivElement>(null);
+  const open = sim.empire.active();
+  // Every tab starts at its top.
+  useLayoutEffect(() => top.current?.closest('.phone-body')?.scrollTo(0, 0), [tab, open]);
   const run: Run = (r) => {
     if (!r.ok) onError(r.error);
     return r.ok;
   };
-  if (!sim.empire.active()) return <StartGroup sim={sim} run={run} />;
+  if (!open) return <StartGroup sim={sim} run={run} />;
 
   const go = (to: Go) => setStack((s) => [...s, to]);
   const page = stack.at(-1);
@@ -52,7 +56,7 @@ export function TopFloorApp({ sim, start, onOpenApp, onError }: { sim: Simulatio
   const alerts = sim.empire.alerts();
   const body = { sim, run, go, onTab: setTab, onOpenApp };
   return (
-    <div class="app">
+    <div class="app" ref={top}>
       <div class="tabs tabs-five" role="tablist">
         {(Object.keys(NAMES) as EmpireTab[]).map((t) => {
           const alert = alerts.find((a) => a.unit === UNIT[t])?.text;
