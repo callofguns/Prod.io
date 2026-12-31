@@ -41,6 +41,15 @@ describe('every area', () => {
     });
   }
 
+  it('shows put nobody in your way, or in front of the stage you tap', () => {
+    for (const [id, { show, interactables }] of Object.entries(LAYOUTS)) {
+      if (!show) continue;
+      const stage = interactables.find((i) => i.id === 'stage' || i.id === 'pier')!;
+      expect(show.crowd.length, id).toBeGreaterThan(20);
+      for (const p of show.crowd) for (const t of stage.tapAreas) expect(p.y - 26 >= t.y + t.h || Math.abs(p.x - t.x - t.w / 2) > t.w / 2 + 8, `${id} ${p.x},${p.y}`).toBe(true);
+    }
+  });
+
   it('has a room in every studio for each one you can book out', () => {
     for (const id of SITE_IDS) expect(LAYOUTS[id].rooms).toHaveLength(SITES[id].rooms);
   });
@@ -52,6 +61,7 @@ describe('every area', () => {
       expect(LAYOUTS[exit.area].spawns[exit.spawn], exit.spawn).toBeDefined();
     }
     for (const d of DISTRICT_ORDER) for (const spawn of Object.values(ARRIVAL_SPAWN)) expect(LAYOUTS[d].spawns[spawn], `${d} ${spawn}`).toBeDefined();
-    expect(LAYOUTS.midtown.spawns.edgeEast).toBeDefined();
+    // Walking west brings you in from the east, everywhere except the last street.
+    for (const d of DISTRICT_ORDER.slice(1, -1)) expect(LAYOUTS[d].spawns.edgeEast, d).toBeDefined();
   });
 });
