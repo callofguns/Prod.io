@@ -10,10 +10,11 @@ import { paintCanvas } from '../art/painter';
 import { darknessAt } from '../daylight';
 import { settings } from '../../app/settings';
 import { buildNavGrid, cellPoint, findPath, isWalkable, type NavGrid, type Point, type Rect } from '../pathfinding';
-import { LAYOUTS, type AreaLayout, type Interactable, type Spot } from '../areas/layouts';
+import { LAYOUTS, type AreaLayout, type Interactable, type PropDef, type ShowDef, type Spot } from '../areas/layouts';
 import { CLOTHING_COLORS, HAIR_COLORS, HAIR_STYLES, SKIN_TONES, TOP_STYLES, lookOf, type LookChoice } from '../../content/looks';
 import type { AreaId } from '../../content/city';
-import type { EquipmentSlot } from '../../content/business';
+import { SITES } from '../../content/business';
+import { CROWD } from '../art/clubArt';
 
 export interface SceneDeps {
   sim: Simulation;
@@ -33,6 +34,11 @@ const VIEW_W = 288;
 const VIEW_H = 192;
 /** Your staff get looks from their own range of numbers, away from the artists. */
 const STAFF_LOOKS = 50_000;
+const DIRECTOR_LOOKS = 60_000;
+/** The bartender at your club. */
+const BAR_LOOKS = 70_000;
+/** When your directors are at their desks. */
+const OFFICE_HOURS = { open: 8, close: 20 };
 
 const overlaps = (a: Rect, b: Rect) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 const contains = (r: Rect, x: number, y: number) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
@@ -43,6 +49,16 @@ interface Walker {
   shadow: Phaser.GameObjects.Image;
   speed: number;
   dir: 1 | -1;
+  clock: number;
+}
+
+/** Everything on screen that belongs to a show: the act, the crowd, the lights. */
+interface LiveShow {
+  actId: number | null;
+  act: Phaser.GameObjects.Sprite | null;
+  crowd: { img: Phaser.GameObjects.Image; y: number; phase: number; person: number; up: number }[];
+  beams: Phaser.GameObjects.Image | null;
+  all: Phaser.GameObjects.GameObject[];
   clock: number;
 }
 
@@ -74,8 +90,11 @@ export class WorldScene extends Phaser.Scene {
   private carClock = 0;
   /** Artists in the room: here for a session, or hanging out in the lounge. */
   private visitors: { key: string; sprites: Phaser.GameObjects.GameObject[]; use: Interactable | null }[] = [];
-  /** Furniture that changes with your studio's equipment. */
-  private equipped: { img: Phaser.GameObjects.Image; key: string; slot: EquipmentSlot }[] = [];
+  /** Furniture that changes with what you bought or who you hired. */
+  private levelled: { img: Phaser.GameObjects.Image; key: string; level: (sim: Simulation) => number }[] = [];
+  private boards: Phaser.GameObjects.Image[] = [];
+  private afterDark: Phaser.GameObjects.Image[] = [];
+  private show: LiveShow | null = null;
   private leaving = false;
   private arrow!: Phaser.GameObjects.Image;
   private arrowClock = 0;
@@ -93,7 +112,10 @@ export class WorldScene extends Phaser.Scene {
     this.nearby = null;
     this.walkers = [];
     this.visitors = [];
-    this.equipped = [];
+    this.levelled = [];
+    this.boards = [];
+    this.afterDark = [];
+    this.show = null;
     this.glows = [];
     this.sky = null;
     this.leaving = false;
@@ -113,25 +135,14 @@ export class WorldScene extends Phaser.Scene {
       this.sky = this.add.rectangle(62, 7, 32, 16, 0x9fd3f0).setOrigin(0, 0).setDepth(-2);
       this.add.image(60, 5, 'window-frame').setOrigin(0, 0).setDepth(-1);
     }
-    for (const prop of L.props) {
-      const key = prop.equipment ? `${prop.key}-${sim.state.business.equipment[prop.equipment]}` : prop.key;
-      const img = this.add.image(prop.x, prop.y, key).setOrigin(0, 0).setFlipX(!!prop.flipX);
-      img.setDepth(prop.depth ?? prop.y + img.height);
-      if (prop.equipment) this.equipped.push({ img, key: prop.key, slot: prop.equipment });
-    }
+    this.afterDark = (L.afterDark ?? []).map((v) => this.add.image(v.x, v.y, v.key).setOrigin(0, 0).setDepth(-2).setAlpha(0));
+    L.props.forEach((prop) => this.addProp(prop));
     for (const npc of L.npcs) {
       registerCharacter(this, npc.key, npc.look);
       this.add.image(npc.x, npc.y, 'shadow').setOrigin(0.5, 0.6).setDepth(npc.y - 0.5);
       this.add.sprite(npc.x, npc.y, npc.key, `${npc.facing === 'left' || npc.facing === 'right' ? 'side' : npc.facing}-0`).setOrigin(0.5, 1).setDepth(npc.y);
     }
-    for (const { site, x, y } of L.siteSigns ?? []) {
-      const mine = sim.property.isMine(site);
-      const text = mine ? sim.state.business.name : 'FOR RENT';
-      const key = `site-sign-${text}-${mine}`;
-      if (!this.textures.exists(key)) this.textures.addCanvas(key, siteSign(text, mine));
-      const board = this.add.image(0, y, key).setOrigin(0, 0).setDepth(-2);
-      board.setX(Math.round(x - board.width / 2));
-    }
+    this.updateBoards();
     if (L.street) this.spawnWalkers(L.street.walkY);
 
     // The tutorial's arrow, pointing at the thing to walk to.
@@ -148,12 +159,13 @@ export class WorldScene extends Phaser.Scene {
     // Night overlay and light sources.
     this.night = this.add.rectangle(0, 0, L.width, L.height, 0x141a3a).setOrigin(0, 0).setDepth(10_000).setAlpha(0);
     this.glows = L.lights.map((l) => {
-      const g = this.add.image(l.x, l.y, 'glow').setScale(l.scale);
+      const g = this.add.image(l.x, l.y, l.key ?? 'glow').setScale(l.scale);
       if (l.tint) g.setTint(l.tint);
       return g.setDepth(10_001).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0);
     });
 
     this.updateVisitors();
+    this.updateShow();
 
     const loc = sim.state.player.location;
     const spawn = loc.area === this.areaId && loc.x >= 0
@@ -192,13 +204,22 @@ export class WorldScene extends Phaser.Scene {
 
     const offs = [
       sim.events.on('businessChanged', () => {
-        for (const e of this.equipped) e.img.setTexture(`${e.key}-${sim.state.business.equipment[e.slot]}`);
+        this.updateLevels();
         this.updateVisitors();
+      }),
+      // Your companies: a new sound system, a director at a desk, a name over a door, a show starting or filling up.
+      sim.events.on('empireChanged', () => {
+        if (this.leaving) return;
+        this.updateLevels();
+        this.updateBoards();
+        this.updateVisitors();
+        this.updateShow();
       }),
       // Running a session: you sit down at the console.
       sim.events.on('activityChanged', ({ activity }) => {
         if (activity?.kind === 'engineering') this.sitAtConsole(activity.bookingId);
         if (L.rooms) this.updateVisitors();
+        this.updateShow();
       }),
       // After sleeping in bed, get up beside it.
       sim.events.on('activityChanged', ({ woke }) => {
@@ -216,7 +237,10 @@ export class WorldScene extends Phaser.Scene {
         this.time.delayedCall(0, () => this.scene.restart(this.deps));
       }),
       sim.events.on('sessionsChanged', () => this.updateVisitors()),
-      sim.events.on('hour', () => this.updateVisitors()),
+      sim.events.on('hour', () => {
+        this.updateVisitors();
+        this.updateShow();
+      }),
       settings.subscribe(() => this.fitCamera()),
       bridge.onLayout(() => this.fitCamera()),
     ];
@@ -240,6 +264,7 @@ export class WorldScene extends Phaser.Scene {
     if (this.leaving) return;
     this.updateLighting();
     this.updateStreetLife(deltaMs);
+    this.animateShow(deltaMs);
     this.updateArrow(deltaMs);
     const away = sim.state.activity?.kind === 'sleeping' || sim.state.activity?.kind === 'traveling';
     this.player.setVisible(!away);
@@ -274,11 +299,114 @@ export class WorldScene extends Phaser.Scene {
     this.arrow.setVisible(true).setPosition(Math.round(area.x + area.w / 2), Math.max(12, area.y - 2 + bob));
   }
 
+  // ---------- Things that follow your business ----------
+
+  private addProp(prop: PropDef): Phaser.GameObjects.Image {
+    const key = prop.level ? `${prop.key}-${prop.level(this.deps.sim)}` : prop.key;
+    const img = this.add.image(prop.x, prop.y, key).setOrigin(0, 0).setFlipX(!!prop.flipX);
+    img.setDepth(prop.depth ?? prop.y + img.height);
+    if (prop.level) this.levelled.push({ img, key: prop.key, level: prop.level });
+    return img;
+  }
+
+  private updateLevels(): void {
+    for (const e of this.levelled) e.img.setTexture(`${e.key}-${e.level(this.deps.sim)}`);
+  }
+
+  /** The boards over doors you can rent: yours carry your name. */
+  private updateBoards(): void {
+    const { sim } = this.deps;
+    this.boards.forEach((b) => b.destroy());
+    this.boards = (this.layout.siteSigns ?? []).map(({ site, x, y }) => {
+      const studio = site in SITES;
+      const mine = studio ? sim.property.isMine(site) : sim.club.isMine(site);
+      const text = !mine ? 'FOR RENT' : studio ? sim.state.business.name : sim.state.empire.club.name;
+      const key = `site-sign-${text}-${mine}`;
+      if (!this.textures.exists(key)) this.textures.addCanvas(key, siteSign(text, mine));
+      const board = this.add.image(0, y, key).setOrigin(0, 0).setDepth(-2);
+      return board.setX(Math.round(x - board.width / 2));
+    });
+  }
+
+  // ---------- A show ----------
+
+  /** Puts the act and the crowd up when a show is on here, and takes them down after. */
+  private updateShow(): void {
+    const def = this.layout.show;
+    if (!def || this.leaving) return;
+    const now = this.deps.sim.club.scene();
+    const actId = now?.act?.id ?? null;
+    if (this.show && (!now || this.show.actId !== actId)) {
+      const gone = this.show.all;
+      this.levelled = this.levelled.filter((l) => !gone.includes(l.img));
+      gone.forEach((o) => o.destroy());
+      this.show = null;
+    }
+    if (!now) return;
+    this.show ??= this.startShow(def, now.act);
+    const full = Math.round(Math.max(0, Math.min(1, now.crowd)) * this.show.crowd.length);
+    this.show.crowd.forEach((c, i) => c.img.setVisible(i < full));
+  }
+
+  private startShow(def: ShowDef, person: { id: number } | null): LiveShow {
+    const all: Phaser.GameObjects.GameObject[] = (def.props ?? []).map((prop) => this.addProp(prop));
+    const stand = (id: number, at: Spot, depth = at.y) => {
+      registerCharacter(this, `npc-person-${id}`, lookOf(id));
+      const sprite = this.add.sprite(at.x, at.y, `npc-person-${id}`, `${at.facing}-0`).setOrigin(0.5, 1).setDepth(depth);
+      all.push(this.add.image(at.x, at.y, 'shadow').setOrigin(0.5, 0.6).setDepth(depth - 0.5), sprite);
+      return sprite;
+    };
+    for (const [i, at] of (def.staff ?? []).entries()) stand(BAR_LOOKS + i, at);
+    const act = person ? stand(person.id, def.act) : null;
+    // Everyone in the crowd shares one small picture, so a full house stays cheap to draw.
+    const crowd = def.crowd.map(({ x, y }, i) => {
+      const who = (Math.imul(i + 3, 2654435761) >>> 0) % CROWD.people;
+      const img = this.add.image(x, y, 'crowd', `${who}-0`).setOrigin(0.5, 1).setDepth(y);
+      all.push(img);
+      return { img, y, phase: (i * 173) % 520, person: who, up: 0 };
+    });
+    const beams = def.beams ? this.addProp(def.beams).setDepth(10_001).setBlendMode(Phaser.BlendModes.ADD) : null;
+    if (beams) all.push(beams);
+    return { actId: person?.id ?? null, act, crowd, beams, all, clock: 0 };
+  }
+
+  private animateShow(deltaMs: number): void {
+    const show = this.show;
+    if (!show) return;
+    // People standing between you and the camera go see-through, so you never lose yourself in there.
+    const { x: px, y: py } = this.player;
+    for (const c of show.crowd) c.img.setAlpha(c.y > py && c.y < py + 34 && Math.abs(c.img.x - px) < 15 ? 0.3 : 1);
+    if (this.deps.sim.state.clock.paused || reducedMotion()) return;
+    show.clock += deltaMs;
+    const t = show.clock;
+    if (show.act) {
+      const beat = Math.floor(t / 260);
+      show.act.setFrame(`down-${[1, 0, 2, 0][beat % 4]!}`);
+      show.act.setY(this.layout.show!.act.y - (beat % 2));
+      show.act.setX(this.layout.show!.act.x + [0, 0, 2, 2, 0, 0, -2, -2][Math.floor(beat / 2) % 8]!);
+    }
+    const wave = Math.floor(t / 1700);
+    for (const [i, c] of show.crowd.entries()) {
+      if (!c.img.visible) break; // filled in order
+      c.img.y = c.y - (Math.floor((t + c.phase) / 260) % 2);
+      const up = (i * 7 + wave * 5) % 9 < 2 ? 1 : 0;
+      if (up !== c.up) {
+        c.up = up;
+        c.img.setFrame(`${c.person}-${up}`);
+      }
+    }
+  }
+
   // ---------- Artists in the room ----------
 
   /** Everything you can use here right now. Visitors first: they may stand in front of something. */
   private usable(): Interactable[] {
     return [...this.visitors.flatMap((v) => (v.use ? [v.use] : [])), ...this.layout.interactables];
+  }
+
+  /** Some things only do something now and then, like a stage without a show. */
+  private hasActions(it: Interactable): boolean {
+    return this.deps.sim.actions.list(it.id).length > 0;
   }
 
   private updateVisitors(): void {
@@ -303,6 +431,14 @@ export class WorldScene extends Phaser.Scene {
       const { open, close } = sim.bookings.hoursOpen();
       const { hour } = toCalendar(sim.state.clock.totalMinutes);
       if (manager && this.layout.manager && hour >= open && hour < close) wanted.push({ id: null, key: `manager-${manager.id}`, person: STAFF_LOOKS + manager.id, name: manager.name, at: this.layout.manager });
+    }
+    if (this.layout.directors) {
+      const { hour } = toCalendar(sim.state.clock.totalMinutes);
+      const inToday = hour >= OFFICE_HOURS.open && hour < OFFICE_HOURS.close ? sim.state.empire.directors : [];
+      this.layout.directors.forEach((at, i) => {
+        const d = inToday[i];
+        if (d) wanted.push({ id: null, key: `director-${d.id}-${i}`, person: DIRECTOR_LOOKS + d.id, name: d.name, at });
+      });
     }
     this.visitors = this.visitors.filter((v) => {
       if (wanted.some((w) => w.key === v.key)) return true;
@@ -469,7 +605,7 @@ export class WorldScene extends Phaser.Scene {
       this.path = null;
       const target = this.pathTarget;
       this.pathTarget = null;
-      if (target && contains(target.zone, this.player.x, this.player.y)) {
+      if (target && contains(target.zone, this.player.x, this.player.y) && this.hasActions(target)) {
         this.updatePrompt();
         this.deps.bridge.openActions(target.id);
       }
@@ -481,7 +617,7 @@ export class WorldScene extends Phaser.Scene {
     const { sim, bridge } = this.deps;
     if (sim.state.clock.paused || sim.activity.isBusy()) return;
     const world = this.cameras.main.getWorldPoint(screenX, screenY);
-    const target = this.usable().find((it) => it.tapAreas.some((r) => contains(r, world.x, world.y))) ?? null;
+    const target = this.usable().find((it) => it.tapAreas.some((r) => contains(r, world.x, world.y)) && this.hasActions(it)) ?? null;
     const here = { x: this.player.x, y: this.player.y };
     if (target && contains(target.zone, here.x, here.y)) {
       this.path = null;
@@ -558,7 +694,7 @@ export class WorldScene extends Phaser.Scene {
       const cx = it.zone.x + it.zone.w / 2;
       const cy = it.zone.y + it.zone.h / 2;
       const dist = Math.hypot(cx - x, cy - y);
-      if (dist < bestDist) {
+      if (dist < bestDist && this.hasActions(it)) {
         best = it;
         bestDist = dist;
       }
@@ -579,8 +715,14 @@ export class WorldScene extends Phaser.Scene {
     const dark = darknessAt(t.hour + t.minute / 60);
     const L = this.layout;
     const shade = L.lighting === 'home' ? 0.68 : L.lighting === 'street' ? 0.6 : 0.12;
-    this.night.setAlpha(dark * shade);
+    const houseLights = this.show && L.show?.dim; // down while someone is on stage
+    this.night.setAlpha(houseLights || dark * shade);
     this.glows.forEach((g) => g.setAlpha(dark * 0.9));
+    this.afterDark.forEach((v) => v.setAlpha(dark));
+    if (this.show?.beams) {
+      const pulse = reducedMotion() ? 0.85 : 0.75 + 0.25 * Math.sin(this.show.clock / 420);
+      this.show.beams.setAlpha(pulse * (houseLights ? 1 : dark));
+    }
     if (this.sky) {
       const day = Phaser.Display.Color.ValueToColor(0x9fd3f0);
       const night = Phaser.Display.Color.ValueToColor(0x1c2350);

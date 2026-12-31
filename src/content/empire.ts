@@ -18,7 +18,7 @@ export type CompanyId = (typeof COMPANY_IDS)[number];
 export type UnitId = 'group' | CompanyId;
 
 export const COMPANIES: Record<CompanyId, { name: string; what: string; setup: Cents; needs: string }> = {
-  distro: { name: 'Distribution', what: 'Get other labels and artists onto every platform and keep a cut of what they earn.', setup: dollars(15_000), needs: '' },
+  distro: { name: 'Distribution', what: 'Get other labels and artists onto every platform and keep a cut of what they earn.', setup: dollars(9_000), needs: '' },
   publishing: { name: 'Publishing', what: 'Pitch your songs and beats to movies, shows, games and ads.', setup: dollars(4_000), needs: '' },
   mgmt: { name: 'Management', what: 'Look after a few artists for a part of what they earn, and sell their merch.', setup: dollars(6_000), needs: '' },
   club: { name: 'Club', what: 'Your own place on The Strip, with shows you plan yourself.', setup: 0, needs: 'Look at the three clubs on The Strip.' },
@@ -60,15 +60,15 @@ export const PIPES = {
 
 export const CLIENTS = {
   /** Applications a week, with a new name and with a big one. */
-  perWeek: (name: number) => 1.1 + name * 3.2,
+  perWeek: (name: number) => 1.6 + name * 2.8,
   /** Applications wait this long. */
   waitDays: 14,
   /** Part of applications that come from small labels, the rest are artists without a label. */
   labelShare: 0.55,
   /** What an artist's streams bring in a month, all platforms, by how known they are. */
-  artistMonthly: (fame: number): Cents => Math.round(dollars(8.5) * Math.pow(10, fame / 22)),
+  artistMonthly: (fame: number): Cents => Math.round(dollars(16) * Math.pow(10, fame / 23.5)),
   /** A small label's month: from its size, 0-1. */
-  labelMonthly: (size: number): Cents => Math.round(dollars(650) * Math.pow(10, size * 2)),
+  labelMonthly: (size: number): Cents => Math.round(dollars(1_100) * Math.pow(10, size * 1.8)),
   advance: { none: 0, small: 1.5, big: 4 } as Record<AdvanceId, number>,
   /** How much they want to join, 0-100: 50 or more and they sign. */
   interest: { base: 86, cut: 220, name: 16, care: 0.7 },
@@ -134,38 +134,38 @@ export const BRIEFS: Record<BriefKind, BriefKindDef> = {
     scenes: ['two brothers drive home without talking', 'someone waits at a bus stop all night', 'the first day at a new school', 'a break-up in a laundromat'],
   },
   show: {
-    name: 'TV show', fee: [dollars(1_200), dollars(6_000)], quality: [50, 68], name0: 0.05, weight: 3, boost: 2,
+    name: 'TV show', fee: [dollars(900), dollars(3_600)], quality: [50, 68], name0: 0.04, weight: 3, boost: 2,
     clients: ['Harbor Lights', 'Precinct Nine', 'Rich Neighbors', 'The Understudy', 'Night Shift Nurses'],
     scenes: ['the chase in episode four', 'the scene where they finally kiss', 'the opening titles', 'a party that goes wrong', 'the last two minutes of the season'],
   },
   game: {
-    name: 'Video game', fee: [dollars(2_000), dollars(9_000)], quality: [52, 70], name0: 0.12, weight: 2, boost: 2.5,
+    name: 'Video game', fee: [dollars(1_500), dollars(6_000)], quality: [54, 72], name0: 0.12, weight: 2, boost: 2.5,
     clients: ['Dunk Season 27', 'Asphalt Kings', 'Pocket Monarchs', 'Skate Bayport'],
     scenes: ['the main menu', 'the street race at night', 'the radio station in the car', 'the championship trailer'],
   },
   ad: {
-    name: 'Commercial', fee: [dollars(5_000), dollars(28_000)], quality: [56, 74], name0: 0.22, weight: 2, boost: 1.5,
+    name: 'Commercial', fee: [dollars(3_000), dollars(15_000)], quality: [58, 78], name0: 0.28, weight: 1.6, boost: 1.5,
     clients: ['Fizzly Soda', 'Stride Sneakers', 'Pear Phones', 'Bayport Savings', 'Glow Up Skincare', 'Zoomo Cars'],
     scenes: ['thirty seconds of people dancing in a kitchen', 'a sneaker drop', 'a road trip with four friends', 'a very serious phone'],
   },
   movie: {
-    name: 'Movie', fee: [dollars(12_000), dollars(65_000)], quality: [66, 84], name0: 0.45, weight: 1.2, boost: 5,
+    name: 'Movie', fee: [dollars(9_000), dollars(48_000)], quality: [68, 88], name0: 0.55, weight: 0.7, boost: 5,
     clients: ['Meridian Pictures', 'Big Harbor Studios', 'Silver Pier'],
     scenes: ['the heist', 'the end credits', 'the moment the hero loses everything', 'the club scene'],
   },
 };
 
 export const SYNC = {
-  perWeek: (name: number) => 1.6 + name * 2.6,
+  perWeek: (name: number) => 1.7 + name * 1.3,
   waitDays: [7, 16] as const,
   answerDays: [2, 5] as const,
   /** Match points, 0-100. */
   match: { genre: 34, mood: 34, near: 17, quality: 32, slope: 1.6 },
   /** Chance to win at a perfect match, and how fast it drops. */
-  chance: (match: number, name: number, business: number) => Math.max(0.02, Math.min(0.92, ((match - 38) / 62) * 0.78 + name * 0.12 + business * 0.0012)),
+  chance: (match: number, name: number, business: number) => Math.max(0.02, Math.min(0.92, ((match - 40) / 60) * 0.55 + name * 0.12 + business * 0.001)),
   /** What each win adds to your publishing name. */
-  win: 0.05,
-  lose: 0.004,
+  win: 0.022,
+  lose: 0.002,
   /** A song that is used somewhere can't be pitched again for this long. */
   restDays: 90,
   /** Collecting your label's songwriting money yourself: this much on top of what its songs bring in. */
@@ -237,22 +237,22 @@ export const MERCH_IDS = ['tee', 'hoodie', 'cap', 'vinyl'] as const;
 export type MerchId = (typeof MERCH_IDS)[number];
 export const MERCH: Record<MerchId, { name: string; cost: Cents; prices: Cents[]; fair: Cents; appeal: number; genre: Partial<Record<GenreId, number>> }> = {
   tee: { name: 'T-shirt', cost: dollars(9), prices: [20, 25, 30, 35, 45].map(dollars), fair: dollars(30), appeal: 1, genre: {} },
-  hoodie: { name: 'Hoodie', cost: dollars(24), prices: [45, 55, 65, 80, 100].map(dollars), fair: dollars(65), appeal: 0.6, genre: { drill: 1.4, trap: 1.15 } },
+  hoodie: { name: 'Hoodie', cost: dollars(24), prices: [45, 55, 65, 80, 100].map(dollars), fair: dollars(65), appeal: 0.45, genre: { drill: 1.4, trap: 1.15 } },
   cap: { name: 'Cap', cost: dollars(8), prices: [18, 22, 28, 35, 45].map(dollars), fair: dollars(28), appeal: 0.55, genre: { trap: 1.3, pop: 0.8 } },
   vinyl: { name: 'Vinyl record', cost: dollars(13), prices: [25, 30, 35, 45, 60].map(dollars), fair: dollars(35), appeal: 0.4, genre: { rnb: 1.8, pop: 1.1, drill: 0.6 } },
 };
 export const MERCH_RULES = {
   sizes: [50, 150, 500, 1_500, 5_000] as const,
   /** Bigger orders are cheaper per piece. */
-  discount: { 50: 1.15, 150: 1, 500: 0.86, 1500: 0.74, 5000: 0.64 } as Record<number, number>,
-  design: dollars(120),
+  discount: { 50: 1.1, 150: 1, 500: 0.86, 1500: 0.74, 5000: 0.64 } as Record<number, number>,
+  design: dollars(70),
   makeDays: 7,
-  /** Buyers a week in the first week, as a share of monthly listeners. */
-  buyers: 0.00042,
+  /** Buyers in the first week, by monthly listeners. */
+  buyers: (listeners: number) => 0.0024 * Math.pow(listeners, 0.85),
   /** Each week sells this much of the week before. */
   fade: 0.8,
   /** The artist's part of every sale. */
-  artistShare: 0.25,
+  artistShare: 0.35,
   /** A show at your club sells this many pieces per guest. */
   atShow: 0.07,
   live: 3,
@@ -277,7 +277,7 @@ export interface ClubSite {
 export const CLUBS: Record<ClubId, ClubSite> = {
   backRoom: { id: 'backRoom', name: 'The Back Room', blurb: 'A stage the size of a bed. Everybody started here.', capacity: 150, rent: dollars(700), price: dollars(120_000), vibe: 0, weekend: dollars(520), night: dollars(350) },
   velvet: { id: 'velvet', name: 'Velvet Hall', blurb: 'Red curtains, a balcony and a real sound booth.', capacity: 550, rent: dollars(2_600), price: dollars(460_000), vibe: 8, weekend: dollars(1_700), night: dollars(1_300) },
-  grand: { id: 'grand', name: 'The Grand', blurb: 'An old theater. Your name goes on the big sign.', capacity: 1_800, rent: dollars(8_200), price: dollars(1_500_000), vibe: 16, weekend: dollars(5_200), night: dollars(4_800) },
+  grand: { id: 'grand', name: 'The Grand', blurb: 'An old theater. Your name goes on the big sign.', capacity: 1_800, rent: dollars(14_000), price: dollars(2_400_000), vibe: 16, weekend: dollars(6_000), night: dollars(7_000) },
 };
 
 export const RIG_SLOTS = ['sound', 'lights', 'bar'] as const;
@@ -326,18 +326,18 @@ export const CLUB = {
   minDays: 5,
   maxDays: 30,
   showHour: 21,
-  /** Doors close for you after this many hours; the night then runs by itself. */
-  lateHours: 3,
   supports: 2,
   promos: [0, 200, 600, 1_800, 5_000, 15_000].map(dollars),
   /** People in town who would come to see someone, by how known they are. */
-  draw: (fame: number) => 12 * Math.pow(10, fame / 32),
+  draw: (fame: number) => 13 * Math.pow(10, fame / 34),
   /** What an artist asks for a night. Your own and managed artists play for less. */
   fee: (fame: number): Cents => {
     const raw = dollars(65) * Math.pow(10, fame / 25);
     const step = raw < dollars(1_000) ? dollars(25) : raw < dollars(10_000) ? dollars(250) : dollars(1_000);
     return Math.max(dollars(50), Math.round(raw / step) * step);
   },
+  /** They ask more for a bigger room. */
+  roomFee: (capacity: number) => Math.pow(capacity / 550, 0.65),
   ownFee: 0.55,
   supportFee: 0.6,
   /** What people think a ticket to see them is worth. */
@@ -345,11 +345,12 @@ export const CLUB = {
   /** Bar profit per guest. */
   barSpend: (level: number, vibe: number): Cents => dollars(5.5 + level * 2.4 + vibe * 0.045),
   /** A normal weekend: part of the room that fills without a show. */
-  weekendFill: (vibe: number, buzz: number) => 0.16 + vibe * 0.0034 + buzz * 0.0026,
+  weekendFill: (vibe: number, buzz: number, capacity: number) => (0.16 + vibe * 0.0034 + buzz * 0.0026) * Math.pow(150 / capacity, 0.25),
   /** People talk about good nights. */
   buzzStart: 12,
   buzzFade: 0.94,
-  boughtBuzz: 0.12,
+  /** A small room can only get so famous. */
+  buzzMax: { backRoom: 45, velvet: 72, grand: 100 },
   /** Fame for everyone on the bill after a good night. */
   fame: 0.55,
 } as const;
@@ -357,12 +358,11 @@ export const CLUB = {
 export const FESTIVAL = {
   name: 'Bayport Sound',
   /** Shows with at least 90% sold before the city trusts you with the pier. */
-  needs: 3,
+  needs: 6,
   minDays: 35,
   maxDays: 70,
   gapDays: 180,
   acts: 5,
-  capacity: 14_000,
   permit: dollars(12_000),
   /** Three sizes of stage: price, how many people fit, and how good it looks. */
   stages: [
@@ -372,9 +372,9 @@ export const FESTIVAL = {
   ],
   promos: [2_000, 10_000, 35_000, 90_000].map(dollars),
   /** A festival pulls people from all over: multiplies the draw of the lineup. */
-  pull: 1.7,
-  ticket: 1.3,
-  feeFactor: 1.35,
+  pull: 1.2,
+  ticket: 1.1,
+  feeFactor: 2,
 } as const;
 
 /** Things that come up during a show. Points go from -2 to 3 and may lean on a skill or your rig. */

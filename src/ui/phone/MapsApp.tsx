@@ -13,16 +13,30 @@ const PLACES: { area: AreaId; what: string }[] = [
   { area: 'cafe', what: 'Coffee and food' },
   { area: 'studio', what: 'Studio sessions, artists in the lounge' },
   { area: 'realty', what: 'Studios to rent or buy' },
+  { area: 'office', what: 'An office for your companies' },
+  { area: 'backRoom', what: 'A small club to rent or buy' },
+  { area: 'velvet', what: 'A bigger club to rent or buy' },
+  { area: 'grand', what: 'The biggest club in town' },
 ];
 
 /** Where things are in Bayport, opening hours, and booking a Ryda. */
 export function MapsApp({ sim, onError, onClose }: { sim: Simulation; onError: (msg: string) => void; onClose: () => void }) {
-  useSimEvents(sim, ['minute', 'areaChanged', 'cashChanged', 'activityChanged', 'businessChanged']);
+  useSimEvents(sim, ['minute', 'areaChanged', 'cashChanged', 'activityChanged', 'businessChanged', 'empireChanged']);
   const city = sim.city;
   const here = city.area();
   const site = sim.property.site();
-  const nameOf = (area: AreaId) => (sim.property.isMine(area) ? sim.state.business.name : AREAS[area].name);
-  const places = site ? [PLACES[0]!, { area: site.id, what: 'Your studio' }, ...PLACES.slice(1)] : PLACES;
+  const nameOf = (area: AreaId) => {
+    if (sim.property.isMine(area)) return sim.state.business.name;
+    if (sim.club.isMine(area)) return sim.state.empire.club.name;
+    return area === 'office' && sim.empire.active() ? sim.state.empire.name : AREAS[area].name;
+  };
+  // What's yours comes right after home.
+  const yours: typeof PLACES = [
+    ...(site ? [{ area: site.id, what: 'Your studio' }] : []),
+    ...PLACES.filter((p) => p.area === 'office' && sim.empire.active()).map((p) => ({ ...p, what: 'Your office' })),
+    ...PLACES.filter((p) => sim.club.isMine(p.area)).map((p) => ({ ...p, what: 'Your club' })),
+  ];
+  const places = [PLACES[0]!, ...yours, ...PLACES.slice(1).filter((p) => !yours.some((y) => y.area === p.area))];
   const destinations: { id: Destination; name: string }[] = [
     { id: 'home', name: 'Home' },
     ...(Object.keys(DISTRICTS) as DistrictId[]).map((d) => ({ id: d, name: DISTRICTS[d].name })),
@@ -32,7 +46,7 @@ export function MapsApp({ sim, onError, onClose }: { sim: Simulation; onError: (
     <div class="app">
       <section>
         <p class="maps-here">{nameOf(here)}</p>
-        {!AREAS[here].outdoors && <p class="app-empty">In {DISTRICTS[AREAS[here].district].name}</p>}
+        {!AREAS[here].outdoors && <p class="app-empty">{AREAS[here].district === 'strip' ? 'On' : 'In'} {DISTRICTS[AREAS[here].district].name}</p>}
       </section>
 
       <section>

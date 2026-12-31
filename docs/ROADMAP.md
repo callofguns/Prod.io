@@ -63,10 +63,12 @@ Three updates: 1. The industry: artists, rivals, Top 50, Chirp ✅  2. Songs on 
 - ✅ Recoupment and monthly royalty statements.
 - ✅ Label staff: talent scout, marketer, artist manager.
 
-## Milestone 6 — Distribution and Empire
-- Own distribution company and publishing administration; sync licensing.
-- Venues, events, management company, merch.
-- Corporate dashboard for managing many businesses at once.
+## Milestone 6 — Distribution and Empire ✅ (v1-beta.12)
+- ✅ Two new districts: Downtown with your headquarters, and The Strip with three clubs.
+- ✅ Own distribution company; publishing with songwriting money and briefs from movies, shows, games and ads.
+- ✅ Artist management with jobs, and merch.
+- ✅ Your own club: upgrades, shows you plan and attend, and a festival.
+- ✅ A dashboard for all businesses, and directors who run them by your rules.
 
 ## Milestone 7 — Polish and Release Prep
 - Replace placeholders with real pixel art, music and SFX.

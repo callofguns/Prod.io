@@ -4,7 +4,7 @@ import { formatMoney, type Cents } from '../core/money';
 import { toCalendar } from '../core/time';
 import { BRANDS } from '../../content/brands';
 import { BILLING_HOUR } from '../../content/living';
-import { COMPANIES, COMPANY_IDS, GROUP, UNIT_NAMES, type CompanyId, type GroupBook, type UnitId } from '../../content/empire';
+import { COMPANIES, COMPANY_IDS, FESTIVAL, GROUP, UNIT_NAMES, type CompanyId, type GroupBook, type UnitId } from '../../content/empire';
 
 /** Something the dashboard wants you to look at. */
 export interface Alert {
@@ -288,7 +288,7 @@ export class EmpireSystem implements System {
     const { club } = this.state;
     club.lease ??= { site: 'velvet', tenure: 'rent', since: this.today, deposit: 0, missed: 0 };
     club.buzz = Math.max(club.buzz, 40);
-    club.soldOut = Math.max(club.soldOut, 3);
+    club.soldOut = Math.max(club.soldOut, FESTIVAL.needs);
     for (const p of sim.industry.artists().filter((x) => x.fame > 30 && x.fame < 48).slice(0, 2)) {
       if (sim.mgmt.managerOf(p.id)) continue;
       Object.assign(sim.relations.contact(p.id), { bond: 80, known: true });

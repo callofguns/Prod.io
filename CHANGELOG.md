@@ -6,7 +6,19 @@ the beta, then semantic versioning (`v1.0.0`, `v1.1.0`, ...) from the first full
 ## v1-beta.12
 
 People, a studio and a label of your own: DMs, sessions, your own releases and beef (the end of Milestone 3), running a
-studio, staff and sample packs (Milestone 4), and your own record label (Milestone 5).
+studio, staff and sample packs (Milestone 4), your own record label (Milestone 5), and a group of companies with an
+office, a club and a festival (Milestone 6).
+
+- Downtown and The Strip: two new streets after the Arts District.
+- Your headquarters: rent the top floor of Harbor Tower and start companies that share one account.
+- TopFloor, a new app: what every business makes, what needs you, and everything your companies do.
+- Distribution: small labels and artists apply, you agree on a cut and an advance. Your own label stops paying BeeMI's 15%.
+- Publishing: pitch your songs and beats to movies, shows, games and ads, and collect your label's songwriting money.
+- Management: look after artists on any label, take or turn down jobs, and don't wear them out.
+- Merch: order shirts, hoodies, caps and records for your artists.
+- Your own club: rent or buy one of three, upgrade it, plan shows and be there on the night.
+- Bayport Sound: a festival on the pier once you have sold out six shows.
+- Directors: hire someone to run each company, and your label, by rules you set.
 
 - Your own record label: register it from your studio and give it a starting budget. It has its own account, and you move
   money in and out whenever you like.

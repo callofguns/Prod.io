@@ -9,7 +9,7 @@ import { BRANDS } from '../../content/brands';
 import { BILLING_HOUR } from '../../content/living';
 import { YOUR_LABEL } from '../../content/label';
 import {
-  CLUB, CLUBS, FESTIVAL, NIGHT, NIGHT_MOMENTS, nightWord, RIG, RIG_SLOTS, TICKETS, type ClubId, type ClubSite, type NightMoment, type NightOption, type RigSlot,
+  CLUB, CLUBS, FESTIVAL, MERCH_RULES, NIGHT, NIGHT_MOMENTS, nightWord, RIG, RIG_SLOTS, TICKETS, type ClubId, type ClubSite, type NightMoment, type NightOption, type RigSlot,
 } from '../../content/empire';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -53,7 +53,7 @@ export class ClubSystem implements System {
     });
     sim.events.on('dayStarted', ({ time }) => {
       for (const s of [...this.state.shows]) if (s.day < time.day && this.state.live?.showId !== s.id) this.finish(s, null);
-      if (this.site()) this.sell(time.day);
+      this.sell(time.day);
       this.state.buzz *= Math.pow(CLUB.buzzFade, 1 / 7);
     });
   }
@@ -97,7 +97,7 @@ export class ClubSystem implements System {
   /** What a normal weekend brings in after its costs, before rent. */
   weekend(site = this.site()): Cents {
     if (!site) return 0;
-    const guests = site.capacity * 2 * clamp(CLUB.weekendFill(this.vibe(site), this.state.buzz), 0, 0.95);
+    const guests = site.capacity * 2 * clamp(CLUB.weekendFill(this.vibe(site), this.state.buzz, site.capacity), 0, 0.95);
     return Math.round(guests * CLUB.barSpend(this.state.rig.bar, this.vibe(site))) - site.weekend;
   }
 
@@ -140,7 +140,7 @@ export class ClubSystem implements System {
 
   fee(p: Person, festival = false): Cents {
     const own = p.label === YOUR_LABEL || this.sim.mgmt.managerOf(p.id) !== undefined;
-    return Math.round((CLUB.fee(p.fame) * (own ? CLUB.ownFee : 1) * (festival ? FESTIVAL.feeFactor : 1)) / 2_500) * 2_500;
+    return Math.round((CLUB.fee(p.fame) * (own ? CLUB.ownFee : 1) * (festival ? FESTIVAL.feeFactor : CLUB.roomFee(this.site()?.capacity ?? 550))) / 2_500) * 2_500;
   }
 
   /** The biggest name who would play for you, by fame. */
@@ -182,7 +182,7 @@ export class ClubSystem implements System {
     const reach = 0.72 + 0.62 * (1 - Math.exp(-promo / scale));
     const price = Math.exp(-1.5 * clamp(ticket / this.fairTicket(acts, festival, stage) - 1, -0.35, 5));
     const near = !festival && this.state.shows.some((s) => s.id !== ignore && !s.festival && Math.abs(s.day - plan.day) < CLUB.crowding.days);
-    return base * reach * price * (0.8 + vibe / 200) * (0.88 + this.state.buzz / 260) * (1 + this.sim.state.player.skills.marketing / 500) * (near ? CLUB.crowding.factor : 1)
+    return base * reach * price * (0.85 + vibe / 330) * (0.88 + this.state.buzz / 260) * (1 + this.sim.state.player.skills.marketing / 500) * (near ? CLUB.crowding.factor : 1)
       * (festival ? FESTIVAL.pull : 1);
   }
 
@@ -226,7 +226,7 @@ export class ClubSystem implements System {
     if (!this.sim.empire.active()) return `You need a headquarters first. Look at ${BRANDS.tower} Downtown.`;
     if (this.sim.city.district() !== 'strip') return 'Go to The Strip to sign for it.';
     if (lease?.site === site && (how === 'rent' || lease.tenure === 'own')) return lease.tenure === 'own' ? 'You own this.' : 'You rent this.';
-    if (lease && this.leaveBlocker()) return this.leaveBlocker();
+    if (this.state.live) return 'Finish the show first.';
     const need = this.price(site, how) - this.payout();
     return this.sim.state.empire.cash < need ? `${this.sim.state.empire.name} needs ${formatMoney(need)} for this. It has ${formatMoney(this.sim.state.empire.cash)}.` : this.sim.city.district() === 'strip' && s ? null : 'Unknown club.';
   }
@@ -482,10 +482,12 @@ export class ClubSystem implements System {
     for (const d of this.sim.state.empire.drops) {
       const at = show.acts.findIndex((a) => a.personId === d.personId);
       if (at < 0 || d.left === 0 || this.today < d.readyDay) continue;
-      merch += this.sim.mgmt.sellMerch(d, Math.round(guests * 0.07 * (at === 0 ? 1 : 0.4) * (0.6 + night * 0.8)), `at ${where}`);
+      merch += this.sim.mgmt.sellMerch(d, Math.round(guests * MERCH_RULES.atShow * (at === 0 ? 1 : 0.4) * (0.6 + night * 0.8)), `at ${where}`);
     }
     const fill = guests / capacity;
-    this.state.buzz = clamp(this.state.buzz + (night - 0.25) * fill * (show.festival ? 55 : 24), 0, 100);
+    const gain = (night - 0.25) * fill * (show.festival ? 45 : 18);
+    const most = site && !show.festival ? CLUB.buzzMax[site.id] : 100;
+    this.state.buzz = clamp(this.state.buzz + (gain > 0 ? gain * Math.max(0, 1 - this.state.buzz / most) * 1.4 : gain), 0, 100);
     if (fill >= 0.9 && !show.festival) this.state.soldOut += 1;
     if (show.festival) this.state.lastFestival = show.day;
     show.acts.forEach((a, i) => {

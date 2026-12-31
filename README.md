@@ -3,12 +3,13 @@
 A 2D top-down music-industry tycoon game. Start as a bedroom producer and build
 an entertainment empire in a living city.
 
-Status: **v1-beta.12**. Milestones 0-5 done: a bedroom producer who
-makes beats, sells them on BeatHub, pays rent and levels up (with a guided tutorial), walks Eastside, Midtown and the Arts District, buys gear and
+Status: **v1-beta.12**. Milestones 0-6 done: a bedroom producer who
+makes beats, sells them on BeatHub, pays rent and levels up (with a guided tutorial), walks five streets of Bayport, buys gear and
 loops, and grows an InstaSnap and ViewTube audience. Plays on desktop and iPhone (landscape). The living industry
 is in: artists, charts, songs on your beats, DMs, studio sessions, your own releases and beef. You can rent or buy
 a studio, hire engineers, take bookings and sell sample packs, then start a record label, sign artists and plan
-their releases. Next: Milestone 6 (Distribution and Empire).
+their releases. From an office Downtown you run distribution, publishing, artist management and a club with your
+own shows. Next: Milestone 7 (Polish and Release Prep).
 
 Live build: https://prod-io-game.vercel.app (updated on every push to `main`).
 
