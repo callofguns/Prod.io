@@ -323,7 +323,7 @@ it.each([7, 8])('300 days of running a whole group badly and well hold together 
         if (show.festival) seen.festivals += 1;
       }
     }
-    skip(sim, 1440 - (now(sim) % 1440));
+    skip(sim, (1440 - (now(sim) % 1440)) % 1440 || (show ? 0 : 1440));
 
     expect(Number.isInteger(e().cash)).toBe(true);
     const reports = e().club.reports.map((r) => r.guests <= r.capacity && r.guests >= 0);
